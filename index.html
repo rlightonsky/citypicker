@@ -193,6 +193,14 @@ body.game-on{overflow:hidden}
 .g-chip small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px}
 .g-list{display:flex;flex-direction:column;gap:10px}
 .g-list .g-chip{text-align:left}
+.g-temp{max-width:470px;margin:6px auto 0}
+.g-temp-val{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.g-temp-word{color:var(--ink2);font-size:14px;margin:4px 0 20px;min-height:18px;font-weight:500}
+.g-temp-slider{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:9px;outline:none;background:linear-gradient(90deg,#2a78d6,#5aa0dd,#8fd0c0,#f2d06b,#eb8f34,#e34948);cursor:pointer}
+.g-temp-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #2b2b2b;box-shadow:0 2px 7px rgba(0,0,0,.35);cursor:grab}
+.g-temp-slider:active::-webkit-slider-thumb{cursor:grabbing}
+.g-temp-slider::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #2b2b2b;box-shadow:0 2px 7px rgba(0,0,0,.35);cursor:grab}
+.g-temp-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;margin-top:10px}
 .g-reveal-top{font-size:14px;color:var(--ink2);margin-bottom:4px}
 .g-reveal-city{font-size:30px;font-weight:700;letter-spacing:-.01em;margin-bottom:18px}
 .g-tier{display:flex;flex-direction:column;gap:7px;text-align:left;margin:0 auto 22px;max-width:470px}
@@ -232,6 +240,10 @@ body.podium-on{overflow:hidden}
 .pod-hero .cap small{display:block;font-weight:500;font-size:12.5px;opacity:.92}
 .pod-fallback{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
 .pod-fallback .big{font-size:46px}
+.pod-loading{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:12px}
+.pod-spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:podspin .8s linear infinite}
+@keyframes podspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pod-spin{animation:none}}
 .pod-stage{display:flex;justify-content:center;align-items:flex-end;gap:14px;min-height:210px;margin-top:6px}
 .plinth{position:relative;width:150px;border-radius:12px 12px 0 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:14px 8px 12px;color:#2a2100;opacity:.26;filter:grayscale(.65);transform:translateY(24px);transition:opacity .45s,transform .45s,filter .45s}
 .plinth.show{opacity:1;filter:none;transform:none}
@@ -466,7 +478,7 @@ function renderScatter(){
   let s=`<svg viewBox="0 0 ${W} ${H}" font-family="system-ui"><rect width="${W}" height="${H}" fill="var(--surface)"/>`;
   for(let gx=0;gx<=x1;gx+=50)s+=`<line x1="${X(gx)}" x2="${X(gx)}" y1="20" y2="${H-pad}" stroke="var(--grid)"/><text x="${X(gx)}" y="${H-pad+16}" font-size="10" fill="var(--muted)" text-anchor="middle">${gx}</text>`;
   for(let gy=Math.ceil(y0/5)*5;gy<=y1;gy+=5)s+=`<line x1="${pad}" x2="${W-20}" y1="${Y(gy)}" y2="${Y(gy)}" stroke="var(--grid)"/><text x="${pad-8}" y="${Y(gy)+3}" font-size="10" fill="var(--muted)" text-anchor="end">${gy}</text>`;
-  const tg=targets.julyHigh;s+=`<rect x="${pad}" y="${Y(tg+4)}" width="${W-pad-20}" height="${Y(tg-4)-Y(tg+4)}" fill="var(--good)" opacity="0.07"/><text x="${W-24}" y="${Y(tg)}" font-size="10" fill="var(--good)" text-anchor="end">your ideal summer (~${tg}°C)</text>`;
+  const tg=targets.julyHigh;s+=`<rect x="${pad}" y="${Y(tg+4)}" width="${W-pad-20}" height="${Y(tg-4)-Y(tg+4)}" fill="var(--good)" opacity="0.07"/><text x="${W-24}" y="${Y(tg)}" font-size="10" fill="var(--good)" text-anchor="end">your ideal summer (${tg}°C)</text>`;
   cities.forEach(c=>{const t=Math.min(1,scoreOf(c)/max),x=X(c.trough),y=Y(c.julyHigh);
     s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${c.bench?7:6}" fill="${scoreColor(t)}" stroke="${c.bench?'var(--s2)':'var(--surface)'}" stroke-width="${c.bench?2:1.4}" data-city="${c.name}" style="cursor:pointer"/>`;});
   const cand=rk.map(r=>({x:X(r.c.trough)+8,y:Y(r.c.julyHigh)+3,txt:r.c.name}));
@@ -695,16 +707,28 @@ function renderCity(st){
   <div class="g-duo">${opt(A)}${opt(B)}</div>${skipLink()}</div>`;
  st.querySelectorAll(".g-opt").forEach(el=>el.onclick=()=>{const X=(el.dataset.k===A.name?A:B),Y=(X===A?B:A);if(X!==pred)cityUpdate(X,Y);answered++;next();});
 }
+function tempColor(t){t=Math.max(0,Math.min(1,t));const stops=["#2a78d6","#e0a72a","#e34948"];const x=t*(stops.length-1),i=Math.floor(x),f=x-i;return i>=stops.length-1?stops[stops.length-1]:lerp(stops[i],stops[i+1],f);}
 function renderTemp(st){
  const winter=idx===0;
- const opts=winter?[{t:2,l:"Crisp & cold",s:"~2°C"},{t:7,l:"Cool",s:"~7°C"},{t:12,l:"Mild",s:"~12°C"},{t:17,l:"No real winter",s:"~17°C"}]
-                  :[{t:23,l:"Pleasantly warm",s:"~23°C"},{t:27,l:"Proper summer",s:"~27°C"},{t:31,l:"Hot",s:"~31°C"},{t:35,l:"Scorching",s:"~35°C"}];
+ const cfg=winter
+  ?{min:-5,max:20,def:(gTargets.janTemp!=null?gTargets.janTemp:12),kick:"Your perfect winter",q:"How cold is too cold in winter?",sub:"Drag to your ideal winter temperature.",cold:"❄️ Freezing",warm:"Mild ☀️",word:v=>v<=0?"Freezing cold":v<=5?"Cold":v<=9?"Cool":v<=14?"Mild":"Barely a winter"}
+  :{min:20,max:38,def:(gTargets.julyHigh!=null?gTargets.julyHigh:26),kick:"Your perfect summer",q:"How warm should summer feel?",sub:"Drag to your ideal summer temperature.",cold:"❄️ Mild",warm:"Scorching 🔥",word:v=>v<=24?"Pleasantly warm":v<=29?"Proper summer":v<=33?"Hot":"Scorching"};
  st.innerHTML=`<div class="g-wrap">
-  <div class="g-kicker">Your perfect ${winter?"winter":"summer"}</div>
-  <h2 class="g-q">${winter?"How cold is too cold in winter?":"How warm do you want summer?"}</h2>
-  <p class="g-sub">${winter?"Pick the winter that sounds right.":"Pick your ideal summer heat."}</p>
-  <div class="g-chips">${opts.map(o=>`<button class="g-chip" data-t="${o.t}">${o.l}<small>${o.s}</small></button>`).join("")}</div>${skipLink()}</div>`;
- st.querySelectorAll(".g-chip").forEach(el=>el.onclick=()=>{const t=+el.dataset.t;if(winter)gTargets.janTemp=t;else gTargets.julyHigh=t;answered++;next();});
+  <div class="g-kicker">${cfg.kick}</div>
+  <h2 class="g-q">${cfg.q}</h2>
+  <p class="g-sub">${cfg.sub}</p>
+  <div class="g-temp">
+   <div class="g-temp-val" id="tval"></div>
+   <div class="g-temp-word" id="tword"></div>
+   <input type="range" class="g-temp-slider" min="${cfg.min}" max="${cfg.max}" step="1" value="${cfg.def}" id="tslider">
+   <div class="g-temp-ends"><span>${cfg.cold}</span><span>${cfg.warm}</span></div>
+  </div>
+  <div class="g-btns"><button class="g-btn pick" id="tnext" style="max-width:220px">Continue →</button></div>
+  ${skipLink()}</div>`;
+ const sl=document.getElementById("tslider");
+ function upd(){const v=+sl.value,tv=document.getElementById("tval");tv.textContent=v+"°C";tv.style.color=tempColor((v-cfg.min)/(cfg.max-cfg.min));document.getElementById("tword").textContent=cfg.word(v);}
+ sl.oninput=upd;upd();
+ document.getElementById("tnext").onclick=()=>{const v=+sl.value;if(winter)gTargets.janTemp=v;else gTargets.julyHigh=v;answered++;next();};
 }
 function renderFreedom(st){
  const opts=[{v:95,l:"A dealbreaker",s:"Rule those places out"},{v:75,l:"A serious mark against it",s:"Big penalty"},{v:40,l:"A minor concern",s:"Small penalty"},{v:0,l:"Not something I weigh",s:"No effect"}];
@@ -762,7 +786,7 @@ document.getElementById("g-close").onclick=()=>document.body.classList.remove("g
 
 /* ===================== Podium reveal ===================== */
 const wikiTitle={"Malaga":"Málaga","Split":"Split, Croatia"};   // disambiguate a couple of titles
-let podTop=[],podStep=0,winnerPhoto=null;
+let podTop=[],podStep=0,winnerPhoto=null,winnerPhotoTried=false;
 function fileFromThumb(u){const p=u.split("/");return decodeURIComponent(p[p.length-2]);}  // .../Name.jpg/330px-Name.jpg -> Name.jpg
 function fetchCityPhoto(c){
  // 1) page summary gives a small (330px) lead image + the file name;
@@ -785,6 +809,7 @@ function podFallbackHTML(c){c=c||podTop[0];return `<div class="pod-fallback"><di
 function paintWinnerPhoto(){
  const wrap=document.getElementById("pod-imgwrap");if(!wrap)return;const c=podTop[0];
  if(winnerPhoto)wrap.innerHTML=`<img src="${winnerPhoto.big}" alt="${c.name}" data-small="${winnerPhoto.small}" onerror="if(!this.dataset.retry&&this.dataset.small){this.dataset.retry=1;this.src=this.dataset.small;}else{this.onerror=null;this.parentNode.innerHTML=podFallbackHTML();}"><div class="cap">${c.name}<small>${c.country} · your #1</small></div>`;
+ else if(!winnerPhotoTried)wrap.innerHTML=`<div class="pod-loading"><div class="pod-spin"></div><div style="font-size:13px;opacity:.95">Finding a photo of ${c.name}…</div></div>`;
  else wrap.innerHTML=podFallbackHTML(c);
 }
 function podConfetti(host){const cols=["#eda100","#e87ba4","#1baf7a","#3987e5","#eb6834","#e34948","#ffd76a"];for(let i=0;i<46;i++){const d=document.createElement("i");d.className="conf";d.style.left=(Math.random()*100)+"%";d.style.background=cols[i%cols.length];d.style.animationDelay=(Math.random()*0.5)+"s";host.appendChild(d);setTimeout(()=>d.remove(),2900);}}
@@ -817,7 +842,7 @@ function buildPodium(){
 }
 function podAdvance(){if(podStep>=3){closePodium();return;}podStep++;renderPodium();if(podStep===3){const card=document.getElementById("pod-card");if(card)podConfetti(card);}}
 function closePodium(){document.body.classList.remove("podium-on");}
-function openPodium(){const rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;document.body.classList.add("podium-on");buildPodium();fetchCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;if(podStep>=3)paintWinnerPhoto();});}
+function openPodium(){const rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");buildPodium();fetchCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
 document.getElementById("podiumBtn").onclick=openPodium;
 </script>
 </body>
