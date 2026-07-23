@@ -141,17 +141,90 @@ body.showdetail #details{display:block}
 .gate-title{font-weight:600;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
 .gate-title #gate-sev{color:#d03b3b;font-weight:700}
 #gatebox input[type=range]{accent-color:#d03b3b;width:100%;margin:7px 0 3px}
+/* ---- Priorities game ---- */
+.game-cta{width:100%;margin:0 0 14px;padding:11px 12px;font-weight:650;border:none;color:#fff;background:linear-gradient(90deg,var(--s1),var(--s3));border-radius:10px;text-align:center;font-size:13px;cursor:pointer;letter-spacing:.01em}
+.game-cta:hover{filter:brightness(1.06)}
+#gameBtn{font-weight:600}
+#game{position:fixed;inset:0;z-index:100;background:var(--plane);display:none;flex-direction:column}
+body.game-on #game{display:flex}
+body.game-on{overflow:hidden}
+.g-top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
+.g-top .g-title{font-weight:650;white-space:nowrap}
+.g-prog{flex:1;height:8px;background:var(--grid);border-radius:5px;overflow:hidden}
+.g-prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--s1),var(--s3));border-radius:5px;transition:width .35s ease}
+.g-close{cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 10px;font:inherit}
+.g-close:hover{border-color:var(--axis)}
+.g-stage{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+.g-wrap{width:100%;max-width:640px;margin:0 auto;animation:gfade .3s ease}
+@keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.g-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
+.g-q{font-size:22px;font-weight:650;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+.g-sub{color:var(--ink2);font-size:13.5px;margin-bottom:22px}
+.g-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px 24px;box-shadow:0 12px 40px rgba(0,0,0,.08);touch-action:none;user-select:none;cursor:grab}
+.g-card:active{cursor:grabbing}
+.g-card .emoji{font-size:46px;display:block;margin-bottom:12px}
+.g-card .ttl{font-size:22px;font-weight:650;margin-bottom:8px}
+.g-card .desc{color:var(--ink2);font-size:14px;max-width:420px;margin:0 auto}
+.g-swipe-hint{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:14px 4px 0}
+.g-btns{display:flex;gap:12px;justify-content:center;margin-top:22px}
+.g-btn{flex:1;max-width:220px;padding:13px 16px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.g-btn:hover{border-color:var(--axis)}
+.g-btn.no{color:#d03b3b;border-color:rgba(208,59,59,.4)}
+.g-btn.yes{color:#fff;background:var(--good);border-color:transparent}
+.g-btn.pick{color:#fff;background:var(--b400);border-color:transparent}
+.g-btn.pick:hover{background:var(--b500)}
+.g-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.g-opt{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:24px 14px;cursor:pointer;transition:transform .12s,border-color .12s;font:inherit;color:var(--ink)}
+.g-opt:hover{border-color:var(--b400);transform:translateY(-2px)}
+.g-opt .emoji{font-size:34px;display:block;margin-bottom:10px}
+.g-opt .ttl{font-weight:650;font-size:16px;margin-bottom:5px;display:block}
+.g-opt .desc{color:var(--ink2);font-size:12.5px;display:block}
+.g-rank{display:flex;flex-direction:column;gap:10px}
+.g-rank .item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 15px;cursor:pointer;text-align:left;transition:border-color .12s;font:inherit;color:var(--ink)}
+.g-rank .item:hover{border-color:var(--b400)}
+.g-rank .item.done{opacity:.5;cursor:default}
+.g-rank .item .badge{width:26px;height:26px;border-radius:50%;background:var(--grid);color:var(--ink2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.g-rank .item.done .badge{background:var(--b400);color:#fff}
+.g-rank .item .r-ttl{font-weight:600;display:block}
+.g-rank .item .r-desc{color:var(--muted);font-size:12px}
+.g-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.g-chip{padding:13px 18px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;font-family:inherit;color:var(--ink)}
+.g-chip:hover{border-color:var(--b400)}
+.g-chip small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px}
+.g-list{display:flex;flex-direction:column;gap:10px}
+.g-list .g-chip{text-align:left}
+.g-reveal-top{font-size:14px;color:var(--ink2);margin-bottom:4px}
+.g-reveal-city{font-size:30px;font-weight:700;letter-spacing:-.01em;margin-bottom:18px}
+.g-tier{display:flex;flex-direction:column;gap:7px;text-align:left;margin:0 auto 22px;max-width:470px}
+.g-tier .row{display:grid;grid-template-columns:1fr 140px;gap:12px;align-items:center;font-size:13px}
+.g-tier .row .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-tier .row .mtr{height:10px;background:var(--grid);border-radius:5px;overflow:hidden}
+.g-tier .row .mtr>i{display:block;height:100%;border-radius:5px}
+.g-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.g-skip{margin-top:20px}
+.g-skip a{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
+@media(max-width:760px){
+  .g-q{font-size:19px}
+  .g-card{padding:22px 16px}
+  .g-card .emoji{font-size:40px}
+  .g-duo{gap:10px}
+  .g-opt{padding:18px 9px}
+  .g-stage{padding:16px 12px}
+  .g-top .g-title{font-size:14px}
+  .g-tier .row{grid-template-columns:1fr 96px}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>CityPicker</h1><span class="sub">compare cities to live in · tune the sliders, watch it re-rank</span>
   <span class="spacer"></span>
-  <button id="mobToggle">Weights</button><button id="resetBtn">Reset</button><button id="themeBtn">◐ Theme</button>
+  <button id="gameBtn">🎲 Build my priorities</button><button id="mobToggle">Weights</button><button id="resetBtn">Reset</button><button id="themeBtn">◐ Theme</button>
 </header>
 <div class="layout">
   <aside>
     <h2>Weights & ratings</h2>
+    <button class="game-cta" id="gameBtn2">🎲 Not sure? Let the game set these for you →</button>
     <div class="hint">Set how much each factor <b>matters to you</b>, from Off to Critical. Sliders are independent — moving one never changes another. Colours just group related factors. (Each city is still rated 0–100% vs the others on every factor — click a city to see its breakdown.)</div>
     <div id="gatebox"></div>
     <div id="sliders"></div>
@@ -185,6 +258,14 @@ body.showdetail #details{display:block}
     </div>
   </main>
   <div id="details"><button class="close" onclick="closeDetails()">✕</button><div id="detailsBody"></div></div>
+</div>
+<div id="game">
+  <div class="g-top">
+    <span class="g-title">🎲 Build my priorities</span>
+    <div class="g-prog"><i id="g-prog-bar"></i></div>
+    <button class="g-close" id="g-close">✕ Exit</button>
+  </div>
+  <div class="g-stage" id="g-stage"></div>
 </div>
 <div class="tip" id="tip"></div>
 <script>
@@ -421,6 +502,218 @@ document.getElementById("mobToggle").onclick=()=>{const b=document.body,on=b.cla
 // on phones, close the weights drawer when a city is opened
 const _openDetails=openDetails; openDetails=function(n){document.body.classList.remove("showweights");document.getElementById("mobToggle").textContent="Weights";_openDetails(n);};
 buildGate();buildSliders();updateWeightLabels();renderLB();
+
+/* ===================== Priorities game ===================== */
+(function(){
+const catCopy={
+ climate:{emoji:"☀️",ttl:"Sunshine & mild weather",desc:"Long bright days and comfortable temperatures — the antidote to dark winters."},
+ nature:{emoji:"🌲",ttl:"Nature & clean air",desc:"Parks, coast or mountains close by, and clean air to breathe."},
+ urban:{emoji:"🏙️",ttl:"Easy daily life",desc:"Safe streets, good healthcare, and transit that just works."},
+ cost:{emoji:"💶",ttl:"Affordability",desc:"Your €700k buys real space and day-to-day costs stay sane."},
+ culture:{emoji:"🎭",ttl:"Culture & buzz",desc:"A living arts scene, real character, big-city energy."},
+ settle:{emoji:"✈️",ttl:"Connected & easy to settle",desc:"Good flights home, English widely spoken, low visa friction."}
+};
+const factEmoji={effSun:"☀️",janTemp:"🌡️",daylight:"🌅",wet:"🌂",julyHigh:"🏖️",heat:"🥵",mug:"💧",pm25:"🫁",green:"🌳",nature:"🏞️",resil:"🌍",safety:"🛡️",health:"🏥",transit:"🚇",clean:"🧹",noise:"🔇",openness:"🤝",afford:"🏠",col:"🛒",tax:"🧾",culture:"🎭",pop:"🌃",hub:"✈️",english:"🗣️",visa:"📗",cit:"🛂"};
+const fdesc={effSun:"Sunny days all year",janTemp:"Mild, not-freezing winters",daylight:"Long winter daylight",wet:"Dry winters",julyHigh:"Comfortable summers",heat:"No brutal heatwaves",mug:"Low summer humidity",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",afford:"Space for your money",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Easy for you to move to",cit:"Fast path to citizenship"};
+const flabel=k=>{const f=factors.find(x=>x.key===k);return f?f.label.split(" (")[0]:k;};
+const fcatIdx=k=>cats.findIndex(c=>c.key===factors.find(f=>f.key===k).cat);
+
+let W,catAlive,gTargets,gGateSev,touched,phase,idx,answered,total,triads,duels,cityPairs;
+
+function scoreW(c){let T=0;factors.forEach(f=>T+=W[f.key]);if(!T)T=1;let s=0;factors.forEach(f=>s+=W[f.key]/T*norm(f,c));return s*gateMult(c);}
+function elo(a,b){const K=9,S=30,ea=1/(1+Math.pow(10,(W[b]-W[a])/S));W[a]=Math.max(0,W[a]+K*(1-ea));W[b]=Math.max(0,W[b]-K*(1-ea));touched[a]=(touched[a]||0)+1;touched[b]=(touched[b]||0)+1;}
+function cityUpdate(X,Y){const B=10,gap={},cr={};let pos=0,neg=0;
+ factors.forEach(f=>{const g=norm(f,X)-norm(f,Y);gap[f.key]=g;const c=W[f.key]*g;cr[f.key]=c;if(c>0)pos+=c;else neg-=c;});
+ pos=pos||1e-9;neg=neg||1e-9;
+ factors.forEach(f=>{const g=gap[f.key];if(g>0)W[f.key]+=B*cr[f.key]/pos;else if(g<0)W[f.key]-=B*0.4*(-cr[f.key])/neg;W[f.key]=Math.max(0,W[f.key]);});}
+const aliveFactors=()=>factors.filter(f=>catAlive[f.cat]);
+
+function pickTriads(){
+ const cand=[["effSun","culture","afford"],["safety","pop","nature"],["transit","col","green"],["english","health","hub"],["janTemp","culture","safety"],["afford","pop","noise"]];
+ const out=[];
+ for(const t of cand){if(out.length<2&&t.every(k=>catAlive[factors.find(f=>f.key===k).cat]))out.push(t);}
+ const af=aliveFactors().map(f=>f.key);
+ while(out.length<2&&af.length>=3){const s=[];let guard=0;while(s.length<3&&guard++<50){const k=af[Math.floor(Math.random()*af.length)];if(!s.includes(k))s.push(k);}if(s.length===3&&!out.some(o=>o.join()===s.join()))out.push(s);else break;}
+ return out;
+}
+function pickDuels(n){
+ const af=aliveFactors().map(f=>f.key),pairs=[];
+ for(let i=0;i<af.length;i++)for(let j=i+1;j<af.length;j++){const a=af[i],b=af[j];const same=factors.find(f=>f.key===a).cat===factors.find(f=>f.key===b).cat;pairs.push({a,b,d:Math.abs(W[a]-W[b])+(same?18:0)});}
+ pairs.sort((x,y)=>x.d-y.d);
+ const out=[],used={};
+ for(const p of pairs){if(out.length>=n)break;if((used[p.a]||0)>=2||(used[p.b]||0)>=2)continue;out.push([p.a,p.b]);used[p.a]=(used[p.a]||0)+1;used[p.b]=(used[p.b]||0)+1;}
+ return out;
+}
+function pickCityPairs(n){
+ const cand=[["Helsinki","Tokyo"],["Lisbon","Zurich"],["Barcelona","Singapore"],["Vienna","Malaga"],["Amsterdam","Valencia"],["Berlin","Nice"],["Copenhagen","Rome"],["Munich","Porto"],["Stockholm","Seville"],["Paris","Alicante"]];
+ const byName=nm=>cities.find(c=>c.name===nm);
+ const scored=cand.map(p=>{const A=byName(p[0]),B=byName(p[1]);if(!A||!B)return null;return{A,B,d:Math.abs(scoreW(A)-scoreW(B))};}).filter(Boolean);
+ scored.sort((x,y)=>x.d-y.d);
+ return scored.slice(0,n);
+}
+
+function start(){
+ W={};factors.forEach(f=>W[f.key]=defFW[f.key]);
+ catAlive={};cats.forEach(c=>catAlive[c.key]=true);
+ gTargets=structuredClone(targets);gGateSev=gateSev;touched={};
+ phase="intro";idx=0;answered=0;total=6+2+4+3+2+1;
+ document.body.classList.add("game-on");screen();
+}
+function next(){
+ if(phase==="intro"){phase="swipe";idx=0;}
+ else if(phase==="swipe"){idx++;if(idx>=cats.length){
+   if(!cats.some(c=>catAlive[c.key]))cats.forEach(c=>catAlive[c.key]=true);        // guard: can't toss everything
+   else factors.forEach(f=>{if(!catAlive[f.cat])W[f.key]=0;});                       // dead categories drop out
+   phase="triad";idx=0;triads=pickTriads();}}
+ else if(phase==="triad"){idx++;if(idx>=triads.length){phase="duel";idx=0;duels=pickDuels(4);}}
+ else if(phase==="duel"){idx++;if(idx>=duels.length){phase="city";idx=0;cityPairs=pickCityPairs(3);}}
+ else if(phase==="city"){idx++;if(idx>=cityPairs.length){phase="temp";idx=0;}}
+ else if(phase==="temp"){idx++;if(idx>=2){phase="freedom";idx=0;}}
+ else if(phase==="freedom"){phase="reveal";idx=0;}
+ screen();
+}
+const skipLink=()=>(phase==="intro"||phase==="reveal")?"":`<div class="g-skip"><a id="g-skip">Finish & see results now →</a></div>`;
+
+function screen(){
+ const st=document.getElementById("g-stage");
+ document.getElementById("g-prog-bar").style.width=(phase==="reveal"?100:Math.min(96,answered/total*100))+"%";
+ if(phase==="intro")renderIntro(st);
+ else if(phase==="swipe")renderSwipe(st);
+ else if(phase==="triad")renderTriad(st);
+ else if(phase==="duel")renderDuel(st);
+ else if(phase==="city")renderCity(st);
+ else if(phase==="temp")renderTemp(st);
+ else if(phase==="freedom")renderFreedom(st);
+ else if(phase==="reveal")renderReveal(st);
+ const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();phase="reveal";screen();};
+ st.scrollTop=0;
+}
+function renderIntro(st){
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">A 90-second game</div>
+  <h2 class="g-q">Let's figure out what you actually want in a city.</h2>
+  <p class="g-sub">A handful of quick choices — swipes, gut calls, a few head-to-heads. No sliders. At the end I'll set all your priorities for you and show where you'd live. You can tweak everything after.</p>
+  <div class="g-btns"><button class="g-btn pick" id="g-start" style="max-width:260px">Let's go →</button></div>
+ </div>`;
+ document.getElementById("g-start").onclick=next;
+}
+function renderSwipe(st){
+ const ct=cats[idx],cc=catCopy[ct.key];
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Quick gut check · ${idx+1} of ${cats.length}</div>
+  <h2 class="g-q">Does this matter to you?</h2>
+  <div class="g-card" id="g-card"><span class="emoji">${cc.emoji}</span><div class="ttl">${cc.ttl}</div><div class="desc">${cc.desc}</div></div>
+  <div class="g-swipe-hint"><span>👈 Not really</span><span>Yes, keep it 👉</span></div>
+  <div class="g-btns"><button class="g-btn no" id="g-no">Skip it</button><button class="g-btn yes" id="g-yes">Keep it</button></div>
+  ${skipLink()}</div>`;
+ const yes=()=>{catAlive[ct.key]=true;answered++;next();};
+ const no=()=>{catAlive[ct.key]=false;answered++;next();};
+ document.getElementById("g-yes").onclick=yes;document.getElementById("g-no").onclick=no;
+ mountSwipe(document.getElementById("g-card"),yes,no);
+}
+function renderTriad(st){
+ const keys=triads[idx],order=[];
+ function draw(){
+  st.innerHTML=`<div class="g-wrap">
+   <div class="g-kicker">Rank these · set ${idx+1} of ${triads.length}</div>
+   <h2 class="g-q">Tap them in order — most important first.</h2>
+   <p class="g-sub">${order.length?"Great — keep going":"Which of these three matters most to you?"}</p>
+   <div class="g-rank">${keys.map(k=>{const pos=order.indexOf(k),done=pos>=0;
+     return `<button class="item ${done?"done":""}" data-k="${k}" ${done?"disabled":""}><span class="badge">${done?pos+1:"&nbsp;"}</span><span><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span></button>`;}).join("")}</div>
+   ${skipLink()}</div>`;
+  st.querySelectorAll(".item:not(.done)").forEach(el=>el.onclick=()=>{
+   order.push(el.dataset.k);
+   if(order.length===keys.length-1)order.push(keys.find(k=>!order.includes(k)));   // last one is implied
+   if(order.length>=keys.length){for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++)elo(order[i],order[j]);answered++;next();}
+   else draw();
+  });
+  const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();phase="reveal";screen();};
+ }
+ draw();
+}
+function renderDuel(st){
+ const[a,b]=duels[idx];
+ const opt=k=>`<button class="g-opt" data-k="${k}"><span class="emoji">${factEmoji[k]}</span><span class="ttl">${flabel(k)}</span><span class="desc">${fdesc[k]}</span></button>`;
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Head to head · ${idx+1} of ${duels.length}</div>
+  <h2 class="g-q">Which would you rather have?</h2>
+  <div class="g-duo">${opt(a)}${opt(b)}</div>${skipLink()}</div>`;
+ st.querySelectorAll(".g-opt").forEach(el=>el.onclick=()=>{const w=el.dataset.k,l=(w===a?b:a);elo(w,l);answered++;next();});
+}
+function renderCity(st){
+ const{A,B}=cityPairs[idx],pred=scoreW(A)>=scoreW(B)?A:B;
+ const opt=c=>`<button class="g-opt" data-k="${c.name}"><span class="emoji">📍</span><span class="ttl">${c.name}</span><span class="desc">${c.country}</span></button>`;
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Gut instinct · ${idx+1} of ${cityPairs.length}</div>
+  <h2 class="g-q">If you had to pick one to live in?</h2>
+  <p class="g-sub">Don't overthink it — first instinct.</p>
+  <div class="g-duo">${opt(A)}${opt(B)}</div>${skipLink()}</div>`;
+ st.querySelectorAll(".g-opt").forEach(el=>el.onclick=()=>{const X=(el.dataset.k===A.name?A:B),Y=(X===A?B:A);if(X!==pred)cityUpdate(X,Y);answered++;next();});
+}
+function renderTemp(st){
+ const winter=idx===0;
+ const opts=winter?[{t:2,l:"Crisp & cold",s:"~2°C"},{t:7,l:"Cool",s:"~7°C"},{t:12,l:"Mild",s:"~12°C"},{t:17,l:"No real winter",s:"~17°C"}]
+                  :[{t:23,l:"Pleasantly warm",s:"~23°C"},{t:27,l:"Proper summer",s:"~27°C"},{t:31,l:"Hot",s:"~31°C"},{t:35,l:"Scorching",s:"~35°C"}];
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Your perfect ${winter?"winter":"summer"}</div>
+  <h2 class="g-q">${winter?"How cold is too cold in winter?":"How warm do you want summer?"}</h2>
+  <p class="g-sub">${winter?"Pick the winter that sounds right.":"Pick your ideal summer heat."}</p>
+  <div class="g-chips">${opts.map(o=>`<button class="g-chip" data-t="${o.t}">${o.l}<small>${o.s}</small></button>`).join("")}</div>${skipLink()}</div>`;
+ st.querySelectorAll(".g-chip").forEach(el=>el.onclick=()=>{const t=+el.dataset.t;if(winter)gTargets.janTemp=t;else gTargets.julyHigh=t;answered++;next();});
+}
+function renderFreedom(st){
+ const opts=[{v:95,l:"A dealbreaker",s:"Rule those places out"},{v:75,l:"A serious mark against it",s:"Big penalty"},{v:40,l:"A minor concern",s:"Small penalty"},{v:0,l:"Not something I weigh",s:"No effect"}];
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Last one</div>
+  <h2 class="g-q">A city has great weather and cheap rent — but limited press freedom and weak civil-liberties protections. That's…</h2>
+  <div class="g-list">${opts.map(o=>`<button class="g-chip" data-v="${o.v}">${o.l}<small>${o.s}</small></button>`).join("")}</div></div>`;
+ st.querySelectorAll(".g-chip").forEach(el=>el.onclick=()=>{gGateSev=+el.dataset.v;answered++;next();});
+}
+function computeFW(){
+ const alive=aliveFactors().map(f=>f.key),vals=alive.map(k=>W[k]);
+ const hi=vals.length?Math.max(...vals):1,lo=vals.length?Math.min(...vals):0,nf={};
+ factors.forEach(f=>{if(!catAlive[f.cat]){nf[f.key]=0;return;}nf[f.key]=(hi<=lo)?60:Math.round(12+(W[f.key]-lo)/(hi-lo)*88);});
+ return nf;
+}
+function renderReveal(st){
+ const nf=computeFW();
+ const sFW=fw,sT=targets,sG=gateSev;fw=nf;targets=gTargets;gateSev=gGateSev;      // preview under new prefs
+ const top=ranked()[0].c;
+ fw=sFW;targets=sT;gateSev=sG;                                                     // restore until Apply
+ const sorted=factors.filter(f=>nf[f.key]>0).sort((a,b)=>nf[b.key]-nf[a.key]).slice(0,8);
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Here's what I learned about you</div>
+  <div class="g-reveal-top">Your top match right now</div>
+  <div class="g-reveal-city">📍 ${top.name}<span style="font-weight:400;color:var(--ink2);font-size:18px"> · ${top.country}</span></div>
+  <div class="g-tier">${sorted.map(f=>`<div class="row"><span class="lab">${factEmoji[f.key]} ${flabel(f.key)}</span><div class="mtr"><i style="width:${nf[f.key]}%;background:var(${CATVARS[fcatIdx(f.key)]})"></i></div></div>`).join("")}</div>
+  <div class="g-actions">
+   <button class="g-btn pick" id="g-apply" style="max-width:300px">Apply & see my full ranking →</button>
+   <button class="g-btn" id="g-replay" style="max-width:150px">Play again</button>
+  </div>
+  <p class="g-sub" style="margin-top:16px">Nothing's locked in — you'll land on the sliders with all of this filled in, ready to nudge.</p>
+ </div>`;
+ document.getElementById("g-apply").onclick=()=>{
+  fw=nf;targets=structuredClone(gTargets);gateSev=gGateSev;
+  buildGate();buildSliders();updateWeightLabels();
+  document.body.classList.remove("game-on");
+  const t=document.querySelector('.tab[data-p="lb"]');if(t)t.click();else refresh();
+ };
+ document.getElementById("g-replay").onclick=start;
+}
+function mountSwipe(card,onYes,onNo){
+ if(!card)return;let sx=0,dx=0,drag=false;
+ card.addEventListener("pointerdown",e=>{drag=true;sx=e.clientX;dx=0;try{card.setPointerCapture(e.pointerId);}catch(_){}card.style.transition="none";});
+ card.addEventListener("pointermove",e=>{if(!drag)return;dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;card.style.opacity=1-Math.min(.5,Math.abs(dx)/500);});
+ const end=()=>{if(!drag)return;drag=false;card.style.transition="transform .2s,opacity .2s";const th=90;
+  if(dx>th){card.style.transform="translateX(620px) rotate(24deg)";card.style.opacity=0;setTimeout(onYes,170);}
+  else if(dx<-th){card.style.transform="translateX(-620px) rotate(-24deg)";card.style.opacity=0;setTimeout(onNo,170);}
+  else{card.style.transform="";card.style.opacity=1;}};
+ card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
+}
+document.getElementById("gameBtn").onclick=start;
+const cta=document.getElementById("gameBtn2");if(cta)cta.onclick=start;
+document.getElementById("g-close").onclick=()=>document.body.classList.remove("game-on");
+})();
 </script>
 </body>
 </html>
