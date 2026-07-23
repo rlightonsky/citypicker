@@ -762,19 +762,29 @@ document.getElementById("g-close").onclick=()=>document.body.classList.remove("g
 
 /* ===================== Podium reveal ===================== */
 const wikiTitle={"Malaga":"Málaga","Split":"Split, Croatia"};   // disambiguate a couple of titles
-let podTop=[],podStep=0,winnerPhotoURL=null;
-function biggerImg(u){return (u&&/\/thumb\//.test(u))?u.replace(/\/(\d+)px-/,"/900px-"):u;}
+let podTop=[],podStep=0,winnerPhoto=null;
+function fileFromThumb(u){const p=u.split("/");return decodeURIComponent(p[p.length-2]);}  // .../Name.jpg/330px-Name.jpg -> Name.jpg
 function fetchCityPhoto(c){
+ // 1) page summary gives a small (330px) lead image + the file name;
+ // 2) the Action API turns that file into a crisp, hotlinkable ~1000px thumbnail (arbitrary upsizes of the raw thumb URL are blocked).
  const t=encodeURIComponent(wikiTitle[c.name]||c.name);
  return fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+t)
   .then(r=>r.ok?r.json():null)
-  .then(j=>j&&j.thumbnail?j.thumbnail.source:(j&&j.originalimage?j.originalimage.source:null))
+  .then(j=>{
+    const small=j&&j.thumbnail&&j.thumbnail.source; if(!small)return null;
+    const api="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=1000&titles=File:"+encodeURIComponent(fileFromThumb(small));
+    return fetch(api).then(r=>r.ok?r.json():null).then(k=>{
+      let big=small;
+      if(k&&k.query){const pg=Object.values(k.query.pages)[0];const tu=pg&&pg.imageinfo&&pg.imageinfo[0]&&pg.imageinfo[0].thumburl;if(tu)big=tu;}
+      return {big:big,small:small};
+    }).catch(()=>({big:small,small:small}));
+  })
   .catch(()=>null);
 }
 function podFallbackHTML(c){c=c||podTop[0];return `<div class="pod-fallback"><div class="big">🏆</div><div style="font-weight:800;font-size:21px;margin-top:4px">${c.name}</div><div style="opacity:.9;font-size:12.5px">${c.country} · your #1</div></div>`;}
 function paintWinnerPhoto(){
  const wrap=document.getElementById("pod-imgwrap");if(!wrap)return;const c=podTop[0];
- if(winnerPhotoURL)wrap.innerHTML=`<img src="${biggerImg(winnerPhotoURL)}" alt="${c.name}" onerror="this.onerror=null;this.parentNode.innerHTML=podFallbackHTML()"><div class="cap">${c.name}<small>${c.country} · your #1</small></div>`;
+ if(winnerPhoto)wrap.innerHTML=`<img src="${winnerPhoto.big}" alt="${c.name}" data-small="${winnerPhoto.small}" onerror="if(!this.dataset.retry&&this.dataset.small){this.dataset.retry=1;this.src=this.dataset.small;}else{this.onerror=null;this.parentNode.innerHTML=podFallbackHTML();}"><div class="cap">${c.name}<small>${c.country} · your #1</small></div>`;
  else wrap.innerHTML=podFallbackHTML(c);
 }
 function podConfetti(host){const cols=["#eda100","#e87ba4","#1baf7a","#3987e5","#eb6834","#e34948","#ffd76a"];for(let i=0;i<46;i++){const d=document.createElement("i");d.className="conf";d.style.left=(Math.random()*100)+"%";d.style.background=cols[i%cols.length];d.style.animationDelay=(Math.random()*0.5)+"s";host.appendChild(d);setTimeout(()=>d.remove(),2900);}}
@@ -807,7 +817,7 @@ function buildPodium(){
 }
 function podAdvance(){if(podStep>=3){closePodium();return;}podStep++;renderPodium();if(podStep===3){const card=document.getElementById("pod-card");if(card)podConfetti(card);}}
 function closePodium(){document.body.classList.remove("podium-on");}
-function openPodium(){const rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhotoURL=null;document.body.classList.add("podium-on");buildPodium();fetchCityPhoto(podTop[0]).then(u=>{winnerPhotoURL=u;if(podStep>=3)paintWinnerPhoto();});}
+function openPodium(){const rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;document.body.classList.add("podium-on");buildPodium();fetchCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;if(podStep>=3)paintWinnerPhoto();});}
 document.getElementById("podiumBtn").onclick=openPodium;
 </script>
 </body>
