@@ -937,7 +937,8 @@ function openDetails(name){
   const rated=factors.map(f=>({f,n:Math.max(0,Math.min(1,norm(f,c)))})).sort((a,b)=>b.n-a.n);
   const great=rated.slice(0,4),weak=rated.slice(-4).reverse();
   let h=`<h3>${c.name} <span style="font-weight:400;color:var(--ink2);font-size:14px">${c.country}</span></h3>`;
-  h+=`<div style="color:var(--ink2);margin-bottom:6px">Score <b style="color:var(--ink)">${tot}</b> · ${dbf.length?`unranked`:`rank #${passRk||pos} of ${rk.length}`}</div>`;
+  const passN=rulesOn.size?rk.filter(r=>!ruleFails(r.c).length).length:rk.length;
+  h+=`<div style="color:var(--ink2);margin-bottom:6px">Score <b style="color:var(--ink)">${tot}</b> · ${dbf.length?`unranked`:`rank #${passRk||pos} of ${passN}`}</div>`;
   if(dbf.length)h+=`<div style="margin-bottom:6px;padding:7px 10px;border-radius:8px;background:rgba(208,59,59,.10);border:1px solid rgba(208,59,59,.3);color:#d03b3b;font-size:12px">⛔ Ruled out by your dealbreaker${dbf.length>1?"s":""}: ${ruleWhy(c)}. The score is untouched — it would rank #${pos}.</div>`;
   {const gm=gateMult(c); h+= gm<0.999
     ? `<div style="margin-bottom:6px;color:#d03b3b;font-size:12px">⚖ Civil-liberties gate: freedom ${c.free}/100 → ×${gm.toFixed(2)} · base ${(baseScore(c)*100).toFixed(1)} cut to ${(scoreOf(c)*100).toFixed(1)}</div>`
