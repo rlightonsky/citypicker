@@ -164,6 +164,16 @@ body.showdetail #details{display:block}
 .fnum .fbar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}
 .fnum .ffill{height:100%;border-radius:4px}
 .fnum .fv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* what would change your mind — diverging sensitivity bars */
+.tor-lead{font-size:12.5px;color:var(--ink2);line-height:1.5;margin:2px 0 9px}
+.tor-lead b{color:var(--ink)}
+.tor-key{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px}
+.tor-row{display:grid;grid-template-columns:104px 1fr 34px;gap:8px;align-items:center;margin:3px 0;font-size:12px}
+.tor-row .tl{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tor-row .tbar{position:relative;height:11px;background:var(--grid);border-radius:4px;overflow:hidden}
+.tor-row .tbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:var(--surface)}
+.tor-row .tbar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.tor-row .tv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
 .mstrip{display:flex;gap:3px;align-items:flex-end;height:58px;margin:6px 0 2px;position:relative}
 .mstrip .mb{flex:1;border-radius:2px 2px 0 0;min-height:2px}
 .mstrip .capline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--axis);opacity:.65;pointer-events:none}
@@ -890,7 +900,7 @@ function renderH2H(){
   if(A===B){box.innerHTML=`<div class="hint">Pick two different cities.</div>`;return;}
   const T=totalW(),gA=gateMult(A),gB=gateMult(B),sA=scoreOf(A),sB=scoreOf(B);
   const rows=factors.map(f=>{const w=eff(f);if(!w)return null;
-    const d=(w/T)*(norm(f,A)-norm(f,B));return{f,d,va:fmt[f.fmt](A[f.key]),vb:fmt[f.fmt](B[f.key])};}).filter(Boolean)
+    const d=(w/T)*(norm(f,A)-norm(f,B));return{f,d,va:fmt[f.fmt](factVal(f,A)),vb:fmt[f.fmt](factVal(f,B))};}).filter(Boolean)
     .sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
   const mx=Math.max(1e-9,...rows.map(r=>Math.abs(r.d)));
   const off=factors.length-rows.length;
@@ -903,10 +913,97 @@ function renderH2H(){
   box.innerHTML=h;
 }
 
+// ---- "what would change my mind": exact single-slider sensitivity ----
+// Move one weight w_k by δ and every score shifts, but comparing two cities the (T+δ) denominator
+// cancels:  X beats Y  ⟺  δ·(gX·rX − gY·rY) ≥ gY·NY − gX·NX.  A plain linear inequality, so the
+// smallest decisive slider move is solved for exactly instead of searched for.
+const TOPK=3;
+function sensitivity(X,K){
+  const gX=gateMult(X);
+  const rivals=POOL.filter(c=>c.name!==X.name&&!ruleFails(c).length);
+  if(rivals.length<K)return null;
+  const unw=c=>{let s=0;factors.forEach(f=>{const w=fw[f.key];if(w)s+=w*norm(f,c);});return s;};
+  const NX=unw(X);
+  const pre=rivals.map(Y=>({Y,g:gateMult(Y),N:unw(Y)}));
+  const rank0=pre.filter(p=>p.g*p.N>gX*NX).length+1;
+  const inNow=rank0<=K;
+  const per=[];let anyFlip=false;
+  factors.forEach(f=>{
+    const rX=norm(f,X),wk=fw[f.key],lo=-wk,hi=100-wk;
+    const ab=pre.map(p=>({A:gX*rX-p.g*norm(f,p.Y),B:p.g*p.N-gX*NX}));
+    const rankAt=d=>{let n=1;for(const r of ab)if(r.A*d<r.B-1e-12)n++;return n;};
+    const cand=[lo,hi];
+    for(const r of ab){if(Math.abs(r.A)>1e-12){const t=r.B/r.A;if(t>lo&&t<hi)cand.push(t+1e-6,t-1e-6);}}
+    const feas=cand.filter(d=>d>=lo-1e-9&&d<=hi+1e-9);
+    // smallest move that crosses the top-K boundary
+    let flip=null,flipRank=null;
+    for(const d of [...feas].sort((a,b)=>Math.abs(a)-Math.abs(b))){
+      const r=rankAt(d);if((r<=K)!==inNow){flip=d;flipRank=r;break;}}
+    // and, regardless, the best rank this one slider can reach
+    let bd=0,br=rank0;
+    for(const d of feas){const r=rankAt(d);if(r<br||(r===br&&Math.abs(d)<Math.abs(bd))){br=r;bd=d;}}
+    if(flip!==null)anyFlip=true;
+    per.push({f,flip,flipRank,bd,br});
+  });
+  let rows,mode;
+  if(inNow||anyFlip){
+    mode=inNow?"fragile":"reach";
+    rows=per.filter(p=>p.flip!==null).map(p=>({f:p.f,d:p.flip,rank:p.flipRank}))
+            .sort((a,b)=>Math.abs(a.d)-Math.abs(b.d));
+  }else{
+    // nothing gets it into the top K — answer the question it CAN answer: how high can one slider take it?
+    mode="ceiling";
+    rows=per.filter(p=>p.br<rank0).map(p=>({f:p.f,d:p.bd,rank:p.br}))
+            .sort((a,b)=>a.rank-b.rank||Math.abs(a.d)-Math.abs(b.d));
+  }
+  return{rank:rank0,inNow,mode,rows,pool:rivals.length+1};
+}
+function tornadoHTML(c){
+  const dbf=ruleFails(c);
+  if(dbf.length){
+    const wouldBe=ranked().findIndex(r=>r.c.name===c.name)+1;
+    return `<div class="dh">What would change your mind</div>
+      <div class="tor-lead">${c.name} is ruled out by your dealbreaker${dbf.length>1?"s":""} — <b>no slider can change that</b>.
+      Drop <b>${dbf.map(r=>r.lab.toLowerCase()).join("</b> or <b>")}</b> and it would sit at <b>#${wouldBe}</b>.</div>`;
+  }
+  const s=sensitivity(c,TOPK);
+  if(!s)return "";
+  const wordAt=v=>impWord(Math.max(0,Math.min(100,Math.round(v))));
+  let h=`<div class="dh">What would change your mind</div>`;
+  if(!s.rows.length){
+    h+=`<div class="tor-lead">${s.inNow
+      ? `<b>Nothing.</b> No single slider knocks ${c.name} out of your top ${TOPK} — it isn't riding on any one thing.`
+      : `No single slider moves ${c.name} up at all. It's held back across the board, not by one thing.`}</div>`;
+    return h;
+  }
+  const b=s.rows[0],w0=fw[b.f.key],to=w0+b.d;
+  const phrase=impWord(w0)!==wordAt(to)
+    ? `went from <b>${impWord(w0)}</b> to <b>${wordAt(to)}</b>`
+    : `mattered ${Math.abs(Math.round(b.d))} ${b.d<0?"less":"more"} to you`;
+  const gain=s.rank-b.rank;
+  h+=`<div class="tor-lead">${
+     s.mode==="fragile" ? `${c.name} holds <b>#${s.rank}</b> unless <b>${shortLabel(b.f)}</b> ${phrase} — that alone drops it to #${b.rank}.`
+   : s.mode==="reach"   ? `${c.name} is <b>#${s.rank}</b> now, and reaches your top ${TOPK} if <b>${shortLabel(b.f)}</b> ${phrase}.`
+   : gain>=4            ? `${c.name} sits at <b>#${s.rank}</b>. One slider can lift it as far as <b>#${b.rank}</b> — <b>${shortLabel(b.f)}</b> at <b>${wordAt(to)}</b>. Nothing reaches your top ${TOPK}.`
+   : `${c.name} sits at <b>#${s.rank}</b>, and no single slider lifts it more than ${gain} place${gain===1?"":"s"}. It simply isn't close on your current priorities.`}</div>`;
+  h+=`<div class="tor-key"><span>← matter less</span><span>slider move needed</span><span>matter more →</span></div>`;
+  s.rows.slice(0,5).forEach(r=>{
+    const wpc=Math.max(3,(1-Math.abs(r.d)/100)*50);
+    h+=`<div class="tor-row" title="Move ${shortLabel(r.f)} to ${wordAt(fw[r.f.key]+r.d)} → ${c.name} lands at #${r.rank}">
+      <span class="tl">${shortLabel(r.f)}</span>
+      <div class="tbar"><i style="${r.d<0?`right:50%;background:var(--s2)`:`left:50%;background:var(--s1)`};width:${wpc.toFixed(1)}%"></i></div>
+      <span class="tv">#${r.rank}</span></div>`;
+  });
+  return h;
+}
+
 // ---- details ----
 function rg(t){t=Math.max(0,Math.min(1,t));const s=[[208,59,59],[237,161,0],[12,163,12]];const x=t*2,i=Math.min(Math.floor(x),1),f=x-i,a=s[i],b=s[i+1];
   return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`;}
 const shortLabel=f=>f.label.split(" (")[0];
+// comfy is derived from your comfort band, not stored on the city — every display path must go
+// through this or it renders NaN
+const factVal=(f,c)=>f.dir==="comfy"?comfyMonths(c):c[f.key];
 let detailCity=null,detailPhotoCity=null;
 // shared photo cache — one fetch per city, reused by the detail panel AND the podium winner
 const photoResolved={},photoProm={};   // name -> {big,small}|null (resolved) ; name -> Promise (in flight)
@@ -959,9 +1056,10 @@ function openDetails(name){
   }
   h+=`<div class="dh">Category scores</div>`;
   cats.forEach(ct=>{const v=catScore(c,ct.key);h+=`<div class="catbar"><span class="t">${ct.label}</span><div class="track"><div class="fl" style="width:${(v*100).toFixed(0)}%;background:${rg(v)}"></div></div><span class="n">${(v*100).toFixed(0)}</span></div>`;});
+  h+=tornadoHTML(c);
   h+=`<div class="dh">Every factor <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">· bar = rating vs other cities</span></div>`;
   factors.forEach(f=>{const n=Math.max(0,Math.min(1,norm(f,c)));
-    h+=`<div class="fnum"><span class="fl" title="${f.label}${f.src?" — "+f.src:""}">${f.label}</span><div class="fbar"><div class="ffill" style="width:${(n*100).toFixed(0)}%;background:${rg(n)}"></div></div><span class="fv">${fmt[f.fmt](c[f.key])}</span></div>`;});
+    h+=`<div class="fnum"><span class="fl" title="${f.label}${f.src?" — "+f.src:""}">${f.label}</span><div class="fbar"><div class="ffill" style="width:${(n*100).toFixed(0)}%;background:${rg(n)}"></div></div><span class="fv">${fmt[f.fmt](factVal(f,c))}</span></div>`;});
   h+=`<div class="fnum"><span class="fl">Winter solstice daylight</span><span class="fv" style="grid-column:2/4;text-align:right">${c.daylight} h</span></div>`;
   h+=`<div class="hint" style="margin-top:10px">The coloured bar is how this city rates against the others (red = weak, green = strong); the figure on the right is the actual value. Good-estimate data — tell me any that look off.</div>`;
   h+=`<details class="src"><summary>Where these numbers come from</summary><div>${factors.filter(f=>f.src).map(f=>`<b>${shortLabel(f)}</b> — ${f.src}`).join("<br>")}<br><b>Freedom (gate)</b> — Freedom House-style Global Freedom score, country-level.</div></details>`;
