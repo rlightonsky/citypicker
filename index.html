@@ -327,6 +327,18 @@ body.game-on{overflow:hidden}
 .g-undo a{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
 .g-rank .item.most{border-color:var(--good)}
 .g-rank .item.most .badge{background:var(--good);color:#fff}
+/* category card: identity as a coloured chip, and a step 2 that looks nothing like step 1 */
+.g-catchip{display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 12px;border-radius:999px;border:1.5px solid;margin-bottom:15px;font-weight:650;font-size:13.5px;color:var(--ink)}
+.g-catchip .ce{font-size:20px;line-height:1}
+.g-catchip .cstep{color:var(--muted);font-weight:500;font-size:11.5px;padding-left:3px;border-left:1px solid var(--border)}
+.g-q.q-drop u{color:#d03b3b;text-decoration-color:#d03b3b}
+.g-keep{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 13px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;
+        border:1px solid rgba(12,163,12,.4);background:color-mix(in srgb,var(--good) 9%,var(--surface));color:var(--ink)}
+.g-keep .chg{color:var(--muted);font-size:11.5px;text-decoration:underline}
+.g-keep:hover .chg{color:var(--ink2)}
+.g-rank.mode-drop .item{border-color:rgba(208,59,59,.28)}
+.g-rank.mode-drop .item:hover{border-color:#d03b3b;background:color-mix(in srgb,#d03b3b 7%,var(--surface))}
+@media(max-width:760px){.g-catchip{font-size:12.5px;padding:6px 12px}.g-catchip .ce{font-size:18px}}
 /* scenario cards */
 .g-scenwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
 .g-scen{display:flex;align-items:center;justify-content:center;text-align:left;padding:26px 20px;min-height:150px}
@@ -1364,18 +1376,25 @@ function renderTriad(st){
  draw();
 }
 function renderCatCard(st){
- const card=catCards[idx],keys=card.keys;let most=null;
+ const card=catCards[idx],keys=card.keys;
+ const ci=cats.findIndex(c=>c.key===card.cat),cv=CATVARS[ci]||"--s1",cc=catCopy[card.cat]||{};
+ let most=null;
  function draw(){
+  // two visually distinct steps — a fast tapper must not sail through the second one still
+  // picking favourites, so step 2 changes colour, verb and the whole list's treatment
+  const drop=!!most;
   st.innerHTML=`<div class="g-wrap">
-   <div class="g-kicker">${card.label} · ${idx+1} of ${catCards.length}</div>
-   <h2 class="g-q">${most?"…and which would you give up <u>first</u>?":"You funded this. Which part did you actually mean?"}</h2>
-   <p class="g-sub">${most?"Tap the one you'd sacrifice.":`Tap the most important. ${most?"":"You can tap it again to change your mind."}`}</p>
-   <div class="g-rank">${keys.map(k=>{const isM=k===most;
-     return `<button class="item ${isM?"most":""}" data-k="${k}"><span class="badge">${isM?"★":"&nbsp;"}</span><span><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span></button>`;}).join("")}</div>
+   <div class="g-catchip" style="background:color-mix(in srgb,var(${cv}) 15%,var(--surface));border-color:var(${cv})">
+     <span class="ce">${cc.emoji||""}</span><span class="ct">${card.label}</span>
+     <span class="cstep">${drop?"2 of 2":"1 of 2"}</span>
+   </div>
+   <h2 class="g-q${drop?" q-drop":""}">${drop?"Now the hard part. Which would you <u>give up</u>?":"Which of these matters most?"}</h2>
+   ${drop?`<button class="g-keep" id="g-unkeep">✓ Keeping <b>${flabel(most)}</b><span class="chg">change</span></button>`:""}
+   <div class="g-rank${drop?" mode-drop":""}">${keys.filter(k=>k!==most).map(k=>
+     `<button class="item" data-k="${k}"><span><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span></button>`).join("")}</div>
    ${skipLink()}</div>`;
   st.querySelectorAll(".item").forEach(el=>el.onclick=()=>{
    const k=el.dataset.k;
-   if(k===most){most=null;draw();return;}          // tap the chosen one again to unpick
    if(!most){most=k;draw();return;}
    const least=k,mids=keys.filter(x=>x!==most&&x!==least);
    // these carry extra weight: they're the only signal separating siblings inside a category
@@ -1383,6 +1402,7 @@ function renderCatCard(st){
    elo(most,least,3);
    answered++;next();
   });
+  const un=document.getElementById("g-unkeep");if(un)un.onclick=()=>{most=null;draw();};
   const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();pushHist();phase="finale";screen();};
  }
  draw();
