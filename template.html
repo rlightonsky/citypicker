@@ -214,6 +214,22 @@ body.showdetail #details{display:block}
 .gate-title{font-weight:600;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
 .gate-title #gate-sev{color:#d03b3b;font-weight:700}
 #gatebox input[type=range]{accent-color:#d03b3b;width:100%;margin:7px 0 3px}
+/* ---- dealbreakers ---- */
+#rulesbox{margin-bottom:12px}
+.db-pill{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12.5px;padding:6px 13px;min-height:40px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.db-pill:hover{border-color:var(--axis)}
+.db-pill .n{background:rgba(208,59,59,.14);color:#d03b3b;border-radius:999px;padding:0 8px;font-size:11px;font-weight:700}
+.db-panel{display:none;margin-top:9px;border:1px solid rgba(208,59,59,.35);border-radius:10px;padding:10px 11px;background:color-mix(in srgb,#d03b3b 5%,var(--surface))}
+#rulesbox.open .db-panel{display:block}
+.db-chips{display:flex;flex-wrap:wrap;gap:7px}
+.db-chip{font:inherit;font-size:12px;padding:6px 12px;min-height:40px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink2);cursor:pointer;text-align:left}
+.db-chip:hover{border-color:var(--axis)}
+.db-chip.on{background:rgba(208,59,59,.12);border-color:rgba(208,59,59,.55);color:#d03b3b;font-weight:600}
+.db-cap{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}
+#dbSummary{display:none;margin:0 0 12px;padding:9px 12px;border-radius:9px;background:rgba(208,59,59,.10);border:1px solid rgba(208,59,59,.3);color:#d03b3b;font-size:12.5px}
+#dbSummary.show{display:block}
+.lb-row.db-out{opacity:.5}
+.dbwhy{display:block;font-size:10.5px;color:#d03b3b;font-weight:600;margin-top:1px}
 /* ---- Priorities game ---- */
 .game-cta{width:100%;margin:0 0 14px;padding:11px 12px;font-weight:650;border:none;color:#fff;background:linear-gradient(90deg,var(--s1),var(--s3));border-radius:10px;text-align:center;font-size:13px;cursor:pointer;letter-spacing:.01em}
 .game-cta:hover{filter:brightness(1.06)}
@@ -417,6 +433,7 @@ body.podium-on{overflow:hidden}
     <button class="game-cta" id="gameBtn2">🎲 Not sure? Let the game set these for you →</button>
     <div class="hint">Set how much each factor <b>matters to you</b>, from Off to Critical. Sliders are independent — moving one never changes another. Colours just group related factors. (Each city is still rated 0–100% vs the others on every factor — click a city to see its breakdown.)</div>
     <div id="gatebox"></div>
+    <div id="rulesbox"></div>
     <div id="sliders"></div>
   </aside>
   <main>
@@ -432,6 +449,7 @@ body.podium-on{overflow:hidden}
       <div class="legend" id="lbLegend" style="margin:0 0 10px"></div>
       <button id="stressBtn" class="stress-cta" title="Jitter all your weights ±30% many times and see how often the ranking holds">🧪 How solid is this ranking?</button>
       <div id="stressBox"></div>
+      <div id="dbSummary" role="status"></div>
       <div class="card" id="lb"></div>
     </div>
     <div class="panel" id="p-map">
@@ -474,7 +492,7 @@ body.podium-on{overflow:hidden}
 const DATA=/*DATA*/;
 const {cities,cats,factors,defFW,defTargets,defBand,gate,defSev,mapPaths}=DATA;
 const fmt={h:v=>v+" h",c:v=>v+"°C",d:v=>v+"/mo",a:v=>v+"/yr",n:v=>v,s:v=>v+"/10",m:v=>v+" m²",p:v=>v>=1?v+"M":Math.round(v*1000)+"k",y:v=>v+" yr",
-  mo:v=>(Math.round(v*10)/10)+" mo",dp:v=>v+"°C dp",eur:v=>"€"+v.toLocaleString(),
+  mo:v=>(Math.round(v*10)/10)+" mo",dp:v=>v+"°C dp",eur:v=>"€"+v.toLocaleString()+"/m²",
   e:v=>v>=700?"native":v>=600?"very high":v>=550?"high":v>=500?"moderate":"low"};
 const factByCat=c=>factors.filter(f=>f.cat===c);
 let fw=structuredClone(defFW), targets=structuredClone(defTargets), band=structuredClone(defBand), gateSev=defSev;
@@ -529,6 +547,32 @@ function totalW(){let t=0;factors.forEach(f=>t+=eff(f));return t||1;}
 function gateMult(c,sev){const v=c[gate.key];const S=(sev===undefined?gateSev:sev);if(v>=gate.T)return 1;const fl=1-(S/100)*0.85;return fl+(1-fl)*Math.pow(v/gate.T,gate.p);}  // non-compensatory freedom gate
 // score a city under an arbitrary profile (used by household mode to score the partner's weights)
 function scoreWith(c,W,TG,SEV){let T=0;factors.forEach(f=>T+=W[f.key]||0);T=T||1;let s=0;factors.forEach(f=>{const w=W[f.key]||0;if(w)s+=w/T*norm(f,c,TG);});return s*gateMult(c,SEV);}
+
+// ---- dealbreakers: non-compensatory rules. A filter over the ranking, never a score change ----
+// Scores stay honest; failed cities keep their number and show the rank they would have held.
+const RULES=[
+ {id:"visa",  bit:1,  lab:"No realistic residency path",     cap:"residency openness 4/10 or less",       test:c=>c.visa<=4,        why:"residency"},
+ {id:"dark",  bit:2,  lab:"More than 3 dark months",         cap:"months under 4 h of sun a day",         test:c=>c.gloom>3,        why:c=>c.gloom+" dark months"},
+ {id:"comfy", bit:4,  lab:"Fewer than 4 comfortable months", cap:"follows your own temperature range",    test:c=>comfyMonths(c)<4, why:"short comfortable year"},
+ {id:"muggy", bit:8,  lab:"Punishing summer humidity",       cap:"summer dew point 21°C or higher",       test:c=>c.dew>=21,        why:"humidity"},
+ {id:"price", bit:16, lab:"Over €8,000 per m²",              cap:"typical asking price to buy",           test:c=>c.buy>8000,       why:"price"},
+ {id:"unsafe",bit:32, lab:"Feels unsafe",                    cap:"safety index under 50",                 test:c=>c.safety<50,      why:"safety"},
+];
+let rulesOn=new Set();
+const ruleFails=c=>rulesOn.size?RULES.filter(r=>rulesOn.has(r.id)&&r.test(c)):[];
+const ruleWhy=c=>ruleFails(c).map(r=>typeof r.why==="function"?r.why(c):r.why).join(" · ");
+const rulesMask=()=>{let m=0;RULES.forEach(r=>{if(rulesOn.has(r.id))m|=r.bit;});return m;};
+const setRulesMask=m=>{rulesOn=new Set(RULES.filter(r=>m&r.bit).map(r=>r.id));};
+function buildRules(){
+  const box=document.getElementById("rulesbox"),n=rulesOn.size;
+  box.innerHTML=`<button class="db-pill" id="dbPill" aria-expanded="${box.classList.contains("open")}">⛔ Dealbreakers ${n?`<span class="n">${n}</span>`:`<span style="color:var(--muted)">· none</span>`}</button>
+   <div class="db-panel">
+     <div class="db-chips">${RULES.map(r=>`<button class="db-chip ${rulesOn.has(r.id)?"on":""}" data-rule="${r.id}" title="${r.cap}" aria-pressed="${rulesOn.has(r.id)}">${rulesOn.has(r.id)?"✓ ":""}${r.lab}</button>`).join("")}</div>
+     <div class="db-cap">Rules never change a score — they rule cities out. Ruled-out cities stay visible, dimmed, with the reason and the rank they would have held.</div>
+   </div>`;
+  document.getElementById("dbPill").onclick=()=>{box.classList.toggle("open");buildRules();};
+  box.querySelectorAll(".db-chip").forEach(b=>b.onclick=()=>{const id=b.dataset.rule;rulesOn.has(id)?rulesOn.delete(id):rulesOn.add(id);buildRules();refresh();});
+}
 function catScore(c,ck){const fs=factByCat(ck);let num=0,den=0;fs.forEach(f=>{const w=eff(f);num+=w*norm(f,c);den+=w;});return den?num/den:0;}  // ungated quality-in-category
 function baseScore(c){const T=totalW();let s=0;factors.forEach(f=>s+=eff(f)/T*norm(f,c));return s;}
 function contribs(c){const T=totalW(),g=gateMult(c);return cats.map(ct=>{let s=0;factByCat(ct.key).forEach(f=>s+=eff(f)/T*norm(f,c));return s*g;});}  // gated contributions (sum to gated score)
@@ -596,19 +640,29 @@ function togglePin(name){pinned.has(name)?pinned.delete(name):pinned.add(name);r
 const catCols=()=>["--s1","--s2","--s3","--s4","--s5","--s6"].map(cssv);
 function buildLegend(){const co=catCols();document.getElementById("lbLegend").innerHTML=
   cats.map((ct,i)=>`<span><span class="sw" style="background:${co[i]}"></span>${ct.label.split(" (")[0].replace("Sunlight & Winter","Sunlight")}</span>`).join("");}
-function rowHTML(c,rankLabel,max){
+function rowHTML(c,rankLabel,max,outWhy,wasRank){
   const co=catCols(),parts=contribs(c),tot=parts.reduce((a,b)=>a+b,0),pin=pinned.has(c.name);
   const segs=parts.map((v,i)=>`<span class="seg" style="width:${(v/max*100).toFixed(2)}%;background:${co[i]}" title="${cats[i].label.split(' (')[0]}: ${(v*100).toFixed(1)} pts"></span>`).join("");
   return `<span class="pin ${pin?'on':''}" data-city="${c.name}" role="button" tabindex="0" aria-label="${pin?'Unpin':'Pin'} ${c.name}" title="${pin?'Unpin':'Pin to top'}">${pin?'★':'☆'}</span>
-    <div class="rk">${rankLabel}</div>
-    <div class="nm">${c.name}<span class="cc">${c.country}</span>${c.visa<=5?'<span class="flag" title="Residency here is hard for most foreigners"> ⚑</span>':''}${gateMult(c)<0.9?'<span class="flag" title="Civil-liberties penalty applied"> ⚖</span>':''}</div>
+    <div class="rk">${outWhy?"—":rankLabel}</div>
+    <div class="nm">${outWhy?`<s>${c.name}</s>`:c.name}<span class="cc">${c.country}</span>${c.visa<=5?'<span class="flag" title="Residency here is hard for most foreigners"> ⚑</span>':''}${gateMult(c)<0.9?'<span class="flag" title="Civil-liberties penalty applied"> ⚖</span>':''}${outWhy?`<span class="dbwhy">⛔ ${outWhy} · was #${wasRank}</span>`:''}</div>
     <div class="bar-wrap"><div class="bar-track">${segs}</div><span class="bar-val">${(tot*100).toFixed(1)}</span>
       <span class="mini" style="min-width:112px">${comfyMonths(c).toFixed(1)} mo · €${(c.buy/1000).toFixed(1)}k/m²</span></div>`;
 }
 function flash(el,dir){el.classList.remove('up','down');void el.offsetWidth;el.classList.add(dir);}
 function renderLB(){
   const box=document.getElementById("lb"),rk=ranked(),max=(rk[0]&&rk[0].s)||1;
-  const rankNum={};rk.forEach((r,i)=>rankNum[r.c.name]=i+1);
+  // dealbreakers: passing cities take ranks 1..M; failed ones keep their score position, unranked
+  const failWhy={};rk.forEach(r=>{const f=ruleFails(r.c);failWhy[r.c.name]=f.length?ruleWhy(r.c):null;});
+  const rankNum={},wasNum={};let rn=0;
+  rk.forEach((r,i)=>{wasNum[r.c.name]=i+1;if(!failWhy[r.c.name])rankNum[r.c.name]=++rn;});
+  const sumEl=document.getElementById("dbSummary");
+  if(sumEl){const outN=rk.filter(r=>failWhy[r.c.name]).length;
+    if(rulesOn.size&&outN){
+      const topOut=failWhy[rk[0].c.name]?rk[0].c.name:null;
+      sumEl.textContent=`⛔ ${rulesOn.size} rule${rulesOn.size>1?"s":""} rule${rulesOn.size>1?"":"s"} out ${outN} of ${rk.length} cities${topOut?` — including ${topOut}, your would-be #1`:""}.`;
+      sumEl.classList.add("show");
+    }else sumEl.classList.remove("show");}
   if(!lbInit){
     box.innerHTML="";
     cities.forEach(c=>{const el=document.createElement("div");el.className="lb-row";el.dataset.city=c.name;el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label",c.name+" — open details");lbNodes[c.name]=el;});
@@ -626,11 +680,11 @@ function renderLB(){
   unpinnedC.forEach(c=>domOrder.push(lbNodes[c.name]));
   const sig=domOrder.map(n=>n.dataset.city||"div").join("|"),changed=sig!==lbSig;
   const first={};if(changed&&lbSig)domOrder.forEach(n=>{first[n.dataset.city||"div"]=n.getBoundingClientRect().top;});
-  pinnedC.concat(unpinnedC).forEach(c=>{lbNodes[c.name].innerHTML=rowHTML(c,rankNum[c.name],max);});
+  pinnedC.concat(unpinnedC).forEach(c=>{const el=lbNodes[c.name];el.classList.toggle("db-out",!!failWhy[c.name]);el.innerHTML=rowHTML(c,rankNum[c.name],max,failWhy[c.name],wasNum[c.name]);});
   domOrder.forEach(n=>box.appendChild(n));
   if(changed&&lbSig)domOrder.forEach(n=>{const k=n.dataset.city||"div",dy=first[k]-n.getBoundingClientRect().top;
     if(dy){n.style.transition='none';n.style.transform=`translateY(${dy}px)`;requestAnimationFrame(()=>{n.style.transition='';n.style.transform='';});}});
-  if(lbSig)rk.forEach(r=>{const i=rankNum[r.c.name],pr=lbRank[r.c.name];if(pr!==undefined&&pr!==i)flash(lbNodes[r.c.name],i<pr?'up':'down');});
+  if(lbSig)rk.forEach(r=>{const i=rankNum[r.c.name],pr=lbRank[r.c.name];if(pr!==undefined&&i!==undefined&&pr!==i)flash(lbNodes[r.c.name],i<pr?'up':'down');});
   rk.forEach(r=>lbRank[r.c.name]=rankNum[r.c.name]);
   lbSig=sig;
 }
@@ -652,15 +706,15 @@ function renderMap(){
   const W=900,H=660;let s=`<svg viewBox="0 0 ${W} ${H}" font-family="system-ui">`;
   s+=`<rect width="${W}" height="${H}" fill="var(--sea)"/>`;
   s+=`<g>`+mapPaths.map(d=>`<path d="${d}" fill="var(--land)" stroke="var(--landstroke)" stroke-width="0.6"/>`).join("")+`</g>`;
-  cities.filter(onMap).forEach(c=>{const[x,y]=project(c.lon,c.lat),t=sMap[c.name]/max,r=5.5+t*5;
-    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${scoreColor(t)}" stroke="var(--surface)" stroke-width="1.5" data-city="${c.name}" style="cursor:pointer"/>`;});
+  cities.filter(onMap).forEach(c=>{const[x,y]=project(c.lon,c.lat),t=sMap[c.name]/max,r=5.5+t*5,out=ruleFails(c).length;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${scoreColor(t)}" stroke="var(--surface)" stroke-width="1.5" opacity="${out?0.3:1}" data-city="${c.name}" style="cursor:pointer"/>`;});
   const cand=rk.filter(r=>onMap(r.c)).map(r=>{const[x,y]=project(r.c.lon,r.c.lat);return{x:x+8,y:y+3,txt:r.c.name};});
   placeLabels(cand,16).forEach(it=>s+=label(it.x,it.y,it.txt));
   s+=`</svg>`;const m=document.getElementById("map");m.innerHTML=s;
   m.querySelectorAll("circle[data-city]").forEach(el=>{el.onmousemove=e=>showTip(e,tipFor(el.dataset.city));el.onmouseleave=hideTip;el.onclick=()=>openDetails(el.dataset.city);});
 }
 function tipFor(name){const c=cities.find(x=>x.name===name);
-  return `<b>${c.name}</b> · ${(scoreOf(c)*100).toFixed(1)}<br>${comfyMonths(c).toFixed(1)} comfortable mo · ${c.gloom} dark mo · winter high ${c.winterT}°C · €${c.buy.toLocaleString()}/m²`;}
+  return `<b>${c.name}</b> · ${(scoreOf(c)*100).toFixed(1)}<br>${comfyMonths(c).toFixed(1)} comfortable mo · ${c.gloom} dark mo · winter high ${c.winterT}°C · €${c.buy.toLocaleString()}/m²${ruleFails(c).length?`<br>⛔ ruled out: ${ruleWhy(c)}`:""}`;}
 
 // ---- scatter ----
 function renderScatter(){
@@ -673,7 +727,7 @@ function renderScatter(){
   for(let gy=0;gy<=y1;gy+=1)s+=`<line x1="${pad}" x2="${W-20}" y1="${Y(gy)}" y2="${Y(gy)}" stroke="var(--grid)"/><text x="${pad-8}" y="${Y(gy)+3}" font-size="10" fill="var(--muted)" text-anchor="end">${gy}</text>`;
   s+=`<rect x="${X(7)}" y="${Y(y1)}" width="${W-20-X(7)}" height="${Y(0.5)-Y(y1)}" fill="var(--good)" opacity="0.07"/><text x="${W-24}" y="${Y(y1)+16}" font-size="10" fill="var(--good)" text-anchor="end">long comfortable year, no dark season</text>`;
   cities.forEach(c=>{const t=Math.min(1,scoreOf(c)/max),x=X(comfyMonths(c)),y=Y(c.gloom);
-    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${scoreColor(t)}" stroke="var(--surface)" stroke-width="1.4" data-city="${c.name}" style="cursor:pointer"/>`;});
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${scoreColor(t)}" stroke="var(--surface)" stroke-width="1.4" opacity="${ruleFails(c).length?0.3:1}" data-city="${c.name}" style="cursor:pointer"/>`;});
   const cand=rk.map(r=>({x:X(comfyMonths(r.c))+8,y:Y(r.c.gloom)+3,txt:r.c.name}));
   placeLabels(cand,20).forEach(it=>s+=label(it.x,it.y,it.txt));
   s+=`<text x="${W/2}" y="${H-14}" font-size="11.5" fill="var(--ink2)" text-anchor="middle">Comfortable months per year (your temperature range) →</text>`;
@@ -712,6 +766,7 @@ function stressRun(N,jitterData){
   const wins={},top3={};
   const base=POOL.map(c=>factors.map(f=>norm(f,c)));   // ratings are static per run — compute once
   const sd=factors.map(f=>CONFSD[f.conf]||0.06);
+  const pass=POOL.map(c=>!ruleFails(c).length);        // dealbreakers apply here too — a ruled-out city can't "win"
   for(let i=0;i<N;i++){
     const jw=[];let T=0;
     factors.forEach(f=>{const w=fw[f.key]>0?fw[f.key]*(0.7+Math.random()*0.6):0;jw.push(w);T+=w;});   // ±30% multiplicative jitter, Off stays Off
@@ -722,9 +777,11 @@ function stressRun(N,jitterData){
         if(jitterData){r+=gauss()*sd[k];r=r<0?0:r>1?1:r;}
         s+=w/T*r;}
       return[c,s*gateMult(c)];});
-    arr.sort((a,b)=>b[1]-a[1]);
-    wins[arr[0][0].name]=(wins[arr[0][0].name]||0)+1;
-    for(let k=0;k<3;k++)top3[arr[k][0].name]=(top3[arr[k][0].name]||0)+1;
+    const live=rulesOn.size?arr.filter((x,ci)=>pass[ci]):arr;
+    live.sort((a,b)=>b[1]-a[1]);
+    if(!live.length)continue;
+    wins[live[0][0].name]=(wins[live[0][0].name]||0)+1;
+    for(let k=0;k<Math.min(3,live.length);k++)top3[live[k][0].name]=(top3[live[k][0].name]||0)+1;
   }
   return{wins,top3};
 }
@@ -839,7 +896,8 @@ function renderH2H(){
   const off=factors.length-rows.length;
   const lead=sA>=sB?A:B,lag=lead===A?B:A;
   let h=`<div class="h2h-head">${lead.name} leads ${lag.name}: ${(Math.max(sA,sB)*100).toFixed(1)} vs ${(Math.min(sA,sB)*100).toFixed(1)}</div>`;
-  h+=`<div class="h2h-sub">← pulls toward ${A.name} · pulls toward ${B.name} →${(gA<1||gB<1)?` · ⚖ gate: ${A.name} ×${gA.toFixed(2)}, ${B.name} ×${gB.toFixed(2)} (applied to the whole score)`:""}${off?` · ${off} factor${off>1?"s":""} set to Off`:""}</div>`;
+  const dbNote=[A,B].filter(x=>ruleFails(x).length).map(x=>` · ⛔ ${x.name} is ruled out by your dealbreakers (${ruleWhy(x)}) — comparing anyway`).join("");
+  h+=`<div class="h2h-sub">← pulls toward ${A.name} · pulls toward ${B.name} →${(gA<1||gB<1)?` · ⚖ gate: ${A.name} ×${gA.toFixed(2)}, ${B.name} ×${gB.toFixed(2)} (applied to the whole score)`:""}${off?` · ${off} factor${off>1?"s":""} set to Off`:""}${dbNote}</div>`;
   rows.forEach(r=>{const w=Math.abs(r.d)/mx*50;
     h+=`<div class="h2h-row"><span class="lab" title="${r.f.label}">${shortLabel(r.f)}</span><span class="va">${r.va}</span><div class="h2h-bar"><i style="${r.d>=0?`right:50%;background:var(--s1)`:`left:50%;background:var(--s2)`};width:${w.toFixed(1)}%"></i></div><span class="vb">${r.vb}</span></div>`;});
   box.innerHTML=h;
@@ -875,10 +933,12 @@ function openDetails(name){
   const c=cities.find(x=>x.name===name);detailCity=name;
   if(detailPhotoCity!==name){detailPhotoCity=name;renderDetailPhoto(name);}   // only touch the photo when the city actually changes, not on every weight-refresh
   const rk=ranked(),pos=rk.findIndex(r=>r.c.name===name)+1,tot=(scoreOf(c)*100).toFixed(1);
+  const dbf=ruleFails(c),passRk=dbf.length?0:rk.filter(r=>!ruleFails(r.c).length).findIndex(r=>r.c.name===name)+1;
   const rated=factors.map(f=>({f,n:Math.max(0,Math.min(1,norm(f,c)))})).sort((a,b)=>b.n-a.n);
   const great=rated.slice(0,4),weak=rated.slice(-4).reverse();
   let h=`<h3>${c.name} <span style="font-weight:400;color:var(--ink2);font-size:14px">${c.country}</span></h3>`;
-  h+=`<div style="color:var(--ink2);margin-bottom:6px">Score <b style="color:var(--ink)">${tot}</b> · rank #${pos} of ${rk.length}</div>`;
+  h+=`<div style="color:var(--ink2);margin-bottom:6px">Score <b style="color:var(--ink)">${tot}</b> · ${dbf.length?`unranked`:`rank #${passRk||pos} of ${rk.length}`}</div>`;
+  if(dbf.length)h+=`<div style="margin-bottom:6px;padding:7px 10px;border-radius:8px;background:rgba(208,59,59,.10);border:1px solid rgba(208,59,59,.3);color:#d03b3b;font-size:12px">⛔ Ruled out by your dealbreaker${dbf.length>1?"s":""}: ${ruleWhy(c)}. The score is untouched — it would rank #${pos}.</div>`;
   {const gm=gateMult(c); h+= gm<0.999
     ? `<div style="margin-bottom:6px;color:#d03b3b;font-size:12px">⚖ Civil-liberties gate: freedom ${c.free}/100 → ×${gm.toFixed(2)} · base ${(baseScore(c)*100).toFixed(1)} cut to ${(scoreOf(c)*100).toFixed(1)}</div>`
     : `<div style="margin-bottom:6px;color:var(--good);font-size:12px">⚖ Civil-liberties gate: passes (freedom ${c.free}/100)</div>`;}
@@ -922,22 +982,23 @@ function refresh(){if(rafPending)return;rafPending=true;requestAnimationFrame(()
 // ---- shareable URL state (weights + targets + gate in the hash; no storage, survives copy-paste) ----
 const b36=v=>Math.max(0,Math.min(100,Math.round(v))).toString(36).padStart(2,"0");
 const unb36=s=>parseInt(s,36);
-function stateHash(){return "p2="+factors.map(f=>b36(fw[f.key])).join("")+"."+b36(targets.winterT+20)+"."+b36(band.lo)+"."+b36(band.hi)+"."+b36(gateSev);}
+function stateHash(){return "p2="+factors.map(f=>b36(fw[f.key])).join("")+"."+b36(targets.winterT+20)+"."+b36(band.lo)+"."+b36(band.hi)+"."+b36(gateSev)+"."+b36(rulesMask());}
 let DEFHASH;   // hash of the default state, computed at startup before any hash is applied
 function writeHash(){const h=stateHash();try{history.replaceState(null,"",h===DEFHASH?location.pathname+location.search:"#"+h);}catch(_){}}
-function parseState(s){   // "…#p2=<weights>.<winter>.<bandLo>.<bandHi>.<gate>" -> state | null
-  const m=String(s||"").match(/#?p2=([0-9a-z]+)\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})/);
+function parseState(s){   // "…#p2=<weights>.<winter>.<bandLo>.<bandHi>.<gate>(.<rules>)?" -> state | null
+  const m=String(s||"").match(/#?p2=([0-9a-z]+)\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})(?:\.([0-9a-z]{2}))?/);
   if(!m||m[1].length!==factors.length*2)return null;   // v1 links (26 factors) fail here and are ignored — fails safe
   const W={};factors.forEach((f,i)=>W[f.key]=unb36(m[1].slice(i*2,i*2+2)));
-  return{fw:W,targets:{winterT:unb36(m[2])-20},band:{lo:unb36(m[3]),hi:unb36(m[4])},gateSev:unb36(m[5])};
+  return{fw:W,targets:{winterT:unb36(m[2])-20},band:{lo:unb36(m[3]),hi:unb36(m[4])},gateSev:unb36(m[5]),rules:m[6]?unb36(m[6]):0};
 }
 function readHash(){
   const st=parseState(location.hash);if(!st)return false;
   factors.forEach(f=>fw[f.key]=st.fw[f.key]);
   targets.winterT=st.targets.winterT;band.lo=st.band.lo;band.hi=st.band.hi;gateSev=st.gateSev;
+  setRulesMask(st.rules||0);
   return true;
 }
-window.addEventListener("hashchange",()=>{if(readHash()){buildGate();buildSliders();refresh();}});
+window.addEventListener("hashchange",()=>{if(readHash()){buildGate();buildRules();buildSliders();refresh();}});
 document.getElementById("shareBtn").onclick=()=>{
   writeHash();const b=document.getElementById("shareBtn"),old=b.innerHTML;
   const done=()=>{b.innerHTML="✓ <span class='gblbl'>Copied</span>";setTimeout(()=>b.innerHTML=old,1300);};
@@ -949,7 +1010,7 @@ document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
   tab=t.dataset.p;document.getElementById("p-"+tab).classList.add("active");refresh();};
   t.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t.onclick();}};});
-function resetAll(){fw=structuredClone(defFW);targets=structuredClone(defTargets);band=structuredClone(defBand);gateSev=defSev;buildGate();buildSliders();refresh();}
+function resetAll(){fw=structuredClone(defFW);targets=structuredClone(defTargets);band=structuredClone(defBand);gateSev=defSev;rulesOn=new Set();buildGate();buildRules();buildSliders();refresh();}
 document.getElementById("resetBtn").onclick=resetAll;
 document.getElementById("resetBtn2").onclick=resetAll;   // mobile: Reset lives in the weights drawer
 document.getElementById("themeBtn").onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";cssvCache={};refresh();};
@@ -957,7 +1018,7 @@ document.getElementById("mobToggle").onclick=()=>{const b=document.body,on=b.cla
 // on phones, close the weights drawer when a city is opened
 const _openDetails=openDetails; openDetails=function(n){document.body.classList.remove("showweights");document.getElementById("mobToggle").textContent="Weights";_openDetails(n);};
 DEFHASH=stateHash();readHash();
-buildGate();buildSliders();updateWeightLabels();renderLB();
+buildGate();buildRules();buildSliders();updateWeightLabels();renderLB();
 
 /* ===================== Priorities game ===================== */
 (function(){
@@ -1441,7 +1502,7 @@ function closePodium(){
  if(gameFinale){gameFinale=false;document.body.classList.remove("game-on");   // game + podium close together → land on the re-ranked leaderboard
   const t=document.querySelector('.tab[data-p="lb"]');if(t)t.click();else refresh();}
 }
-function openPodium(){const rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
+function openPodium(){let rk=ranked().filter(r=>!ruleFails(r.c).length);if(rk.length<3)rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
 </script>
 </body>
 </html>
