@@ -197,6 +197,8 @@ body.showdetail #details{display:block}
 .hbars .ha{background:var(--s1)}.hbars .hb{background:var(--s5)}
 .house-row .cc,.house-row2 .cc,.house-fight .cc{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px}
 .hranks{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px;text-align:right;white-space:nowrap}
+.house-row.db-out{opacity:.5}
+.house-dbnote{margin:0 0 9px;padding:7px 11px;border-radius:8px;background:rgba(208,59,59,.10);border:1px solid rgba(208,59,59,.3);color:#d03b3b;font-size:12px}
 .house-row2{padding:5px 2px;border-bottom:1px solid var(--grid);font-size:13px;display:flex;gap:8px;align-items:baseline}
 .house-row2 .hranks{margin-left:auto}
 .house-fight{padding:8px 2px;border-bottom:1px solid var(--grid);font-size:13px}
@@ -332,7 +334,7 @@ body.game-on{overflow:hidden}
 .g-catchip .ce{font-size:20px;line-height:1}
 .g-catchip .cstep{color:var(--muted);font-weight:500;font-size:11.5px;padding-left:3px;border-left:1px solid var(--border)}
 .g-q.q-drop u{color:#d03b3b;text-decoration-color:#d03b3b}
-.g-keep{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 13px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;
+.g-keep{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 14px;min-height:40px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;
         border:1px solid rgba(12,163,12,.4);background:color-mix(in srgb,var(--good) 9%,var(--surface));color:var(--ink)}
 .g-keep .chg{color:var(--muted);font-size:11.5px;text-decoration:underline}
 .g-keep:hover .chg{color:var(--ink2)}
@@ -836,13 +838,18 @@ function houseRows(){
   const TA=totalW();
   let TB=0;factors.forEach(f=>TB+=partner.fw[f.key]||0);TB=TB||1;
   const mine=POOL.map(c=>scoreOf(c));
-  // the partner may have a different comfort band, and comfy months are band-dependent —
-  // so score their pass with their whole profile swapped in, then restore.
-  const sF=fw,sT=targets,sB=band,sG=gateSev;
+  const myOut=POOL.map(c=>ruleWhy(c));
+  // the partner may have a different comfort band, ideal winter AND their own dealbreakers, and
+  // comfy months are band-dependent — so evaluate their whole profile swapped in, then restore.
+  const sF=fw,sT=targets,sB=band,sG=gateSev,sR=new Set(rulesOn);
   fw=partner.fw;targets=partner.targets;band=partner.band||band;gateSev=partner.gateSev;
+  setRulesMask(partner.rules||0);
   const theirs=POOL.map(c=>scoreOf(c));
-  fw=sF;targets=sT;band=sB;gateSev=sG;
-  const rows=POOL.map((c,i)=>({c,a:mine[i],b:theirs[i],m:(mine[i]+theirs[i])/2}));
+  const theirOut=POOL.map(c=>ruleWhy(c));
+  fw=sF;targets=sT;band=sB;gateSev=sG;rulesOn=sR;
+  // a dealbreaker either of you set rules the city out — you both have to live there
+  const rows=POOL.map((c,i)=>({c,a:mine[i],b:theirs[i],m:(mine[i]+theirs[i])/2,
+    out:myOut[i]||theirOut[i]||"",who:myOut[i]&&theirOut[i]?"both":myOut[i]?"you":theirOut[i]?"them":""}));
   const byA=[...rows].sort((x,y)=>y.a-x.a),byB=[...rows].sort((x,y)=>y.b-x.b);
   const rA={},rB={};byA.forEach((r,i)=>rA[r.c.name]=i+1);byB.forEach((r,i)=>rB[r.c.name]=i+1);
   rows.forEach(r=>{r.ra=rA[r.c.name];r.rb=rB[r.c.name];r.gap=Math.abs(r.ra-r.rb);
@@ -871,18 +878,23 @@ function renderHouse(){
     return;
   }
   const rows=houseRows(),top=rows.slice(0,12);
-  const agree=rows.filter(r=>r.ra<=10&&r.rb<=10).slice(0,4);
-  const fights=[...rows].sort((x,y)=>y.gap-x.gap).filter(r=>Math.min(r.ra,r.rb)<=15).slice(0,4);
+  const live=rows.filter(r=>!r.out);
+  const outN=rows.length-live.length;
+  const agree=live.filter(r=>r.ra<=10&&r.rb<=10).slice(0,4);
+  const fights=[...live].sort((x,y)=>y.gap-x.gap).filter(r=>Math.min(r.ra,r.rb)<=15).slice(0,4);
+  let rn=0;
   let h=`<div class="card"><div class="house-head"><span style="font-weight:650">Best for both of you</span>
     <button id="houseClear" class="house-clear">✕ Remove second person</button></div>
     <div class="hint" style="margin:2px 0 10px">Ranked by the average of your two scores — an equal say each. <span class="hkey"><i style="background:var(--s1)"></i>you</span> <span class="hkey"><i style="background:var(--s5)"></i>them</span></div>`;
-  top.forEach((r,i)=>{
-    h+=`<div class="house-row"><span class="hr">${i+1}</span><span class="hn">${r.c.name}<span class="cc">${r.c.country}</span></span>
+  if(outN)h+=`<div class="house-dbnote">⛔ ${outN} ${outN===1?"city is":"cities are"} ruled out by a dealbreaker one of you set — you both have to live there.</div>`;
+  top.forEach(r=>{
+    if(!r.out)rn++;
+    h+=`<div class="house-row${r.out?" db-out":""}"><span class="hr">${r.out?"—":rn}</span><span class="hn">${r.out?`<s>${r.c.name}</s>`:r.c.name}<span class="cc">${r.c.country}</span>${r.out?`<span class="dbwhy">⛔ ${r.who==="both"?"both of you":r.who} · ${r.out}</span>`:""}</span>
       <span class="hbars"><i class="ha" style="width:${(r.a*100).toFixed(1)}%"></i><i class="hb" style="width:${(r.b*100).toFixed(1)}%"></i></span>
-      <span class="hranks">#${r.ra} / #${r.rb}${r.gap>=12?` <span class="flag" title="You rank this very differently">⚡${r.gap}</span>`:""}</span></div>`;});
+      <span class="hranks">#${r.ra} / #${r.rb}${!r.out&&r.gap>=12?` <span class="flag" title="You rank this very differently">⚡${r.gap}</span>`:""}</span></div>`;});
   h+=`</div>`;
   h+=`<div class="card" style="margin-top:12px"><div style="font-weight:650;margin-bottom:2px">✓ Easy wins</div>
-    <div class="hint" style="margin:0 0 8px">Top-10 for both of you — the cities you don't have to argue about.</div>`;
+    <div class="hint" style="margin:0 0 8px">Top-10 for both of you, and ruled out by neither — the cities you don't have to argue about.</div>`;
   h+= agree.length?agree.map(r=>`<div class="house-row2"><b>${r.c.name}</b> <span class="cc">${r.c.country}</span> <span class="hranks">#${r.ra} / #${r.rb}</span></div>`).join("")
     :`<div class="hint">No city cracks both of your top 10 — your priorities pull in genuinely different directions. The disagreements below are the conversation to have.</div>`;
   h+=`</div>`;
