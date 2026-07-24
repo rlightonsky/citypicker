@@ -4,7 +4,7 @@
 
 Live: **https://rlightonsky.github.io/citypicker/**
 
-CityPicker rates **75 cities across every inhabited continent** on 23 factors, lets you weight each one by how much *you* care about it, and re-ranks everything live as you tune it. It's built as a **comparison** tool, not an answer machine: every city stays on screen, including the ones you'd never move to, because contrast is how you find out what you actually want.
+CityPicker rates **75 cities across every inhabited continent** on 24 factors, lets you weight each one by how much *you* care about it, and re-ranks everything live as you tune it. It's built as a **comparison** tool, not an answer machine: every city stays on screen, including the ones you'd never move to, because contrast is how you find out what you actually want.
 
 ---
 
@@ -20,7 +20,7 @@ The city list follows the same principle. Cities are chosen to **span the space*
 |---|---|---|
 | **Data** | monthly temperatures and sunshine, dew point, €/m², safety, residency openness… | **Objective** — measured, cited, nationality-neutral |
 | **Factor definitions** | "a dark month is under 4 h of sun a day", "lower price is better" | **Near-universal** — defensible for anyone, documented here |
-| **Preferences** | the 23 weights, your comfort range, your ideal winter, gate severity | **Yours alone** — never baked into the data |
+| **Preferences** | the 24 weights, your comfort range, your ideal winter, gate severity | **Yours alone** — never baked into the data |
 
 That separation is the whole design. If you find a preference of mine hardcoded anywhere in the data, it's a bug.
 
@@ -119,13 +119,13 @@ Three flat tables, all in `build.py`:
   4. **Cost**
   5. **Culture & Vibrancy**
   6. **Connectivity & Settling**
-- **Factors** — 23 of them, each tagged with a category, a direction, a display format, and a plain-language description.
+- **Factors** — 24 of them, each tagged with a category, a direction, a display format, and a plain-language description.
 
 | Category | Factors |
 |---|---|
 | Climate | comfortable months, dark months, winter character, dry summer air |
 | Nature & Environment | clean air (PM2.5), green space, outdoors access, climate resilience |
-| Everyday Quality of Life | safety, healthcare, public transit, cleanliness, quiet, openness/diversity |
+| Everyday Quality of Life | safety, healthcare, public transit, cleanliness, quiet, openness/diversity, good internet |
 | Cost | property price (€/m²), cost of living, low tax burden |
 | Culture & Vibrancy | culture & character, city size/vibrancy |
 | Connectivity & Settling | flight connectivity, English spoken, open to newcomers, fast citizenship path |

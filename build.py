@@ -284,6 +284,24 @@ MUG={
 "Singapore":95,"San Francisco":26,"Toronto":66,"Vancouver":42,"Edinburgh":42,"Frankfurt":46,"Budapest":50,
 "Tallinn":42,"Ljubljana":52,"Las Palmas":46,"Funchal":50,
 }
+# "Good internet" 0-10: median fixed broadband speed, fibre availability AND actual take-up,
+# blended. Take-up is what separates the brochure from the lived experience — Germany has Europe's
+# second-most homes passed but only ~14% of them on fibre, while Spain pairs 96.5% coverage with
+# ~90% take-up. Deliberately NOT a wealth proxy: Germany/Austria/Australia/Belgium are rich and
+# mediocre here; Spain, Portugal and Thailand punch far above their income.
+NET={
+"Helsinki":9.5,"London":7,"Paris":8.5,"Lisbon":9,"Berlin":5,"Vienna":6,"Amsterdam":9,"Barcelona":9.5,
+"Madrid":9.5,"Stockholm":9,"Milan":6.5,"Copenhagen":9,"Brussels":6,"Lyon":8.5,"Porto":9,"Prague":7,
+"Munich":5,"Valencia":9.5,"Nice":8.5,"Zurich":8.5,"Geneva":8.5,"Hamburg":5,"Dublin":7.5,"Oslo":9,
+"Malaga":9.5,"Palma de Mallorca":9.5,"Alicante":9.5,"Seville":9.5,"Marseille":8.5,"Montpellier":8.5,
+"Athens":5.5,"Rome":6.5,"Bologna":6.5,"Valletta":9,"Limassol":7,"Split":6.5,"Istanbul":5.5,"Antalya":5.5,
+"Tbilisi":6,"Podgorica":5.5,"Belgrade":6,"Tirana":5.5,"Los Angeles":7.5,"Salzburg":6,"Tokyo":9,
+"Seoul":9.5,"Singapore":10,"San Francisco":8,"Toronto":7.5,"Vancouver":7.5,"Edinburgh":7,"Frankfurt":5,
+"Budapest":8,"Tallinn":8.5,"Ljubljana":7.5,"Las Palmas":9,"Funchal":8.5,
+"New York":7.5,"Chicago":7.5,"Miami":7.5,"San Diego":7.5,"Montreal":7.5,"Mexico City":5.5,
+"Buenos Aires":5,"Santiago":7,"Sydney":6,"Melbourne":6,"Auckland":8,"Taipei":9,"Hong Kong":9.5,
+"Bangkok":8.5,"Dubai":9,"Tel Aviv":7.5,"Cape Town":5.5,"Cairo":5,
+}
 # Personal freedom / civil liberties 0-100 (higher = freer), country-level (Freedom House-style)
 FREE={
 "Helsinki":100,"London":93,"Paris":90,"Lisbon":96,"Berlin":94,"Vienna":93,"Amsterdam":97,"Barcelona":92,
@@ -311,6 +329,7 @@ for row in R:
     d["gloom"]=sum(1 for x in m if x<DARK_H)              # how many months of the year are dark
     d["winterT"]=min(t)                                   # coldest month's average high = "winter character"
     d["dew"]=DEW[d["name"]]                               # summer mugginess, measured
+    d["net"]=NET[d["name"]]                               # internet: speed + availability + take-up
     d["trough"]=round(sum(sorted(m)[:4])/4)               # avg sun across the 4 darkest months (hemisphere-safe)
     d["free"]=FREE[d["name"]]
     cities.append(d)
@@ -341,6 +360,7 @@ FACTORS=[
  {"key":"clean","cat":"urban","label":"Cleanliness","dir":"high","fmt":"n","rate":"Cleaner streets = better. 100% = cleanest."},
  {"key":"noise","cat":"urban","label":"Quiet","dir":"low","fmt":"n","rate":"Less noise = better. 100% = quietest."},
  {"key":"openness","cat":"urban","label":"Openness / diversity","dir":"high","fmt":"s","rate":"More open, diverse, welcoming = better. 100% = most."},
+ {"key":"net","cat":"urban","label":"Good internet","dir":"high","fmt":"s","rate":"Fast, reliable, actually-available internet — median broadband speed combined with fibre coverage and how many people are really on it. Rich doesn't mean good: Germany and Australia lag badly, while Spain, Portugal and Thailand are excellent. 100% = best."},
  {"key":"buy","cat":"cost","label":"Property price","dir":"low","fmt":"eur","rate":"Typical asking price per square metre to buy. Lower = more home for your money, whatever your budget. 100% = cheapest."},
  {"key":"col","cat":"cost","label":"Cost of living","dir":"low","fmt":"n","rate":"Lower day-to-day costs = better. 100% = cheapest."},
  {"key":"tax","cat":"cost","label":"Low tax burden","dir":"low","fmt":"n","rate":"Lower local personal tax = better. 100% = lightest tax."},
@@ -367,6 +387,7 @@ SRC={
  "clean":"Street cleanliness index estimate",
  "noise":"Noise level index estimate (lower = quieter)",
  "openness":"Author estimate 0–10: openness to foreigners/diversity",
+ "net":"Composite 0–10 from Ookla median fixed broadband speed + FTTH Council fibre coverage and take-up; country-level, not city-level",
  "buy":"Asking prices €/m² from property portals (Idealista etc.), 2025",
  "col":"Cost-of-living index (higher = pricier)",
  "tax":"Effective personal tax burden estimate, 0–100",
@@ -384,7 +405,7 @@ for f in FACTORS: f["src"]=SRC[f["key"]]
 CONF={
  "comfy":"high","gloom":"high","winterT":"high","dew":"med",
  "pm25":"med","green":"med","nature":"low","resil":"low",
- "safety":"med","health":"med","transit":"med","clean":"med","noise":"med","openness":"low",
+ "safety":"med","health":"med","transit":"med","clean":"med","noise":"med","openness":"low","net":"med",
  "buy":"high","col":"med","tax":"med",
  "culture":"low","pop":"high",
  "hub":"low","english":"med","visa":"low","cit":"med",
@@ -403,7 +424,7 @@ DEFAULT_SEV=80
 DEFAULT_FW={
  "comfy":70,"gloom":55,"winterT":18,"dew":32,
  "pm25":30,"green":22,"nature":24,"resil":16,
- "safety":48,"health":40,"transit":32,"clean":30,"noise":20,"openness":30,
+ "safety":48,"health":40,"transit":32,"clean":30,"noise":20,"openness":30,"net":34,
  "buy":70,"col":48,"tax":24,
  "culture":40,"pop":34,
  "hub":36,"english":34,"visa":30,"cit":12,

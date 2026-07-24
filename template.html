@@ -259,6 +259,19 @@ body.game-on{overflow:hidden}
 .g-wrap{width:100%;max-width:640px;margin:0 auto;animation:gfade .3s ease}
 @keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .g-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
+/* intro: a tiny live leaderboard that keeps re-ranking itself because it doesn't know you yet */
+.intro-wall{width:100%;max-width:340px;margin:0 auto 22px;display:flex;flex-direction:column;gap:5px}
+.intro-wall .iw{display:grid;grid-template-columns:8px 1fr 78px;gap:10px;align-items:center;
+  padding:7px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);will-change:transform}
+.intro-wall .iw-dot{width:8px;height:8px;border-radius:50%}
+.intro-wall .iw-nm{font-size:13px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.intro-wall .iw-bar{height:7px;background:var(--grid);border-radius:4px;overflow:hidden}
+.intro-wall .iw-bar i{display:block;height:100%;border-radius:4px;transition:width .6s cubic-bezier(.2,.7,.3,1)}
+.intro-wall .iw.flash{animation:iwflash .9s ease-out}
+@keyframes iwflash{0%{background:color-mix(in srgb,var(--b400) 16%,var(--surface));border-color:var(--b400)}
+  60%{background:color-mix(in srgb,var(--b400) 7%,var(--surface))}100%{background:var(--surface);border-color:var(--border)}}
+@media(prefers-reduced-motion:reduce){.intro-wall .iw.flash{animation:none}.intro-wall .iw-bar i{transition:none}}
+@media(max-width:760px){.intro-wall{max-width:300px}}
 .g-q{font-size:22px;font-weight:650;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
 .g-sub{color:var(--ink2);font-size:13.5px;margin-bottom:22px}
 .g-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px 24px;box-shadow:0 12px 40px rgba(0,0,0,.08);touch-action:none;user-select:none;cursor:grab}
@@ -1153,8 +1166,8 @@ const catCopy={
  culture:{emoji:"🎭",ttl:"Culture & buzz",desc:"A living arts scene, real character, big-city energy."},
  settle:{emoji:"✈️",ttl:"Connected & easy to settle",desc:"Good flights home, English widely spoken, low visa friction."}
 };
-const factEmoji={comfy:"🌤️",gloom:"🌑",winterT:"❄️",dew:"💧",pm25:"🫁",green:"🌳",nature:"🏞️",resil:"🌍",safety:"🛡️",health:"🏥",transit:"🚇",clean:"🧹",noise:"🔇",openness:"🤝",buy:"🏠",col:"🛒",tax:"🧾",culture:"🎭",pop:"🌃",hub:"✈️",english:"🗣️",visa:"📗",cit:"🛂"};
-const fdesc={comfy:"A long comfortable year",gloom:"No dark winter months",winterT:"Winters the way you like them",dew:"Dry, not sticky, summers",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",buy:"Cheap to buy a home",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Open to newcomers",cit:"Fast path to citizenship"};
+const factEmoji={comfy:"🌤️",gloom:"🌑",winterT:"❄️",dew:"💧",pm25:"🫁",green:"🌳",nature:"🏞️",resil:"🌍",safety:"🛡️",health:"🏥",transit:"🚇",clean:"🧹",noise:"🔇",openness:"🤝",net:"📶",buy:"🏠",col:"🛒",tax:"🧾",culture:"🎭",pop:"🌃",hub:"✈️",english:"🗣️",visa:"📗",cit:"🛂"};
+const fdesc={comfy:"A long comfortable year",gloom:"No dark winter months",winterT:"Winters the way you like them",dew:"Dry, not sticky, summers",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",net:"Fast, reliable internet",buy:"Cheap to buy a home",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Open to newcomers",cit:"Fast path to citizenship"};
 // Scenario cards: a concrete life instead of a factor name. Every pair is a tradeoff that is
 // genuinely opposed in the data, so there is no free-lunch answer. Sampled 3-4 per playthrough,
 // preferring cards that cover factors the other rounds haven't tested.
@@ -1177,6 +1190,8 @@ const SCENARIOS=[
   b:{t:"28°C, but humid. Your shirt sticks to you from breakfast onward, shade or not.",k:["comfy"]}},
  {a:{t:"A metro entrance ninety seconds away. You sell the car.",k:["transit"]},
   b:{t:"No metro, no traffic, no sirens. You drive everywhere and hear birds.",k:["noise"]}},
+ {a:{t:"Gigabit fibre, never a dropped call, works the day you move in.",k:["net"]},
+  b:{t:"Internet is a monthly argument with the provider — but your rent is €400 cheaper.",k:["col"]}},
  {a:{t:"You genuinely never think about walking home alone at 2am.",k:["safety"]},
   b:{t:"You think about it a bit. But there's a reason you're out at 2am.",k:["pop"]}},
  {a:{t:"A proper park across the road. You're in it every day.",k:["green"]},
@@ -1323,12 +1338,53 @@ function screen(){
 }
 function renderIntro(st){
  st.innerHTML=`<div class="g-wrap">
+  <div class="intro-wall" id="introWall" aria-hidden="true"></div>
   <div class="g-kicker">A 90-second game</div>
-  <h2 class="g-q">Let's figure out what you actually want in a city.</h2>
-  <p class="g-sub">Spend a star budget, rank a few things, make some gut calls. No sliders. At the end I'll set all your priorities and reveal your top 3 — podium, photo and all. You can tweak everything after.</p>
+  <h2 class="g-q">${POOL.length} cities. ${factors.length} things that might matter.</h2>
+  <p class="g-sub">Right now that ranking is meaningless — it keeps reshuffling because it doesn't know you yet. Spend a star budget, make some gut calls, and it will.</p>
   <div class="g-btns"><button class="g-btn pick" id="g-start" style="max-width:260px">Let's go →</button></div>
  </div>`;
- document.getElementById("g-start").onclick=next;
+ buildIntroWall();
+ document.getElementById("g-start").onclick=()=>{stopIntroShuffle();next();};
+}
+// A tiny live leaderboard that keeps re-ranking itself under random priorities — the restlessness
+// IS the premise: the order is meaningless until you say what matters. Vertical single-column FLIP,
+// the same technique the real leaderboard uses, so it never overlaps.
+let introTimer=null,introNodes=null;
+const ROWS=7;
+function stopIntroShuffle(){if(introTimer){clearInterval(introTimer);introTimer=null;}}
+function randScore(){const w={};let T=0;factors.forEach(f=>{w[f.key]=Math.random()**2*100;T+=w[f.key];});T=T||1;
+ const sc={};POOL.forEach(c=>{let s=0;factors.forEach(f=>{if(w[f.key])s+=w[f.key]/T*norm(f,c);});sc[c.name]=s*gateMult(c);});return sc;}
+const introStrongest=c=>{let bi=0,bv=-1;cats.forEach((ct,i)=>{const v=catScore(c,ct.key);if(v>bv){bv=v;bi=i;}});return bi;};
+function buildIntroWall(){
+ // Eight fixed row SLOTS. Each tick re-ranks the cities and repaints each slot's occupant. The bars
+ // slide (CSS width transition) and any slot whose city changed flashes — no node reordering, so the
+ // animation cannot leave residue. Robust beats clever.
+ const wall=document.getElementById("introWall");if(!wall)return;
+ wall.innerHTML="";introNodes=[];
+ for(let i=0;i<ROWS;i++){const el=document.createElement("div");el.className="iw";
+   el.innerHTML=`<span class="iw-dot"></span><span class="iw-nm"></span><span class="iw-bar"><i></i></span>`;
+   wall.appendChild(el);introNodes.push({el,city:null});}
+ paintIntro();
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ stopIntroShuffle();
+ introTimer=setInterval(paintIntro,1500);
+}
+function paintIntro(){
+ const wall=document.getElementById("introWall");
+ if(!wall||!introNodes||!document.body.classList.contains("game-on"))return stopIntroShuffle();
+ const co=CATVARS.map(cssv),sc=randScore();
+ const order=[...POOL].sort((a,b)=>sc[b.name]-sc[a.name]).slice(0,ROWS);
+ order.forEach((c,i)=>{const slot=introNodes[i],changed=slot.city!==c.name,col=co[introStrongest(c)];
+   const bar=slot.el.querySelector("i");
+   bar.style.background=col;bar.style.width=(38+sc[c.name]*95).toFixed(0)+"%";
+   if(changed){
+     slot.el.querySelector(".iw-dot").style.background=col;
+     slot.el.querySelector(".iw-nm").textContent=c.name;
+     slot.city=c.name;
+     slot.el.classList.remove("flash");void slot.el.offsetWidth;slot.el.classList.add("flash");
+   }
+ });
 }
 function renderBudget(st){
  // forced tradeoff: 10 stars across 6 categories (max 4 each) — you can't say "everything matters"
@@ -1552,7 +1608,7 @@ function renderFinale(st){
 }
 document.getElementById("gameBtn").onclick=start;
 const cta=document.getElementById("gameBtn2");if(cta)cta.onclick=start;
-document.getElementById("g-close").onclick=()=>document.body.classList.remove("game-on");
+document.getElementById("g-close").onclick=()=>{stopIntroShuffle();document.body.classList.remove("game-on");};
 document.getElementById("g-back").onclick=goBack;
 })();
 
