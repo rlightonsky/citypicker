@@ -48,6 +48,8 @@ aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(
 .cap{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
 input[type=range]{width:100%;accent-color:var(--b400);height:16px;margin:3px 0}
 .tin{width:46px;font:inherit;font-size:11px;padding:1px 4px;border:1px solid var(--border);border-radius:5px;background:var(--plane);color:var(--ink);margin:0 2px}
+.bandset{display:block;margin-top:4px;line-height:1.9}
+.bandnote{display:block;font-style:normal;color:var(--muted);margin-top:2px}
 main{padding:0 18px 40px;min-width:0}
 /* top category bar */
 .topbar{position:sticky;top:58px;z-index:15;background:var(--plane);padding:12px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--border)}
@@ -98,28 +100,47 @@ body.showdetail #details{display:block}
 @media(max-width:900px){#details{position:fixed;top:58px;right:0;width:360px;max-width:94vw;box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:60}}
 /* ---- PHONE layout (desktop is untouched — everything here is phone-only) ---- */
 #mobToggle{display:none}
+.tapp{display:none}
+.mob-reset{display:none}
 @media(max-width:760px){
-  header{padding:10px 12px}
-  header h1{font-size:16px}
+  header{padding:6px 9px;gap:6px}
+  header h1{font-size:15px}
   header .sub{display:none}
-  header button{padding:6px 9px;font-size:13px}
+  /* 5 buttons had to fit 375px: labels drop to icons, Reset moves into the weights drawer,
+     and every control gets a ≥40px touch target */
+  header button{padding:0 10px;font-size:13px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
   .gblbl{display:none}
+  #resetBtn{display:none}
+  .mob-reset{display:block;width:100%;margin:0 0 10px;min-height:40px;font-weight:600}
+  .deskonly{display:none}
+  .clik{display:none}.tapp{display:inline}
   .layout{display:block}
   aside{position:fixed;left:0;right:0;top:52px;bottom:0;height:auto;display:none;z-index:45;border-right:none;overflow-y:auto;padding:12px 14px 40px}
   body.showweights aside{display:block}
   body.showweights{overflow:hidden}
   #mobToggle{display:inline-flex}
   main{padding:8px 10px 60px}
-  .tabs{position:sticky;top:52px;background:var(--plane);z-index:12;margin:0 -10px 10px;padding:8px 10px;border-bottom:1px solid var(--border)}
+  /* one scrollable row instead of wrapping to two — reclaims ~48px of vertical space */
+  .tabs{position:sticky;top:52px;background:var(--plane);z-index:12;margin:0 -10px 8px;padding:6px 10px;border-bottom:1px solid var(--border);
+        flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+        -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;min-height:40px;display:flex;align-items:center;padding:7px 12px}
   .card{padding:10px 8px}
   .lb-row{grid-template-columns:15px 18px minmax(60px,1fr) 132px;gap:6px;padding:8px 2px}
+  /* the ★ was a 15px target; padding grows the hit area, negative margin keeps the layout put */
+  .pin{padding:12px 9px;margin:-12px -9px;font-size:17px}
   .lb-row .mini{display:none}
   .bar-wrap{gap:6px}
   .bar-track{height:20px}
   .lb-row .nm{font-size:13px;line-height:1.2}
-  .lb-row .cc{display:block;margin-left:0;font-size:10.5px}
+  /* break before the country so it starts line 2, but keep any ⚑/⚖ flags on that same line
+     (display:block pushed them to a third line and made those rows taller than the rest) */
+  .lb-row .cc{display:inline;margin-left:0;font-size:10.5px}
+  .lb-row .cc::before{content:"\A";white-space:pre}
   #lbLegend{font-size:10.5px;gap:8px}
-  #details{top:52px;width:100%;max-width:100%}
+  /* bottom:0 instead of a height calc — the mobile header is 53px, not the 58px the base rule assumes */
+  #details{top:52px;bottom:0;height:auto;width:100%;max-width:100%}
   .hint{font-size:11.5px}
 }
 #details h3{margin:.2em 0 .1em;font-size:19px}#details .close{position:absolute;top:12px;right:12px;z-index:3;background:var(--surface);opacity:.92}
@@ -151,6 +172,27 @@ body.showdetail #details{display:block}
 #detailsBody details.src{margin-top:12px;font-size:11.5px;color:var(--ink2)}
 #detailsBody details.src summary{cursor:pointer;color:var(--muted);font-size:11.5px}
 #detailsBody details.src div{margin:5px 0 0;line-height:1.5}
+.house-add{display:flex;gap:8px}
+.house-add input{flex:1;font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--plane);color:var(--ink);min-width:0}
+.house-add button{font-weight:600;padding:7px 14px}
+.house-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.house-clear{font-size:12px;padding:4px 9px;color:var(--muted)}
+.hkey{margin-left:10px;color:var(--ink2);font-size:11.5px}
+.hkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.house-row{display:grid;grid-template-columns:22px minmax(90px,1.1fr) minmax(120px,2fr) 96px;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--grid);font-size:13px}
+.house-row .hr{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.house-row .hn{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbars{display:flex;flex-direction:column;gap:2px}
+.hbars i{display:block;height:7px;border-radius:3px}
+.hbars .ha{background:var(--s1)}.hbars .hb{background:var(--s5)}
+.house-row .cc,.house-row2 .cc,.house-fight .cc{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px}
+.hranks{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px;text-align:right;white-space:nowrap}
+.house-row2{padding:5px 2px;border-bottom:1px solid var(--grid);font-size:13px;display:flex;gap:8px;align-items:baseline}
+.house-row2 .hranks{margin-left:auto}
+.house-fight{padding:8px 2px;border-bottom:1px solid var(--grid);font-size:13px}
+.hdrv{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+@media(max-width:760px){.house-row{grid-template-columns:18px minmax(76px,1fr) minmax(64px,1.2fr) 76px;gap:6px;font-size:12px}.hranks{font-size:11px}
+  .house-row .cc{display:none}}   /* drop the country so city names stop truncating */
 .h2h-pick{display:flex;gap:10px;align-items:center;margin:8px 0 12px}
 .h2h-pick select{font:inherit;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);max-width:46%}
 .h2h-pick .vs{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase}
@@ -232,7 +274,8 @@ body.game-on{overflow:hidden}
 .g-bud-ctl .bstep:not(:disabled):hover{border-color:var(--b400)}
 .g-bud-ctl .bstars{min-width:64px;text-align:center;color:var(--s4);font-size:14px;letter-spacing:.05em}
 .g-bud-rem{margin:14px 0 4px;color:var(--ink2);font-size:13px}
-@media(max-width:760px){.g-bud-row{padding:8px 9px;gap:8px}.g-bud-info .desc{display:none}.g-bud-ctl .bstars{min-width:56px;font-size:12px}}
+@media(max-width:760px){.g-bud-row{padding:7px 8px;gap:7px}.g-bud-info .desc{display:none}.g-bud-ctl{gap:5px}
+  .g-bud-ctl .bstars{min-width:42px;font-size:12px}.g-bud-ctl .bstep{width:40px;height:40px;font-size:19px}.g-bud-row .em{font-size:21px}}
 .pod-prof-h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 8px}
 .pod-cue{color:var(--ink2);font-size:12px}
 #pod-profile .g-tier{max-width:430px;margin:0 auto 8px}
@@ -271,6 +314,9 @@ body.game-on{overflow:hidden}
   .g-stage{padding:16px 12px}
   .g-top .g-title{font-size:14px}
   .g-tier .row{grid-template-columns:1fr 96px}
+  .g-close{min-height:40px;padding:6px 12px}
+  .g-btn{min-height:44px}
+  .g-chip{min-height:44px}
 }
 /* ---- Podium reveal ---- */
 .stress-cta{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 14px;font-weight:600;font-size:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer}
@@ -283,9 +329,12 @@ body.game-on{overflow:hidden}
 .stress-row .track i{display:block;height:100%;background:var(--b400);border-radius:4px}
 .stress-row .pc{font-variant-numeric:tabular-nums;color:var(--ink2);text-align:right}
 .stress-take{margin-top:9px;font-size:12.5px;color:var(--ink2);border-top:1px dashed var(--grid);padding-top:8px}
-@media(max-width:760px){.stress-row{grid-template-columns:88px 1fr 118px;font-size:11.5px}}
-#podium{position:fixed;inset:0;z-index:110;background:rgba(8,8,8,.74);display:none;align-items:center;justify-content:center;padding:18px}
+@media(max-width:760px){.stress-row{grid-template-columns:80px 1fr 122px;font-size:11.5px}.stress-cta{min-height:44px}}
+/* overflow-y + margin:auto keeps the card centred when it fits and scrollable when it doesn't
+   (it is ~800px tall — taller than an iPhone SE viewport) */
+#podium{position:fixed;inset:0;z-index:110;background:rgba(8,8,8,.74);display:none;justify-content:center;padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 body.podium-on #podium{display:flex}
+#podium .pod-card{margin:auto}
 body.podium-on{overflow:hidden}
 .pod-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:20px;max-width:660px;width:100%;padding:22px 20px 24px;box-shadow:0 24px 70px rgba(0,0,0,.4);text-align:center;overflow:hidden}
 .pod-close{position:absolute;top:12px;right:12px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:8px;padding:4px 9px;cursor:pointer;font:inherit;z-index:6}
@@ -334,11 +383,12 @@ body.podium-on{overflow:hidden}
 <header>
   <h1>CityPicker</h1><span class="sub">compare cities to live in · tune the sliders, watch it re-rank</span>
   <span class="spacer"></span>
-  <button id="gameBtn">🎲 <span class="gblbl">Build my priorities</span></button><button id="shareBtn" title="Copy a link that opens CityPicker with your current weights">🔗 <span class="gblbl">Share</span></button><button id="mobToggle">Weights</button><button id="resetBtn">Reset</button><button id="themeBtn">◐ Theme</button>
+  <button id="gameBtn">🎲 <span class="gblbl">Build my priorities</span></button><button id="shareBtn" title="Copy a link that opens CityPicker with your current weights">🔗 <span class="gblbl">Share</span></button><button id="mobToggle">Weights</button><button id="resetBtn">Reset</button><button id="themeBtn" title="Light / dark theme">◐<span class="gblbl"> Theme</span></button>
 </header>
 <div class="layout">
   <aside>
     <h2>Weights & ratings</h2>
+    <button class="mob-reset" id="resetBtn2">↺ Reset all weights</button>
     <button class="game-cta" id="gameBtn2">🎲 Not sure? Let the game set these for you →</button>
     <div class="hint">Set how much each factor <b>matters to you</b>, from Off to Critical. Sliders are independent — moving one never changes another. Colours just group related factors. (Each city is still rated 0–100% vs the others on every factor — click a city to see its breakdown.)</div>
     <div id="gatebox"></div>
@@ -348,24 +398,25 @@ body.podium-on{overflow:hidden}
     <div class="tabs" role="tablist">
       <div class="tab active" data-p="lb" role="tab" tabindex="0" aria-selected="true">Leaderboard</div>
       <div class="tab" data-p="map" role="tab" tabindex="0" aria-selected="false">Map</div>
-      <div class="tab" data-p="scatter" role="tab" tabindex="0" aria-selected="false">Bright vs Hot</div>
+      <div class="tab" data-p="scatter" role="tab" tabindex="0" aria-selected="false">Light vs Comfort</div>
       <div class="tab" data-p="cmp" role="tab" tabindex="0" aria-selected="false">Compare</div>
+      <div class="tab" data-p="house" role="tab" tabindex="0" aria-selected="false">👥 Household</div>
     </div>
     <div class="panel active" id="p-lb">
-      <div class="hint">Click a row for the full breakdown · click ★ to pin cities to the top for side-by-side comparison · each bar shows how the score is built from the six categories (hover a segment). ⚑ = harder for you to move to (visa/residency).</div>
+      <div class="hint"><span class="clik">Click</span><span class="tapp">Tap</span> a row for the full breakdown · <span class="clik">click</span><span class="tapp">tap</span> ★ to pin<span class="deskonly"> cities to the top for side-by-side comparison</span> · each bar shows how the score is built from the six categories<span class="deskonly"> (hover a segment)</span>.<span class="deskonly"> ⚑ = residency is hard for most foreigners · ⚖ = civil-liberties penalty.</span></div>
       <div class="legend" id="lbLegend" style="margin:0 0 10px"></div>
       <button id="stressBtn" class="stress-cta" title="Jitter all your weights ±30% many times and see how often the ranking holds">🧪 How solid is this ranking?</button>
       <div id="stressBox"></div>
       <div class="card" id="lb"></div>
     </div>
     <div class="panel" id="p-map">
-      <div class="hint">Coloured by current score; top cities labelled, hover any dot for the rest. Non-European cities (LA, SF, Tokyo…) aren't plotted here.</div>
+      <div class="hint">Coloured by current score; top cities labelled, hover any dot for the rest. Only the European cities are plotted — the rest of the world is on the other tabs.</div>
       <div class="card"><div id="map"></div>
         <div class="legend"><span>Lower</span><span class="sw" style="background:var(--b100)"></span><span class="sw" style="background:var(--b300)"></span><span class="sw" style="background:var(--b500)"></span><span class="sw" style="background:var(--b700)"></span><span>Higher score</span></div>
       </div>
     </div>
     <div class="panel" id="p-scatter">
-      <div class="hint">Winter brightness (right = sunnier) vs summer heat (up = hotter). The green band is your ideal-summer zone. Sweet spot: bright winter, comfortable summer — lower-right.</div>
+      <div class="hint">The two climate questions that actually differ: how much of the year sits in your comfortable temperature range (right = more), and how many months are genuinely dark (up = more). Sweet spot is the green zone — lower right. Darkness and warmth are separate axes because they're separate miseries.</div>
       <div class="card"><div id="scatter"></div></div>
     </div>
     <div class="panel" id="p-cmp">
@@ -375,6 +426,10 @@ body.podium-on{overflow:hidden}
       <div class="hint" style="margin-top:16px">Head-to-head: exactly <b>why</b> one city outranks the other under your current weights. Bars show each factor's pull, biggest first.</div>
       <div class="h2h-pick"><select id="h2hA" aria-label="First city"></select><span class="vs">vs</span><select id="h2hB" aria-label="Second city"></select></div>
       <div class="card" id="h2h"></div>
+    </div>
+    <div class="panel" id="p-house">
+      <div class="hint">Two people, one move. You tune your sliders, send them a <b>🔗 Share</b> link, they tune theirs and send one back — paste it here to see whose city wins, where you agree, and exactly what you're arguing about.</div>
+      <div id="house"></div>
     </div>
   </main>
   <div id="details"><button class="close" onclick="closeDetails()">✕</button><div id="detailsPhoto"></div><div id="detailsBody"></div></div>
@@ -391,10 +446,12 @@ body.podium-on{overflow:hidden}
 <div class="tip" id="tip"></div>
 <script>
 const DATA=/*DATA*/;
-const {cities,cats,factors,defFW,defTargets,gate,defSev,mapPaths}=DATA;
-const fmt={h:v=>v+" h",c:v=>v+"°C",d:v=>v+"/mo",a:v=>v+"/yr",n:v=>v,s:v=>v+"/10",m:v=>v+" m²",p:v=>v>=1?v+"M":Math.round(v*1000)+"k",y:v=>v+" yr",e:v=>v>=700?"native":v>=600?"very high":v>=550?"high":v>=500?"moderate":"low"};
+const {cities,cats,factors,defFW,defTargets,defBand,gate,defSev,mapPaths}=DATA;
+const fmt={h:v=>v+" h",c:v=>v+"°C",d:v=>v+"/mo",a:v=>v+"/yr",n:v=>v,s:v=>v+"/10",m:v=>v+" m²",p:v=>v>=1?v+"M":Math.round(v*1000)+"k",y:v=>v+" yr",
+  mo:v=>(Math.round(v*10)/10)+" mo",dp:v=>v+"°C dp",eur:v=>"€"+v.toLocaleString(),
+  e:v=>v>=700?"native":v>=600?"very high":v>=550?"high":v>=500?"moderate":"low"};
 const factByCat=c=>factors.filter(f=>f.cat===c);
-let fw=structuredClone(defFW), targets=structuredClone(defTargets), gateSev=defSev;
+let fw=structuredClone(defFW), targets=structuredClone(defTargets), band=structuredClone(defBand), gateSev=defSev;
 let tab="lb", compare=["Helsinki","Lisbon","Malaga","Stockholm"];
 if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";
 let cssvCache={};   // getComputedStyle is expensive — cache CSS vars, invalidated on theme change
@@ -403,22 +460,49 @@ const CATVARS=["--s1","--s2","--s3","--s4","--s5","--s6"];  // category → comp
 
 // ---- scoring ----
 // Every factor's 0-100% rating is min-max normalised across all cities.
-const POOL=cities.filter(c=>!c.bench);
-const REFS=new Set(["Helsinki","Los Angeles"]);   // reference cities: fully ranked, visually badged (baseline being escaped / sunny-expensive yardstick)
+const POOL=cities;
 const vc={}; const vals=k=>vc[k]||(vc[k]=POOL.map(c=>c[k]));
-const mmc={}; const mm=k=>mmc[k]||(mmc[k]=[Math.min(...vals(k)),Math.max(...vals(k))]);   // data is static — cache min/max per factor
+// Winsorised normalisation (5th–95th pct): one outlier must not define the whole scale.
+// Raw min-max let Tbilisi's 583 m² own 100% of affordability and squashed every realistic candidate.
+const PLO=0.05,PHI=0.95;
+const pctl=(a,q)=>{const i=q*(a.length-1),lo=Math.floor(i),hi=Math.ceil(i);return lo===hi?a[lo]:a[lo]+(a[hi]-a[lo])*(i-lo);};
+const bandOf=a=>[pctl(a,PLO),pctl(a,PHI)];   // (sorted array) -> [5th pct, 95th pct]
+const mmc={}; const mm=k=>mmc[k]||(mmc[k]=bandOf([...vals(k)].sort((x,y)=>x-y)));   // data is static — cache the band per factor
+const clamp01=x=>x<0?0:x>1?1:x;
 let logPopMM=null;
-function norm(f,c){
+// ---- comfortable months ----
+// Each month scores on how close its typical daytime high sits to your comfort range.
+// Inside the range = 1. Outside, it falls off linearly over the WIDTH of your own range,
+// so a narrow range means you're fussy and a wide one means you're easygoing — one control, two jobs.
+function monthComfort(t,lo,hi){
+  if(t>=lo&&t<=hi)return 1;
+  const fall=Math.max(3,hi-lo), d=t<lo?lo-t:t-hi;
+  return Math.max(0,1-d/fall);
+}
+let comfyCache={},comfyKey="",comfyMM=null;
+function comfyMonths(c){
+  const k=band.lo+"_"+band.hi;
+  if(comfyKey!==k){comfyCache={};comfyMM=null;comfyKey=k;}
+  if(comfyCache[c.name]!==undefined)return comfyCache[c.name];
+  let s=0;for(const t of c.tmax)s+=monthComfort(t,band.lo,band.hi);
+  return comfyCache[c.name]=s;
+}
+function comfyBand(){return comfyMM||(comfyMM=bandOf(POOL.map(comfyMonths).sort((x,y)=>x-y)));}
+
+function norm(f,c,tg){
+  tg=tg||targets;
   const v=c[f.key];
-  if(f.dir==="target")return Math.max(0,1-Math.abs(v-targets[f.key])/f.tol);
-  if(f.dir==="afford"){const[a,b]=mm("afford");return b==a?0:(c.afford-a)/(b-a);}
-  if(f.dir==="vibr"){if(!logPopMM){const lg=POOL.map(x=>Math.log(x.pop));logPopMM=[Math.min(...lg),Math.max(...lg)];}const[a,b]=logPopMM;return b==a?0:(Math.log(c.pop)-a)/(b-a);}
+  if(f.dir==="target")return Math.max(0,1-Math.abs(v-tg[f.key])/f.tol);
+  if(f.dir==="comfy"){const[a,b]=comfyBand();return b==a?0:clamp01((comfyMonths(c)-a)/(b-a));}
+  if(f.dir==="vibr"){if(!logPopMM){logPopMM=bandOf(POOL.map(x=>Math.log(x.pop)).sort((x,y)=>x-y));}const[a,b]=logPopMM;return b==a?0:clamp01((Math.log(c.pop)-a)/(b-a));}
   const[a,b]=mm(f.key); if(b==a)return 0;
-  return f.dir==="low"?(b-v)/(b-a):(v-a)/(b-a);
+  return clamp01(f.dir==="low"?(b-v)/(b-a):(v-a)/(b-a));
 }
 const eff=f=>fw[f.key];   // flat: one absolute importance weight per factor
 function totalW(){let t=0;factors.forEach(f=>t+=eff(f));return t||1;}
-function gateMult(c){const v=c[gate.key];if(v>=gate.T)return 1;const fl=1-(gateSev/100)*0.85;return fl+(1-fl)*Math.pow(v/gate.T,gate.p);}  // non-compensatory freedom gate
+function gateMult(c,sev){const v=c[gate.key];const S=(sev===undefined?gateSev:sev);if(v>=gate.T)return 1;const fl=1-(S/100)*0.85;return fl+(1-fl)*Math.pow(v/gate.T,gate.p);}  // non-compensatory freedom gate
+// score a city under an arbitrary profile (used by household mode to score the partner's weights)
+function scoreWith(c,W,TG,SEV){let T=0;factors.forEach(f=>T+=W[f.key]||0);T=T||1;let s=0;factors.forEach(f=>{const w=W[f.key]||0;if(w)s+=w/T*norm(f,c,TG);});return s*gateMult(c,SEV);}
 function catScore(c,ck){const fs=factByCat(ck);let num=0,den=0;fs.forEach(f=>{const w=eff(f);num+=w*norm(f,c);den+=w;});return den?num/den:0;}  // ungated quality-in-category
 function baseScore(c){const T=totalW();let s=0;factors.forEach(f=>s+=eff(f)/T*norm(f,c));return s;}
 function contribs(c){const T=totalW(),g=gateMult(c);return cats.map(ct=>{let s=0;factByCat(ct.key).forEach(f=>s+=eff(f)/T*norm(f,c));return s*g;});}  // gated contributions (sum to gated score)
@@ -452,7 +536,8 @@ function buildSliders(){
     d.innerHTML=`<div class="cat-head"><span class="sw" style="background:var(${v})"></span><span class="nm">${ct.label}</span><span style="color:var(--muted)">▾</span></div>
       <div class="cat-body">
         ${factByCat(ct.key).map(f=>{
-          const tinput=f.dir==="target"?` <span style="white-space:nowrap">ideal <input class="tin" type="number" value="${targets[f.key]}" data-tgt="${f.key}" aria-label="Ideal ${f.label} °C">°C</span>`:"";
+          const tinput=f.dir==="target"?` <span style="white-space:nowrap">ideal <input class="tin" type="number" value="${targets[f.key]}" data-tgt="${f.key}" aria-label="Ideal ${f.label} °C">°C</span>`
+            :f.dir==="comfy"?` <span class="bandset">comfortable from <input class="tin" type="number" value="${band.lo}" data-band="lo" aria-label="Comfortable range, lower °C">°C to <input class="tin" type="number" value="${band.hi}" data-band="hi" aria-label="Comfortable range, upper °C">°C <i class="bandnote"></i></span>`:"";
           return `<div class="crow"><div class="top"><label>${f.label}</label><span class="wp" id="wp-${f.key}" style="color:var(${v})"></span></div>
             <input type="range" min="0" max="100" value="${fw[f.key]}" data-fw="${f.key}" aria-label="${f.label} importance" style="accent-color:var(${v})">
             <div class="cap">${f.rate}${tinput}</div></div>`;}).join("")}
@@ -462,8 +547,21 @@ function buildSliders(){
   });
   box.querySelectorAll("input[data-fw]").forEach(i=>i.oninput=e=>{fw[e.target.dataset.fw]=+e.target.value;refresh();});
   box.querySelectorAll("input[data-tgt]").forEach(i=>i.oninput=e=>{const v=+e.target.value;if(!isNaN(v)){targets[e.target.dataset.tgt]=v;refresh();}});
+  box.querySelectorAll("input[data-band]").forEach(i=>i.oninput=e=>{
+    const v=+e.target.value;if(isNaN(v))return;
+    band[e.target.dataset.band]=v;
+    if(band.hi<band.lo+1)band[e.target.dataset.band==="lo"?"hi":"lo"]=e.target.dataset.band==="lo"?band.lo+1:band.hi-1;
+    updateBandNote();refresh();});
+  updateBandNote();
 }
 function updateWeightLabels(){factors.forEach(f=>{const e=document.getElementById("wp-"+f.key);if(e)e.textContent=impWord(fw[f.key]);});}
+function updateBandNote(){
+  const e=document.querySelector(".bandnote");if(!e)return;
+  const w=band.hi-band.lo;
+  e.textContent=w<=3?"— a narrow range, so you're fussy: comfort drops away fast outside it."
+    :w<=6?"— comfort fades over about "+w+"°C either side."
+    :"— a wide range, so you're easygoing: comfort fades slowly.";
+}
 
 // ---- leaderboard: pinning + stacked score-composition bars + FLIP + rank-pulse ----
 let lbNodes={},lbSig="",lbRank={},lbInit=false,lbDiv=null;
@@ -477,9 +575,9 @@ function rowHTML(c,rankLabel,max){
   const segs=parts.map((v,i)=>`<span class="seg" style="width:${(v/max*100).toFixed(2)}%;background:${co[i]}" title="${cats[i].label.split(' (')[0]}: ${(v*100).toFixed(1)} pts"></span>`).join("");
   return `<span class="pin ${pin?'on':''}" data-city="${c.name}" role="button" tabindex="0" aria-label="${pin?'Unpin':'Pin'} ${c.name}" title="${pin?'Unpin':'Pin to top'}">${pin?'★':'☆'}</span>
     <div class="rk">${rankLabel}</div>
-    <div class="nm">${c.name}<span class="cc">${c.country}</span>${REFS.has(c.name)?'<span class="ref" title="Reference city — baseline / yardstick">REF</span>':''}${(!c.bench&&c.visa<=6)?'<span class="flag" title="Harder for you to move to (visa/residency)"> ⚑</span>':''}${gateMult(c)<0.9?'<span class="flag" title="Civil-liberties penalty applied"> ⚖</span>':''}</div>
+    <div class="nm">${c.name}<span class="cc">${c.country}</span>${c.visa<=5?'<span class="flag" title="Residency here is hard for most foreigners"> ⚑</span>':''}${gateMult(c)<0.9?'<span class="flag" title="Civil-liberties penalty applied"> ⚖</span>':''}</div>
     <div class="bar-wrap"><div class="bar-track">${segs}</div><span class="bar-val">${(tot*100).toFixed(1)}</span>
-      <span class="mini" style="min-width:104px">${c.afford} m² · ${c.trough}h sun</span></div>`;
+      <span class="mini" style="min-width:112px">${comfyMonths(c).toFixed(1)} mo · €${(c.buy/1000).toFixed(1)}k/m²</span></div>`;
 }
 function flash(el,dir){el.classList.remove('up','down');void el.offsetWidth;el.classList.add(dir);}
 function renderLB(){
@@ -487,7 +585,7 @@ function renderLB(){
   const rankNum={};rk.forEach((r,i)=>rankNum[r.c.name]=i+1);
   if(!lbInit){
     box.innerHTML="";
-    cities.forEach(c=>{const el=document.createElement("div");el.className="lb-row"+(REFS.has(c.name)?" ref-row":"");el.dataset.city=c.name;el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label",c.name+" — open details");lbNodes[c.name]=el;});
+    cities.forEach(c=>{const el=document.createElement("div");el.className="lb-row";el.dataset.city=c.name;el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label",c.name+" — open details");lbNodes[c.name]=el;});
     lbDiv=document.createElement("div");lbDiv.className="lb-div";lbDiv.textContent="↓ Ranking";
     box.addEventListener("click",e=>{const p=e.target.closest(".pin");if(p){e.stopPropagation();togglePin(p.dataset.city);return;}const row=e.target.closest(".lb-row");if(row)openDetails(row.dataset.city);});
     box.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const p=e.target.closest(".pin");if(p){e.preventDefault();togglePin(p.dataset.city);return;}const row=e.target.closest(".lb-row");if(row){e.preventDefault();openDetails(row.dataset.city);}});
@@ -536,24 +634,24 @@ function renderMap(){
   m.querySelectorAll("circle[data-city]").forEach(el=>{el.onmousemove=e=>showTip(e,tipFor(el.dataset.city));el.onmouseleave=hideTip;el.onclick=()=>openDetails(el.dataset.city);});
 }
 function tipFor(name){const c=cities.find(x=>x.name===name);
-  return `<b>${c.name}</b> · ${(scoreOf(c)*100).toFixed(1)}<br>${c.trough}h/mo winter sun · ${c.janTemp}°C Jan · ${c.afford} m² for €700k`;}
+  return `<b>${c.name}</b> · ${(scoreOf(c)*100).toFixed(1)}<br>${comfyMonths(c).toFixed(1)} comfortable mo · ${c.gloom} dark mo · winter high ${c.winterT}°C · €${c.buy.toLocaleString()}/m²`;}
 
 // ---- scatter ----
 function renderScatter(){
+  // the two new climate axes: how much of the year is comfortable, vs how much of it is dark
   const W=900,H=560,pad=54,rk=ranked(),max=rk[0].s||1;
-  const xs=cities.map(c=>c.trough),ys=cities.map(c=>c.julyHigh);
-  const x0=0,x1=Math.max(...xs)+15,y0=Math.min(...ys)-2,y1=Math.max(...ys)+2;
+  const x0=0,x1=12.4,y0=-0.4,y1=Math.max(6.4,Math.max(...cities.map(c=>c.gloom))+0.4);
   const X=v=>pad+(v-x0)/(x1-x0)*(W-pad-20),Y=v=>H-pad-(v-y0)/(y1-y0)*(H-pad-30);
   let s=`<svg viewBox="0 0 ${W} ${H}" font-family="system-ui"><rect width="${W}" height="${H}" fill="var(--surface)"/>`;
-  for(let gx=0;gx<=x1;gx+=50)s+=`<line x1="${X(gx)}" x2="${X(gx)}" y1="20" y2="${H-pad}" stroke="var(--grid)"/><text x="${X(gx)}" y="${H-pad+16}" font-size="10" fill="var(--muted)" text-anchor="middle">${gx}</text>`;
-  for(let gy=Math.ceil(y0/5)*5;gy<=y1;gy+=5)s+=`<line x1="${pad}" x2="${W-20}" y1="${Y(gy)}" y2="${Y(gy)}" stroke="var(--grid)"/><text x="${pad-8}" y="${Y(gy)+3}" font-size="10" fill="var(--muted)" text-anchor="end">${gy}</text>`;
-  const tg=targets.julyHigh;s+=`<rect x="${pad}" y="${Y(tg+4)}" width="${W-pad-20}" height="${Y(tg-4)-Y(tg+4)}" fill="var(--good)" opacity="0.07"/><text x="${W-24}" y="${Y(tg)}" font-size="10" fill="var(--good)" text-anchor="end">your ideal summer (${tg}°C)</text>`;
-  cities.forEach(c=>{const t=Math.min(1,scoreOf(c)/max),x=X(c.trough),y=Y(c.julyHigh);
-    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${REFS.has(c.name)?7:6}" fill="${scoreColor(t)}" stroke="${REFS.has(c.name)?'var(--s2)':'var(--surface)'}" stroke-width="${REFS.has(c.name)?2:1.4}" data-city="${c.name}" style="cursor:pointer"/>`;});
-  const cand=rk.map(r=>({x:X(r.c.trough)+8,y:Y(r.c.julyHigh)+3,txt:r.c.name}));
-  placeLabels(cand,18).forEach(it=>s+=label(it.x,it.y,it.txt));
-  s+=`<text x="${W/2}" y="${H-14}" font-size="11.5" fill="var(--ink2)" text-anchor="middle">Winter sunshine — Nov–Feb avg hours/month →</text>`;
-  s+=`<text transform="translate(16,${H/2}) rotate(-90)" font-size="11.5" fill="var(--ink2)" text-anchor="middle">Summer heat — July high °C →</text></svg>`;
+  for(let gx=0;gx<=12;gx+=2)s+=`<line x1="${X(gx)}" x2="${X(gx)}" y1="20" y2="${H-pad}" stroke="var(--grid)"/><text x="${X(gx)}" y="${H-pad+16}" font-size="10" fill="var(--muted)" text-anchor="middle">${gx}</text>`;
+  for(let gy=0;gy<=y1;gy+=1)s+=`<line x1="${pad}" x2="${W-20}" y1="${Y(gy)}" y2="${Y(gy)}" stroke="var(--grid)"/><text x="${pad-8}" y="${Y(gy)+3}" font-size="10" fill="var(--muted)" text-anchor="end">${gy}</text>`;
+  s+=`<rect x="${X(7)}" y="${Y(y1)}" width="${W-20-X(7)}" height="${Y(0.5)-Y(y1)}" fill="var(--good)" opacity="0.07"/><text x="${W-24}" y="${Y(y1)+16}" font-size="10" fill="var(--good)" text-anchor="end">long comfortable year, no dark season</text>`;
+  cities.forEach(c=>{const t=Math.min(1,scoreOf(c)/max),x=X(comfyMonths(c)),y=Y(c.gloom);
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${scoreColor(t)}" stroke="var(--surface)" stroke-width="1.4" data-city="${c.name}" style="cursor:pointer"/>`;});
+  const cand=rk.map(r=>({x:X(comfyMonths(r.c))+8,y:Y(r.c.gloom)+3,txt:r.c.name}));
+  placeLabels(cand,20).forEach(it=>s+=label(it.x,it.y,it.txt));
+  s+=`<text x="${W/2}" y="${H-14}" font-size="11.5" fill="var(--ink2)" text-anchor="middle">Comfortable months per year (your temperature range) →</text>`;
+  s+=`<text transform="translate(16,${H/2}) rotate(-90)" font-size="11.5" fill="var(--ink2)" text-anchor="middle">← Dark months per year</text></svg>`;
   const el=document.getElementById("scatter");el.innerHTML=s;
   el.querySelectorAll("circle[data-city]").forEach(c=>{c.onmousemove=e=>showTip(e,tipFor(c.dataset.city));c.onmouseleave=hideTip;c.onclick=()=>openDetails(c.dataset.city);});
 }
@@ -582,31 +680,117 @@ function renderRadar(){
 
 // ---- rank-robustness stress test (Monte-Carlo jitter of the weights) ----
 let stressHash=null;   // stress results are only valid for the weights they were computed under
-function runStress(){
-  stressHash=stateHash();
-  const N=300;
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const CONFSD={high:0.02,med:0.06,low:0.12};   // how far a factor's rating can wobble, by how much we trust the number
+function stressRun(N,jitterData){
   const wins={},top3={};
+  const base=POOL.map(c=>factors.map(f=>norm(f,c)));   // ratings are static per run — compute once
+  const sd=factors.map(f=>CONFSD[f.conf]||0.06);
   for(let i=0;i<N;i++){
-    const jw={};let T=0;
-    factors.forEach(f=>{const w=fw[f.key]>0?fw[f.key]*(0.7+Math.random()*0.6):0;jw[f.key]=w;T+=w;});   // ±30% multiplicative jitter, Off stays Off
+    const jw=[];let T=0;
+    factors.forEach(f=>{const w=fw[f.key]>0?fw[f.key]*(0.7+Math.random()*0.6):0;jw.push(w);T+=w;});   // ±30% multiplicative jitter, Off stays Off
     T=T||1;
-    const arr=POOL.map(c=>{let s=0;factors.forEach(f=>{if(jw[f.key])s+=jw[f.key]/T*norm(f,c);});return[c,s*gateMult(c)];});
+    const arr=POOL.map((c,ci)=>{const b=base[ci];let s=0;
+      for(let k=0;k<factors.length;k++){const w=jw[k];if(!w)continue;
+        let r=b[k];
+        if(jitterData){r+=gauss()*sd[k];r=r<0?0:r>1?1:r;}
+        s+=w/T*r;}
+      return[c,s*gateMult(c)];});
     arr.sort((a,b)=>b[1]-a[1]);
     wins[arr[0][0].name]=(wins[arr[0][0].name]||0)+1;
     for(let k=0;k<3;k++)top3[arr[k][0].name]=(top3[arr[k][0].name]||0)+1;
   }
-  const top=Object.keys(top3).sort((a,b)=>(top3[b]||0)-(top3[a]||0)||(wins[b]||0)-(wins[a]||0)).slice(0,5);
-  let h=`<div class="card"><div style="font-weight:650;margin-bottom:6px">Stress test — ${N} rankings with your weights jittered ±30%</div>`;
-  top.forEach(nm=>{const w=Math.round((wins[nm]||0)/N*100),t=Math.round((top3[nm]||0)/N*100);
-    h+=`<div class="stress-row"><span class="nm2">${nm}</span><div class="track"><i style="width:${w}%"></i></div><span class="pc">wins ${w}% · top-3 ${t}%</span></div>`;});
-  const w1=Math.round((wins[top[0]]||0)/N*100),n2=top[1]||"the runner-up";
-  const take=w1>=70?`<b>${top[0]}</b> is a solid #1 — it wins ${w1}% of nearby weightings, so the exact slider positions barely matter.`
-    :w1>=40?`<b>${top[0]}</b> is the favourite but not a lock (${w1}%) — small weight changes can flip it with <b>${n2}</b>. Treat them as a joint shortlist.`
-    :`This is genuinely close — no city wins even 40% of nearby weightings. Treat the top group as a shortlist, not a verdict.`;
-  h+=`<div class="stress-take">${take} <span style="color:var(--muted)">Targets and the gate were held fixed.</span></div></div>`;
+  return{wins,top3};
+}
+function runStress(){
+  stressHash=stateHash();
+  const N=300;
+  const W_=stressRun(N,false);          // weights only
+  const D_=stressRun(N,true);           // weights + data uncertainty
+  const pc=(o,nm)=>Math.round((o[nm]||0)/N*100);
+  const top=Object.keys(D_.top3).sort((a,b)=>(D_.top3[b]||0)-(D_.top3[a]||0)||(D_.wins[b]||0)-(D_.wins[a]||0)).slice(0,5);
+  let h=`<div class="card"><div style="font-weight:650;margin-bottom:2px">Stress test — how solid is this ranking?</div>
+    <div class="hint" style="margin:0 0 9px">${N}×2 rankings. First your <b>weights</b> wobble ±30%; then the <b>data</b> wobbles too — soft author estimates (culture, outdoors, openness…) further than measured numbers (temperature, sunshine, price).</div>
+    <div class="stress-row" style="border-bottom:1px solid var(--grid);padding-bottom:4px"><span class="nm2" style="color:var(--muted);font-weight:600">city</span><span></span><span class="pc" style="color:var(--muted)">wins: weights · +data</span></div>`;
+  top.forEach(nm=>{const a=pc(W_.wins,nm),b=pc(D_.wins,nm),t=pc(D_.top3,nm);
+    h+=`<div class="stress-row"><span class="nm2">${nm}</span><div class="track"><i style="width:${b}%"></i></div><span class="pc">${a}% · <b>${b}%</b> <span style="color:var(--muted)">(top-3 ${t}%)</span></span></div>`;});
+  const k1=top[0],a1=pc(W_.wins,k1),b1=pc(D_.wins,k1),n2=top[1]||"the runner-up";
+  const take=b1>=70?`<b>${k1}</b> is a solid #1 — it still wins ${b1}% of the time even when the soft data wobbles, so neither your slider positions nor the shakier estimates are carrying the result.`
+    :b1>=40?`<b>${k1}</b> is the favourite but not a lock (${b1}%) — it can flip with <b>${n2}</b>. Treat them as a joint shortlist rather than a ranking.`
+    :`Genuinely close — no city wins even 40% of the time. Treat the top group as a shortlist, not a verdict.`;
+  const drop=a1-b1;
+  const dnote=drop>=15?` Note the drop from ${a1}% to ${b1}%: a good chunk of ${k1}'s lead rests on numbers that are estimates, not measurements — worth checking those in the detail panel.`:"";
+  h+=`<div class="stress-take">${take}${dnote} <span style="color:var(--muted)">Targets and the gate were held fixed.</span></div></div>`;
   document.getElementById("stressBox").innerHTML=h;
 }
 document.getElementById("stressBtn").onclick=runStress;
+
+// ---- household mode: two profiles, one decision ----
+let partner=null;   // {fw,targets,gateSev} from a shared link
+function houseRows(){
+  const TA=totalW();
+  let TB=0;factors.forEach(f=>TB+=partner.fw[f.key]||0);TB=TB||1;
+  const mine=POOL.map(c=>scoreOf(c));
+  // the partner may have a different comfort band, and comfy months are band-dependent —
+  // so score their pass with their whole profile swapped in, then restore.
+  const sF=fw,sT=targets,sB=band,sG=gateSev;
+  fw=partner.fw;targets=partner.targets;band=partner.band||band;gateSev=partner.gateSev;
+  const theirs=POOL.map(c=>scoreOf(c));
+  fw=sF;targets=sT;band=sB;gateSev=sG;
+  const rows=POOL.map((c,i)=>({c,a:mine[i],b:theirs[i],m:(mine[i]+theirs[i])/2}));
+  const byA=[...rows].sort((x,y)=>y.a-x.a),byB=[...rows].sort((x,y)=>y.b-x.b);
+  const rA={},rB={};byA.forEach((r,i)=>rA[r.c.name]=i+1);byB.forEach((r,i)=>rB[r.c.name]=i+1);
+  rows.forEach(r=>{r.ra=rA[r.c.name];r.rb=rB[r.c.name];r.gap=Math.abs(r.ra-r.rb);
+    // per-factor driver of the score difference: (share_you - share_them) × rating
+    r.drv=factors.map(f=>({f,d:((fw[f.key]/TA)-((partner.fw[f.key]||0)/TB))*norm(f,r.c)}))
+                 .sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));});
+  rows.sort((x,y)=>y.m-x.m);
+  return rows;
+}
+function renderHouse(){
+  const box=document.getElementById("house");
+  if(!partner){
+    box.innerHTML=`<div class="card">
+      <div style="font-weight:650;margin-bottom:8px">Add a second person</div>
+      <div class="hint" style="margin:0 0 10px">Paste their CityPicker link (the one the 🔗 Share button copies). Nothing is stored or sent anywhere — it's read straight out of the link.</div>
+      <div class="house-add"><input id="houseIn" type="text" placeholder="https://…/citypicker/#p=…" aria-label="Partner's CityPicker link"><button id="houseGo">Compare</button></div>
+      <div id="houseErr" class="flag" style="margin-top:8px;display:none">That link doesn't have weights in it — use the link from the 🔗 Share button.</div>
+      <div class="hint" style="margin-top:12px">No link handy? <a id="houseDemo" style="text-decoration:underline;cursor:pointer">Load the default profile as a stand-in</a> to see how this works.</div>
+    </div>`;
+    const go=()=>{const st=parseState(document.getElementById("houseIn").value);
+      if(!st){document.getElementById("houseErr").style.display="block";return;}
+      partner=st;renderHouse();};
+    document.getElementById("houseGo").onclick=go;
+    document.getElementById("houseIn").onkeydown=e=>{if(e.key==="Enter")go();};
+    document.getElementById("houseDemo").onclick=()=>{partner={fw:structuredClone(defFW),targets:structuredClone(defTargets),band:structuredClone(defBand),gateSev:defSev};renderHouse();};
+    return;
+  }
+  const rows=houseRows(),top=rows.slice(0,12);
+  const agree=rows.filter(r=>r.ra<=10&&r.rb<=10).slice(0,4);
+  const fights=[...rows].sort((x,y)=>y.gap-x.gap).filter(r=>Math.min(r.ra,r.rb)<=15).slice(0,4);
+  let h=`<div class="card"><div class="house-head"><span style="font-weight:650">Best for both of you</span>
+    <button id="houseClear" class="house-clear">✕ Remove second person</button></div>
+    <div class="hint" style="margin:2px 0 10px">Ranked by the average of your two scores — an equal say each. <span class="hkey"><i style="background:var(--s1)"></i>you</span> <span class="hkey"><i style="background:var(--s5)"></i>them</span></div>`;
+  top.forEach((r,i)=>{
+    h+=`<div class="house-row"><span class="hr">${i+1}</span><span class="hn">${r.c.name}<span class="cc">${r.c.country}</span></span>
+      <span class="hbars"><i class="ha" style="width:${(r.a*100).toFixed(1)}%"></i><i class="hb" style="width:${(r.b*100).toFixed(1)}%"></i></span>
+      <span class="hranks">#${r.ra} / #${r.rb}${r.gap>=12?` <span class="flag" title="You rank this very differently">⚡${r.gap}</span>`:""}</span></div>`;});
+  h+=`</div>`;
+  h+=`<div class="card" style="margin-top:12px"><div style="font-weight:650;margin-bottom:2px">✓ Easy wins</div>
+    <div class="hint" style="margin:0 0 8px">Top-10 for both of you — the cities you don't have to argue about.</div>`;
+  h+= agree.length?agree.map(r=>`<div class="house-row2"><b>${r.c.name}</b> <span class="cc">${r.c.country}</span> <span class="hranks">#${r.ra} / #${r.rb}</span></div>`).join("")
+    :`<div class="hint">No city cracks both of your top 10 — your priorities pull in genuinely different directions. The disagreements below are the conversation to have.</div>`;
+  h+=`</div>`;
+  h+=`<div class="card" style="margin-top:12px"><div style="font-weight:650;margin-bottom:2px">⚡ What you're actually arguing about</div>
+    <div class="hint" style="margin:0 0 8px">Cities one of you loves and the other doesn't — and the factors driving the split.</div>`;
+  fights.forEach(r=>{
+    const d=r.drv.slice(0,3);
+    h+=`<div class="house-fight"><div><b>${r.c.name}</b> <span class="cc">${r.c.country}</span> — <span class="hranks">your #${r.ra}, their #${r.rb}</span></div>
+      <div class="hdrv">${d.map(x=>`<span class="chip" style="border-color:${x.d>=0?"var(--s1)":"var(--s5)"};color:${x.d>=0?"var(--s1)":"var(--s5)"}">${x.d>=0?"you":"them"}: ${shortLabel(x.f)}</span>`).join("")}</div></div>`;});
+  h+=`</div>`;
+  box.innerHTML=h;
+  document.getElementById("houseClear").onclick=()=>{partner=null;renderHouse();};
+}
 
 // ---- head-to-head ("why does A beat B for me?") ----
 let h2hSel={a:null,b:null},h2hBuilt=false;
@@ -672,22 +856,26 @@ function openDetails(name){
   {const gm=gateMult(c); h+= gm<0.999
     ? `<div style="margin-bottom:6px;color:#d03b3b;font-size:12px">⚖ Civil-liberties gate: freedom ${c.free}/100 → ×${gm.toFixed(2)} · base ${(baseScore(c)*100).toFixed(1)} cut to ${(scoreOf(c)*100).toFixed(1)}</div>`
     : `<div style="margin-bottom:6px;color:var(--good);font-size:12px">⚖ Civil-liberties gate: passes (freedom ${c.free}/100)</div>`;}
-  if(!c.bench&&c.visa<=6)h+=`<div class="flag" style="margin-bottom:6px">⚑ Harder for you to move to — needs its own visa/residency path.</div>`;
+  if(c.visa<=5)h+=`<div class="flag" style="margin-bottom:6px">⚑ Residency here is hard for most foreigners — check whether your own passport changes that.</div>`;
   h+=`<button style="margin-bottom:8px" onclick="togglePin('${c.name}');openDetails('${c.name}')">${pinned.has(c.name)?'★ Pinned — click to unpin':'☆ Pin to top'}</button>`;
   h+=`<div class="sw2"><span class="swlab" style="color:var(--good)">✓ Great at</span>${great.map(x=>`<span class="chip" style="border-color:${rg(x.n)};color:${rg(x.n)}">${shortLabel(x.f)}</span>`).join("")}</div>`;
   h+=`<div class="sw2"><span class="swlab" style="color:#d03b3b">✗ Weak at</span>${weak.map(x=>`<span class="chip" style="border-color:${rg(x.n)};color:${rg(x.n)}">${shortLabel(x.f)}</span>`).join("")}</div>`;
-  if(c.months){
-    h+=`<div class="dh">Sunshine by month <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">· dashed line = the 150 h cap</span></div>`;
-    h+=`<div class="mstrip"><span class="capline" style="bottom:${(150/400*100).toFixed(1)}%"></span>`+c.months.map((v,i)=>`<span class="mb" title="${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][i]}: ${v} h" style="height:${Math.min(100,v/400*100).toFixed(1)}%;background:${v>=150?"var(--s4)":"var(--b300)"}"></span>`).join("")+`</div>`;
-    h+=`<div class="mlab">${"JFMAMJJASOND".split("").map(m=>`<span>${m}</span>`).join("")}</div>`;
-    h+=`<div class="hint" style="margin:4px 0 0">Nov–Feb average ${c.trough} h/month.</div>`;
+  if(c.months&&c.tmax){
+    const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    h+=`<div class="dh">The year, month by month</div>`;
+    h+=`<div class="hint" style="margin:0 0 5px">Bar height = sunshine · dashed line = the 4 h/day dark line. Colour = how comfortable that month's typical high is for you.</div>`;
+    h+=`<div class="mstrip"><span class="capline" style="bottom:${(120/340*100).toFixed(1)}%"></span>`+
+      c.months.map((v,i)=>{const t=c.tmax[i],cf=monthComfort(t,band.lo,band.hi);
+        return `<span class="mb" title="${MN[i]}: ${v} h sun, high ${t}°C — ${(cf*100).toFixed(0)}% comfortable" style="height:${Math.max(4,Math.min(100,v/340*100)).toFixed(1)}%;background:${cf>=0.99?"var(--good)":cf>0?rg(cf):"var(--b100)"}"></span>`;}).join("")+`</div>`;
+    h+=`<div class="mlab">${MN.map(m=>`<span>${m[0]}</span>`).join("")}</div>`;
+    h+=`<div class="hint" style="margin:5px 0 0"><b>${comfyMonths(c).toFixed(1)}</b> comfortable months · <b>${c.gloom}</b> dark months · coldest month averages <b>${c.winterT}°C</b> by day.</div>`;
   }
   h+=`<div class="dh">Category scores</div>`;
   cats.forEach(ct=>{const v=catScore(c,ct.key);h+=`<div class="catbar"><span class="t">${ct.label}</span><div class="track"><div class="fl" style="width:${(v*100).toFixed(0)}%;background:${rg(v)}"></div></div><span class="n">${(v*100).toFixed(0)}</span></div>`;});
   h+=`<div class="dh">Every factor <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">· bar = rating vs other cities</span></div>`;
   factors.forEach(f=>{const n=Math.max(0,Math.min(1,norm(f,c)));
     h+=`<div class="fnum"><span class="fl" title="${f.label}${f.src?" — "+f.src:""}">${f.label}</span><div class="fbar"><div class="ffill" style="width:${(n*100).toFixed(0)}%;background:${rg(n)}"></div></div><span class="fv">${fmt[f.fmt](c[f.key])}</span></div>`;});
-  h+=`<div class="fnum"><span class="fl">Buy price</span><span class="fv" style="grid-column:2/4;text-align:right">€${c.buy.toLocaleString()}/m²</span></div>`;
+  h+=`<div class="fnum"><span class="fl">Winter solstice daylight</span><span class="fv" style="grid-column:2/4;text-align:right">${c.daylight} h</span></div>`;
   h+=`<div class="hint" style="margin-top:10px">The coloured bar is how this city rates against the others (red = weak, green = strong); the figure on the right is the actual value. Good-estimate data — tell me any that look off.</div>`;
   h+=`<details class="src"><summary>Where these numbers come from</summary><div>${factors.filter(f=>f.src).map(f=>`<b>${shortLabel(f)}</b> — ${f.src}`).join("<br>")}<br><b>Freedom (gate)</b> — Freedom House-style Global Freedom score, country-level.</div></details>`;
   document.getElementById("detailsBody").innerHTML=h;document.body.classList.add("showdetail");
@@ -701,21 +889,26 @@ function hideTip(){tip.style.opacity=0;}
 let rafPending=false;
 function doRefresh(){updateWeightLabels();writeHash();
   if(stressHash&&stateHash()!==stressHash){document.getElementById("stressBox").innerHTML="";stressHash=null;}   // weights moved → stale stress results vanish
-  if(tab==="lb")renderLB();else if(tab==="map")renderMap();else if(tab==="scatter")renderScatter();else{renderPicker();renderRadar();renderH2H();}
+  if(tab==="lb")renderLB();else if(tab==="map")renderMap();else if(tab==="scatter")renderScatter();else if(tab==="house")renderHouse();else{renderPicker();renderRadar();renderH2H();}
   if(detailCity&&document.body.classList.contains("showdetail"))openDetails(detailCity);}
 function refresh(){if(rafPending)return;rafPending=true;requestAnimationFrame(()=>{rafPending=false;doRefresh();});}
 
 // ---- shareable URL state (weights + targets + gate in the hash; no storage, survives copy-paste) ----
 const b36=v=>Math.max(0,Math.min(100,Math.round(v))).toString(36).padStart(2,"0");
 const unb36=s=>parseInt(s,36);
-function stateHash(){return "p="+factors.map(f=>b36(fw[f.key])).join("")+"."+b36(targets.janTemp+20)+"."+b36(targets.julyHigh)+"."+b36(gateSev);}
+function stateHash(){return "p2="+factors.map(f=>b36(fw[f.key])).join("")+"."+b36(targets.winterT+20)+"."+b36(band.lo)+"."+b36(band.hi)+"."+b36(gateSev);}
 let DEFHASH;   // hash of the default state, computed at startup before any hash is applied
 function writeHash(){const h=stateHash();try{history.replaceState(null,"",h===DEFHASH?location.pathname+location.search:"#"+h);}catch(_){}}
+function parseState(s){   // "…#p2=<weights>.<winter>.<bandLo>.<bandHi>.<gate>" -> state | null
+  const m=String(s||"").match(/#?p2=([0-9a-z]+)\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})/);
+  if(!m||m[1].length!==factors.length*2)return null;   // v1 links (26 factors) fail here and are ignored — fails safe
+  const W={};factors.forEach((f,i)=>W[f.key]=unb36(m[1].slice(i*2,i*2+2)));
+  return{fw:W,targets:{winterT:unb36(m[2])-20},band:{lo:unb36(m[3]),hi:unb36(m[4])},gateSev:unb36(m[5])};
+}
 function readHash(){
-  const m=location.hash.match(/^#p=([0-9a-z]+)\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})$/);
-  if(!m||m[1].length!==factors.length*2)return false;
-  factors.forEach((f,i)=>fw[f.key]=unb36(m[1].slice(i*2,i*2+2)));
-  targets.janTemp=unb36(m[2])-20;targets.julyHigh=unb36(m[3]);gateSev=unb36(m[4]);
+  const st=parseState(location.hash);if(!st)return false;
+  factors.forEach(f=>fw[f.key]=st.fw[f.key]);
+  targets.winterT=st.targets.winterT;band.lo=st.band.lo;band.hi=st.band.hi;gateSev=st.gateSev;
   return true;
 }
 window.addEventListener("hashchange",()=>{if(readHash()){buildGate();buildSliders();refresh();}});
@@ -730,7 +923,9 @@ document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
   tab=t.dataset.p;document.getElementById("p-"+tab).classList.add("active");refresh();};
   t.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t.onclick();}};});
-document.getElementById("resetBtn").onclick=()=>{fw=structuredClone(defFW);targets=structuredClone(defTargets);gateSev=defSev;buildGate();buildSliders();refresh();};
+function resetAll(){fw=structuredClone(defFW);targets=structuredClone(defTargets);band=structuredClone(defBand);gateSev=defSev;buildGate();buildSliders();refresh();}
+document.getElementById("resetBtn").onclick=resetAll;
+document.getElementById("resetBtn2").onclick=resetAll;   // mobile: Reset lives in the weights drawer
 document.getElementById("themeBtn").onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";cssvCache={};refresh();};
 document.getElementById("mobToggle").onclick=()=>{const b=document.body,on=b.classList.toggle("showweights");document.getElementById("mobToggle").textContent=on?"✕ Done":"Weights";};
 // on phones, close the weights drawer when a city is opened
@@ -741,19 +936,19 @@ buildGate();buildSliders();updateWeightLabels();renderLB();
 /* ===================== Priorities game ===================== */
 (function(){
 const catCopy={
- climate:{emoji:"☀️",ttl:"Sunshine & mild weather",desc:"Long bright days and comfortable temperatures — the antidote to dark winters."},
+ climate:{emoji:"☀️",ttl:"Light & comfortable weather",desc:"A long comfortable year and no dark season — measured separately, because they're different things."},
  nature:{emoji:"🌲",ttl:"Nature & clean air",desc:"Parks, coast or mountains close by, and clean air to breathe."},
  urban:{emoji:"🏙️",ttl:"Easy daily life",desc:"Safe streets, good healthcare, and transit that just works."},
- cost:{emoji:"💶",ttl:"Affordability",desc:"Your €700k buys real space and day-to-day costs stay sane."},
+ cost:{emoji:"💶",ttl:"Affordability",desc:"Homes you could actually buy, and day-to-day costs that stay sane."},
  culture:{emoji:"🎭",ttl:"Culture & buzz",desc:"A living arts scene, real character, big-city energy."},
  settle:{emoji:"✈️",ttl:"Connected & easy to settle",desc:"Good flights home, English widely spoken, low visa friction."}
 };
-const factEmoji={effSun:"☀️",janTemp:"🌡️",daylight:"🌅",wet:"🌂",julyHigh:"🏖️",heat:"🥵",mug:"💧",pm25:"🫁",green:"🌳",nature:"🏞️",resil:"🌍",safety:"🛡️",health:"🏥",transit:"🚇",clean:"🧹",noise:"🔇",openness:"🤝",afford:"🏠",col:"🛒",tax:"🧾",culture:"🎭",pop:"🌃",hub:"✈️",english:"🗣️",visa:"📗",cit:"🛂"};
-const fdesc={effSun:"Sunny days all year",janTemp:"Mild, not-freezing winters",daylight:"Long winter daylight",wet:"Dry winters",julyHigh:"Comfortable summers",heat:"No brutal heatwaves",mug:"Low summer humidity",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",afford:"Space for your money",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Easy for you to move to",cit:"Fast path to citizenship"};
+const factEmoji={comfy:"🌤️",gloom:"🌑",winterT:"❄️",dew:"💧",pm25:"🫁",green:"🌳",nature:"🏞️",resil:"🌍",safety:"🛡️",health:"🏥",transit:"🚇",clean:"🧹",noise:"🔇",openness:"🤝",buy:"🏠",col:"🛒",tax:"🧾",culture:"🎭",pop:"🌃",hub:"✈️",english:"🗣️",visa:"📗",cit:"🛂"};
+const fdesc={comfy:"A long comfortable year",gloom:"No dark winter months",winterT:"Winters the way you like them",dew:"Dry, not sticky, summers",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",buy:"Cheap to buy a home",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Open to newcomers",cit:"Fast path to citizenship"};
 const flabel=k=>{const f=factors.find(x=>x.key===k);return f?f.label.split(" (")[0]:k;};
 const fcatIdx=k=>cats.findIndex(c=>c.key===factors.find(f=>f.key===k).cat);
 
-let W,catAlive,gTargets,gGateSev,touched,phase,idx,answered,total,triads,duels,cityPairs,gStars,mds;
+let W,catAlive,gTargets,gBand,gGateSev,touched,phase,idx,answered,total,triads,duels,cityPairs,gStars,mds;
 
 function scoreW(c){let T=0;factors.forEach(f=>T+=W[f.key]);if(!T)T=1;let s=0;factors.forEach(f=>s+=W[f.key]/T*norm(f,c));return s*gateMult(c);}
 function elo(a,b){const K=9,S=30,ea=1/(1+Math.pow(10,(W[b]-W[a])/S));W[a]=Math.max(0,W[a]+K*(1-ea));W[b]=Math.max(0,W[b]-K*(1-ea));touched[a]=(touched[a]||0)+1;touched[b]=(touched[b]||0)+1;}
@@ -764,7 +959,7 @@ function cityUpdate(X,Y){const B=10,gap={},cr={};let pos=0,neg=0;
 const aliveFactors=()=>factors.filter(f=>catAlive[f.cat]);
 
 function pickTriads(){
- const cand=[["effSun","culture","afford"],["safety","pop","nature"],["transit","col","green"],["english","health","hub"],["janTemp","culture","safety"],["afford","pop","noise"]];
+ const cand=[["comfy","culture","buy"],["safety","pop","nature"],["transit","col","green"],["english","health","hub"],["gloom","culture","safety"],["buy","pop","noise"]];
  const stars=t=>t.reduce((s,k)=>s+(gStars[factors.find(f=>f.key===k).cat]||0),0);
  const ok=cand.filter(t=>t.every(k=>catAlive[factors.find(f=>f.key===k).cat])).sort((a,b)=>stars(b)-stars(a));   // drill into what the stars say matters
  const out=ok.slice(0,2);
@@ -810,7 +1005,7 @@ function start(){
  W={};factors.forEach(f=>W[f.key]=defFW[f.key]);   // pre-budget fallback so an early skip still yields sane bands
  catAlive={};cats.forEach(c=>catAlive[c.key]=true);
  gStars={};cats.forEach(c=>gStars[c.key]=0);
- gTargets=structuredClone(targets);gGateSev=gateSev;touched={};
+ gTargets=structuredClone(targets);gBand=structuredClone(band);gGateSev=gateSev;touched={};
  phase="intro";idx=0;answered=0;total=1+2+2+3+3+2+1;   // budget, triads, maxdiff, duels, cities, temps, freedom
  document.body.classList.add("game-on");screen();
 }
@@ -944,8 +1139,8 @@ function tempColor(t){t=Math.max(0,Math.min(1,t));const stops=["#2a78d6","#e0a72
 function renderTemp(st){
  const winter=idx===0;
  const cfg=winter
-  ?{min:-5,max:20,def:(gTargets.janTemp!=null?gTargets.janTemp:12),kick:"Your perfect winter",q:"How cold is too cold in winter?",sub:"Drag to your ideal winter temperature.",cold:"❄️ Freezing",warm:"Mild ☀️",word:v=>v<=0?"Freezing cold":v<=5?"Cold":v<=9?"Cool":v<=14?"Mild":"Barely a winter"}
-  :{min:20,max:38,def:(gTargets.julyHigh!=null?gTargets.julyHigh:26),kick:"Your perfect summer",q:"How warm should summer feel?",sub:"Drag to your ideal summer temperature.",cold:"❄️ Mild",warm:"Scorching 🔥",word:v=>v<=24?"Pleasantly warm":v<=29?"Proper summer":v<=33?"Hot":"Scorching"};
+  ?{min:-12,max:20,def:(gTargets.winterT!=null?gTargets.winterT:3),kick:"Your perfect winter",q:"What should winter actually be like?",sub:"Some people want a proper snowy winter; some want to skip it entirely. There's no right answer.",cold:"❄️ Deep freeze",warm:"No winter ☀️",word:v=>v<=-5?"Proper snowy winter":v<=0?"Cold and crisp":v<=6?"Chilly":v<=12?"Mild":"Barely a winter"}
+  :{min:16,max:34,def:Math.round((gBand.lo+gBand.hi)/2),kick:"Your perfect warm day",q:"How warm is a perfect day?",sub:"We'll count how much of the year each city spends near this.",cold:"❄️ Cool",warm:"Scorching 🔥",word:v=>v<=19?"Cool and fresh":v<=23?"Pleasantly warm":v<=27?"Proper summer":v<=31?"Hot":"Scorching"};
  st.innerHTML=`<div class="g-wrap">
   <div class="g-kicker">${cfg.kick}</div>
   <h2 class="g-q">${cfg.q}</h2>
@@ -961,7 +1156,7 @@ function renderTemp(st){
  const sl=document.getElementById("tslider");
  function upd(){const v=+sl.value,tv=document.getElementById("tval");tv.textContent=v+"°C";tv.style.color=tempColor((v-cfg.min)/(cfg.max-cfg.min));document.getElementById("tword").textContent=cfg.word(v);}
  sl.oninput=upd;upd();
- document.getElementById("tnext").onclick=()=>{const v=+sl.value;if(winter)gTargets.janTemp=v;else gTargets.julyHigh=v;answered++;next();};
+ document.getElementById("tnext").onclick=()=>{const v=+sl.value;if(winter)gTargets.winterT=v;else gBand={lo:v-2,hi:v+2};answered++;next();};
 }
 function renderFreedom(st){
  const opts=[{v:95,l:"A dealbreaker",s:"Rule those places out"},{v:75,l:"A serious mark against it",s:"Big penalty"},{v:40,l:"A minor concern",s:"Small penalty"},{v:0,l:"Not something I weigh",s:"No effect"}];
@@ -982,7 +1177,7 @@ function renderFinale(st){
  // Apply the learned weights first so ranked() reflects the user's answers, then run the countdown reveal.
  st.innerHTML=`<div class="g-wrap"><div class="g-kicker">Done!</div><h2 class="g-q">Your priorities are set 🎉</h2><p class="g-sub">Drumroll…</p></div>`;
  const nf=computeFW();
- fw=nf;targets=structuredClone(gTargets);gateSev=gGateSev;
+ fw=nf;targets=structuredClone(gTargets);band=structuredClone(gBand);gateSev=gGateSev;
  buildGate();buildSliders();updateWeightLabels();
  // honesty cues: which alive categories were actually tested vs left at seed values
  const cues=cats.filter(c=>catAlive[c.key]).map(c=>{

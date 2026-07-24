@@ -69,10 +69,32 @@ R = [
 ["Ljubljana","Slovenia","SI",1,0,46.05,14.51,50,0,11,27,5,18,55,10,8,78,72,55,78,35,6,4000,60,5,6,0.3,617,65,9,10],
 ["Las Palmas","Spain","ES",1,0,28.12,-15.43,179,18,5,27,1,10,20,8,7,68,70,55,60,52,7,2900,48,7,6,0.65,540,58,9,10],
 ["Funchal","Portugal","PT",1,0,32.65,-16.91,162,16,8,26,0,7,30,9,7,78,62,45,72,42,6,3400,52,5.5,6,0.26,612,64,9,5],
+# ---- global coverage set: chosen to span the space (climate, cost, size, governance), NOT to win ----
+["New York","USA","US",0,0,40.71,-74.01,150,3,11,29,4,7,23,5,6,52,72,80,52,68,9,11000,88,10,9.5,20.1,700,58,3,5],
+["Chicago","USA","US",0,0,41.88,-87.63,110,-3,10,29,3,9,25,5,6,45,72,75,55,60,8,4200,72,9.5,8.5,9.5,700,60,3,5],
+["Miami","USA","US",0,0,25.76,-80.19,220,20,8,33,2,8,20,7,3,48,68,45,50,62,8,6500,80,9,7,6.2,700,70,3,5],
+["San Diego","USA","US",0,0,32.72,-117.16,236,14,5,25,1,8,30,8,4,58,72,50,62,52,8,8500,82,8,7,3.3,700,58,3,5],
+["Montreal","Canada","CA",0,0,45.50,-73.57,101,-9,12,26,2,9,30,7,8,68,78,72,68,48,9,4500,72,8,8.5,4.3,613,50,6,3],
+["Mexico City","Mexico","MX",0,0,19.43,-99.13,200,21,3,26,0,22,15,5,4,42,58,60,42,68,7,2200,42,8.5,9,22.0,505,60,7,5],
+["Buenos Aires","Argentina","AR",0,0,-34.60,-58.38,272,29,8,16,1,14,20,7,6,45,62,65,48,65,8,1900,38,8,9,15.5,566,45,7,2],
+["Santiago","Chile","CL",0,0,-33.45,-70.67,330,29,3,15,4,25,18,7,4,52,65,62,52,62,7,2400,45,7,7,7.0,530,50,7,5],
+["Sydney","Australia","AU",0,0,-33.87,151.21,232,26,10,17,2,7,30,9,5,72,80,75,75,50,9,9500,85,9,8,5.3,700,55,3,4],
+["Melbourne","Australia","AU",0,0,-37.81,144.96,242,26,12,14,3,7,35,9,6,70,80,72,75,45,9,6800,80,8.5,8.5,5.1,700,55,3,4],
+["Auckland","New Zealand","NZ",0,0,-36.85,174.76,222,24,13,15,0,6,40,10,7,72,72,55,72,42,8,7000,78,7,7,1.7,700,55,4,5],
+["Taipei","Taiwan","TW",0,0,25.03,121.57,94,20,10,34,6,17,10,6,4,82,78,88,72,58,6,7500,62,8,8,7.0,530,52,4,5],
+["Hong Kong","Hong Kong","HK",0,0,22.32,114.17,172,19,6,31,3,20,25,7,4,78,80,92,78,62,7,15000,78,9.5,8.5,7.5,560,35,4,7],
+["Bangkok","Thailand","TH",0,0,13.76,100.50,271,32,3,35,60,24,5,6,3,58,60,62,45,70,6,3200,42,9.5,8,11.0,490,50,6,5],
+["Dubai","UAE","AE",0,0,25.20,55.27,254,24,1,41,120,32,10,4,2,82,72,60,78,55,5,4800,72,10,6,3.6,540,25,6,10],
+["Tel Aviv","Israel","IL",0,0,32.09,34.78,190,18,7,30,10,20,15,6,3,62,75,60,58,60,7,9000,80,7.5,7.5,4.2,600,55,4,3],
+["Cape Town","South Africa","ZA",0,0,-33.93,18.42,331,26,9,18,3,10,25,10,4,32,58,42,50,58,7,2400,45,7.5,8,4.8,700,48,5,5],
+["Cairo","Egypt","EG",0,0,30.04,31.24,205,19,1,34,40,55,3,4,2,48,50,52,35,72,5,1100,30,8,8.5,21.9,480,45,5,10],
 ]
 
 def daylight(lat):
-    decl=-23.44; x=-math.tan(math.radians(lat))*math.tan(math.radians(decl))
+    """Day length at the local WINTER solstice. Northern hemisphere = December (decl -23.44),
+       southern = June (decl +23.44). Hardcoding December gave southern cities their longest day."""
+    decl = -23.44 if lat >= 0 else 23.44
+    x=-math.tan(math.radians(lat))*math.tan(math.radians(decl))
     x=max(-1.0,min(1.0,x)); return round(2*math.degrees(math.acos(x))/15,1)
 
 # monthly sunshine hours [Jan..Dec] — currentresults.com where listed, else estimated from nearby stations
@@ -134,6 +156,122 @@ MONTHLY={
 "Ljubljana":[70,100,140,170,220,240,280,260,190,130,70,50],
 "Las Palmas":[184,191,229,228,272,284,308,300,241,220,185,179],
 "Funchal":[166,163,193,186,201,182,219,229,204,196,167,162],
+# ---- global set (southern-hemisphere arrays are still calendar Jan..Dec, so they peak mid-array) ----
+"New York":[163,168,213,226,256,257,268,268,219,211,151,145],
+"Chicago":[135,136,187,215,281,311,318,283,231,193,113,106],
+"Miami":[222,222,265,286,283,244,268,257,224,232,215,214],
+"San Diego":[236,225,266,278,262,254,304,300,265,251,226,225],
+"Montreal":[101,128,164,178,231,247,271,238,168,124,76,80],
+"Mexico City":[210,220,235,206,190,160,175,178,150,180,200,200],
+"Buenos Aires":[285,240,238,190,152,120,142,167,180,214,254,272],
+"Santiago":[350,300,272,207,120,90,105,130,167,220,280,330],
+"Sydney":[233,201,209,198,186,171,204,229,225,236,225,232],
+"Melbourne":[273,238,229,180,133,109,127,164,175,207,213,242],
+"Auckland":[247,199,193,164,143,117,133,150,155,190,203,222],
+"Taipei":[80,72,91,97,116,131,190,188,157,131,105,94],
+"Hong Kong":[145,94,91,101,140,146,212,188,172,193,172,172],
+"Bangkok":[272,251,269,258,217,177,168,166,168,214,243,271],
+"Dubai":[251,240,263,282,347,342,321,316,300,306,282,254],
+"Tel Aviv":[192,204,244,281,331,348,362,347,300,282,232,190],
+"Cape Town":[337,300,279,220,192,163,186,204,213,262,300,331],
+"Cairo":[213,231,269,291,324,357,363,351,311,292,248,205],
+}
+
+# ---------------- monthly average daily HIGH (deg C), Jan..Dec ----------------
+# The backbone of the new climate model: comfortable-month scoring and winter character
+# are both derived from this, so no factor needs a hardcoded temperature threshold.
+TMAX={
+"Helsinki":[-1.3,-1.9,1.9,8.1,14.9,19.4,22.3,20.4,15.1,8.5,3.2,0.3],
+"London":[8.1,8.4,11.3,14.2,17.9,21.0,23.5,23.2,20.0,15.5,11.1,8.3],
+"Paris":[7.5,8.7,12.6,16.0,19.9,23.1,25.4,25.2,21.4,16.4,11.0,8.0],
+"Lisbon":[15.2,16.4,18.9,20.0,22.4,25.9,28.3,28.6,26.6,22.5,18.3,15.6],
+"Berlin":[3.0,4.5,8.7,13.6,18.9,21.8,23.8,23.5,18.9,13.4,7.5,4.1],
+"Vienna":[3.6,5.5,10.6,15.6,20.6,23.4,25.8,25.4,20.0,14.2,8.0,4.4],
+"Amsterdam":[6.1,6.6,9.9,13.7,17.7,20.1,22.3,22.3,19.0,14.6,10.0,6.7],
+"Barcelona":[13.7,14.6,16.6,18.4,21.4,25.4,28.4,28.9,26.2,22.4,17.6,14.7],
+"Madrid":[10.7,13.2,17.1,19.0,23.3,29.4,33.2,32.8,27.9,20.6,14.6,11.0],
+"Stockholm":[-0.7,-0.6,2.9,9.1,15.9,20.2,22.4,21.2,16.1,9.5,4.4,1.1],
+"Milan":[6.8,9.2,14.1,18.0,23.0,27.0,29.8,29.3,24.6,18.3,11.6,7.2],
+"Copenhagen":[3.1,3.2,5.9,11.0,15.9,19.2,21.6,21.4,17.5,12.4,7.6,4.2],
+"Brussels":[6.1,7.0,10.6,14.2,17.9,20.6,23.0,22.6,19.1,14.7,9.7,6.4],
+"Lyon":[6.7,8.4,12.9,16.4,20.6,24.4,27.4,27.0,22.6,17.2,10.7,7.0],
+"Porto":[14.0,15.1,17.4,18.3,20.2,23.3,25.3,25.6,24.2,21.0,17.0,14.5],
+"Prague":[2.2,4.0,9.0,14.7,19.6,22.5,24.6,24.3,19.0,13.3,6.9,3.0],
+"Munich":[3.5,5.1,10.0,14.6,19.4,22.3,24.5,24.2,19.4,14.0,7.8,4.1],
+"Valencia":[16.4,17.2,19.3,20.8,23.4,27.1,29.6,30.1,27.8,24.1,19.7,16.9],
+"Nice":[13.1,13.4,15.6,17.7,21.2,24.7,27.6,27.7,24.7,21.1,16.7,13.7],
+"Zurich":[3.0,4.9,9.6,13.7,18.3,21.6,23.7,23.1,18.8,13.9,7.7,3.9],
+"Geneva":[4.0,5.8,10.6,14.6,19.2,23.0,25.5,25.0,20.4,14.9,8.4,4.7],
+"Hamburg":[4.0,4.9,8.4,13.2,17.9,20.5,22.7,22.5,18.5,13.4,8.2,5.0],
+"Dublin":[8.1,8.3,10.2,12.1,14.8,17.6,19.5,19.2,17.0,13.9,10.5,8.3],
+"Oslo":[-1.0,-0.3,3.6,9.3,15.8,19.9,21.5,20.2,15.2,8.7,3.2,-0.2],
+"Malaga":[17.9,18.6,20.4,21.8,24.4,28.1,30.5,30.9,28.4,24.5,20.8,18.5],
+"Palma de Mallorca":[15.4,15.6,17.6,19.6,23.0,27.1,30.1,30.4,27.3,23.5,19.2,16.4],
+"Alicante":[16.8,17.6,19.8,21.4,24.2,28.0,30.8,31.3,28.5,24.6,20.3,17.6],
+"Seville":[16.0,18.0,21.4,23.0,26.9,32.0,35.9,35.5,31.7,25.6,20.1,16.6],
+"Marseille":[11.5,12.7,16.0,18.8,22.9,27.0,29.9,29.5,25.3,20.5,15.2,12.0],
+"Montpellier":[11.7,12.8,16.0,18.6,22.4,26.6,29.5,29.2,25.0,20.4,15.2,12.2],
+"Athens":[13.3,13.9,16.5,20.4,25.6,30.6,33.5,33.2,28.6,23.0,18.1,14.5],
+"Rome":[12.9,13.9,16.5,19.4,23.7,27.9,30.9,31.0,26.9,22.2,17.0,13.6],
+"Bologna":[6.2,8.6,13.4,17.8,22.9,27.2,30.1,29.6,25.0,18.9,11.9,6.9],
+"Valletta":[15.7,15.6,17.3,19.6,23.6,27.7,30.6,30.8,28.2,24.6,20.6,17.2],
+"Limassol":[17.0,17.3,19.3,22.5,26.3,30.1,32.6,32.7,30.5,27.1,22.7,18.6],
+"Split":[10.5,11.5,14.3,18.0,23.0,27.0,30.2,29.9,25.3,20.2,15.2,11.7],
+"Istanbul":[8.6,9.2,11.6,16.2,20.9,25.5,28.2,28.3,24.7,19.7,15.0,10.7],
+"Antalya":[15.0,15.6,18.4,21.7,26.0,31.1,34.4,34.4,31.2,26.5,20.7,16.2],
+"Tbilisi":[6.7,8.0,12.9,18.6,23.1,27.2,30.6,30.4,25.7,19.2,12.4,8.2],
+"Podgorica":[8.7,10.8,14.6,18.8,24.0,27.8,31.4,31.2,26.7,20.9,14.5,10.0],
+"Belgrade":[4.6,7.4,12.9,18.1,23.2,26.2,28.4,28.4,23.6,18.1,11.2,5.6],
+"Tirana":[12.2,13.4,16.2,19.4,24.0,28.1,31.2,31.2,27.6,22.5,17.4,13.2],
+"Los Angeles":[20.3,20.3,21.0,22.4,23.4,25.6,28.0,28.7,28.1,25.6,22.6,19.9],
+"Salzburg":[3.4,5.2,10.2,14.6,19.5,22.2,24.3,23.8,19.2,14.1,7.7,3.7],
+"Tokyo":[9.8,10.5,13.9,19.0,23.0,25.6,29.4,30.8,26.9,21.5,16.3,11.9],
+"Seoul":[1.6,4.7,10.4,17.2,22.8,26.9,28.8,29.5,25.9,19.8,11.6,4.3],
+"Singapore":[30.1,31.2,31.6,31.7,31.6,31.3,30.9,30.9,30.9,31.2,30.6,30.9],
+"San Francisco":[14.0,15.7,16.6,17.4,18.2,19.5,19.8,20.5,21.4,20.7,17.2,14.0],
+"Toronto":[-0.7,0.4,4.7,11.5,18.4,23.8,26.6,25.5,21.0,13.8,7.4,1.9],
+"Vancouver":[6.9,8.2,10.3,13.2,16.7,19.6,22.2,22.2,18.9,13.5,9.2,6.3],
+"Edinburgh":[7.0,7.5,9.4,11.9,15.1,17.8,19.6,19.2,16.9,13.4,9.8,7.0],
+"Frankfurt":[4.0,5.5,10.0,14.6,19.4,22.5,24.7,24.4,19.9,14.4,8.3,4.8],
+"Budapest":[2.7,5.4,11.4,17.0,21.9,24.9,27.3,26.9,22.0,16.1,8.6,3.5],
+"Tallinn":[-1.5,-2.2,1.8,8.5,14.9,19.0,21.8,20.6,15.4,9.1,3.4,0.2],
+"Ljubljana":[3.4,6.0,11.4,16.0,21.2,24.4,26.6,26.0,20.9,15.2,8.6,3.9],
+"Las Palmas":[21.2,21.6,22.7,22.8,23.6,25.2,26.6,27.4,27.2,26.3,24.5,22.5],
+"Funchal":[19.4,19.3,20.0,20.6,21.9,23.7,25.5,26.3,25.9,24.4,22.3,20.4],
+"New York":[4.0,5.9,10.6,16.7,22.0,26.6,29.4,28.6,24.8,18.3,12.5,6.6],
+"Chicago":[0.6,2.7,8.6,15.3,21.5,26.8,28.9,27.9,24.0,16.9,9.4,2.7],
+"Miami":[24.7,25.6,27.1,28.5,30.4,31.6,32.5,32.6,31.6,29.6,27.2,25.3],
+"San Diego":[18.9,18.9,19.2,20.3,20.9,22.4,24.6,25.7,25.1,23.4,21.1,18.6],
+"Montreal":[-5.3,-3.2,2.5,11.6,18.9,23.9,26.3,25.0,20.0,12.7,5.2,-2.3],
+"Mexico City":[22.6,24.2,26.5,27.0,26.5,24.8,23.4,23.5,23.0,23.2,23.0,22.2],
+"Buenos Aires":[30.4,28.7,26.8,22.9,19.4,16.0,15.6,17.6,19.4,22.3,25.6,28.6],
+"Santiago":[29.7,29.2,27.0,23.2,18.6,14.8,14.9,16.7,19.0,22.4,25.8,28.5],
+"Sydney":[26.5,26.4,25.3,23.1,20.0,17.6,17.0,18.6,21.4,23.0,24.1,25.8],
+"Melbourne":[26.0,26.2,23.9,20.3,16.7,14.1,13.5,15.0,17.3,19.7,22.0,24.2],
+"Auckland":[23.7,24.2,22.9,20.4,17.9,15.6,14.8,15.4,16.9,18.5,20.4,22.4],
+"Taipei":[19.6,20.3,22.7,26.3,29.4,32.1,34.3,33.8,31.6,28.2,24.6,21.2],
+"Hong Kong":[18.6,19.0,21.5,25.0,28.4,30.2,31.4,31.1,30.1,27.8,24.1,20.2],
+"Bangkok":[32.0,32.7,33.9,34.9,34.0,33.1,32.7,32.5,32.3,32.0,31.6,31.3],
+"Dubai":[24.0,25.4,28.2,32.9,37.6,39.5,40.8,41.3,38.9,35.4,30.5,26.2],
+"Tel Aviv":[17.8,18.3,20.3,23.4,25.6,28.2,29.9,30.6,29.4,27.2,23.5,19.6],
+"Cape Town":[26.1,26.5,25.4,23.0,20.4,18.4,17.9,18.2,19.7,21.9,23.9,25.4],
+"Cairo":[18.9,20.4,23.5,28.3,32.0,33.9,34.2,33.9,32.3,29.6,24.7,20.3],
+}
+
+# Mean dew point in the warmest quarter (deg C). Objective replacement for the old 0-100 "mugginess"
+# guess. Meteorological comfort scale: <13 dry, 16-18 sticky, 18-21 oppressive, >21 punishing.
+DEW={
+"Helsinki":11,"London":12,"Paris":12,"Lisbon":15,"Berlin":12,"Vienna":12,"Amsterdam":13,"Barcelona":19,
+"Madrid":11,"Stockholm":11,"Milan":17,"Copenhagen":12,"Brussels":12,"Lyon":13,"Porto":15,"Prague":12,
+"Munich":12,"Valencia":19,"Nice":18,"Zurich":12,"Geneva":12,"Hamburg":12,"Dublin":12,"Oslo":11,
+"Malaga":18,"Palma de Mallorca":19,"Alicante":19,"Seville":15,"Marseille":16,"Montpellier":16,"Athens":15,
+"Rome":16,"Bologna":17,"Valletta":19,"Limassol":20,"Split":18,"Istanbul":18,"Antalya":21,"Tbilisi":15,
+"Podgorica":16,"Belgrade":15,"Tirana":17,"Los Angeles":14,"Salzburg":12,"Tokyo":22,"Seoul":21,
+"Singapore":25,"San Francisco":12,"Toronto":17,"Vancouver":12,"Edinburgh":11,"Frankfurt":12,"Budapest":14,
+"Tallinn":11,"Ljubljana":14,"Las Palmas":18,"Funchal":18,
+"New York":19,"Chicago":17,"Miami":24,"San Diego":16,"Montreal":17,"Mexico City":12,"Buenos Aires":18,
+"Santiago":9,"Sydney":17,"Melbourne":12,"Auckland":14,"Taipei":24,"Hong Kong":24,"Bangkok":25,
+"Dubai":22,"Tel Aviv":20,"Cape Town":12,"Cairo":15,
 }
 # Summer mugginess / feels-like oppressiveness 0-100 (higher = worse). Hot+humid scores high; dry heat or cool-damp lower.
 MUG={
@@ -156,19 +294,25 @@ FREE={
 "Podgorica":62,"Belgrade":60,"Tirana":65,"Los Angeles":83,"Salzburg":93,"Tokyo":96,"Seoul":83,
 "Singapore":48,"San Francisco":83,"Toronto":97,"Vancouver":97,"Edinburgh":93,"Frankfurt":94,"Budapest":66,
 "Tallinn":94,"Ljubljana":92,"Las Palmas":92,"Funchal":96,
+"New York":83,"Chicago":83,"Miami":83,"San Diego":83,"Montreal":97,"Mexico City":60,"Buenos Aires":85,
+"Santiago":94,"Sydney":95,"Melbourne":95,"Auckland":99,"Taipei":94,"Hong Kong":41,"Bangkok":36,
+"Dubai":18,"Tel Aviv":74,"Cape Town":79,"Cairo":18,
 }
-CAP=150  # monthly saturation: sun beyond ~5h/day/month earns nothing (summer excess can't be banked)
+DARK_H=120   # a month under ~120 h of sun is under 4 h of sun a day: a genuinely dark month
 cities=[]
 for row in R:
     d=dict(zip(COLS,row))
-    d["eu"]=bool(d["eu"]); d["bench"]=bool(d["bench"])
-    d["daylight"]=daylight(d["lat"])
-    d["afford"]=round(700000/d["buy"])   # m2 you can buy for 700k EUR
-    m=MONTHLY[d["name"]]
-    d["effSun"]=sum(min(x,CAP) for x in m)               # capped annual sunshine
-    d["trough"]=round((m[10]+m[11]+m[0]+m[1])/4)          # Nov+Dec+Jan+Feb avg hrs/mo
-    d["months"]=m                                         # monthly sun hours for the detail-panel climate strip
-    d["mug"]=MUG[d["name"]]; d["free"]=FREE[d["name"]]
+    d["eu"]=bool(d["eu"])
+    d["hemi"]= 1 if d["lat"]>=0 else -1                   # southern cities have inverted seasons
+    d["daylight"]=daylight(d["lat"])                      # hours of light at the LOCAL winter solstice
+    m=MONTHLY[d["name"]]; t=TMAX[d["name"]]
+    d["months"]=m                                         # calendar Jan..Dec sunshine, for the climate strip
+    d["tmax"]=t                                           # calendar Jan..Dec average daily high
+    d["gloom"]=sum(1 for x in m if x<DARK_H)              # how many months of the year are dark
+    d["winterT"]=min(t)                                   # coldest month's average high = "winter character"
+    d["dew"]=DEW[d["name"]]                               # summer mugginess, measured
+    d["trough"]=round(sum(sorted(m)[:4])/4)               # avg sun across the 4 darkest months (hemisphere-safe)
+    d["free"]=FREE[d["name"]]
     cities.append(d)
 
 # ---- factor + category metadata ----
@@ -183,13 +327,10 @@ CATS=[
 # dir: high(more=better), low(less=better), afford, vibr, target(closest to your ideal=100%)
 # rate = plain-language note on what the 0-100% rating measures for each city
 FACTORS=[
- {"key":"effSun","cat":"climate","label":"Yearly sunshine (summer-capped)","dir":"high","fmt":"n","rate":"Total sun across the year, each month capped at ~150h so an intense summer counts but can't run away with it. 100% = sunniest overall."},
- {"key":"janTemp","cat":"climate","label":"Winter warmth","dir":"target","target":12,"tol":18,"fmt":"c","rate":"How close a city's Jan temperature is to your ideal. 100% = hits your target °C."},
- {"key":"daylight","cat":"climate","label":"Winter daylight (solstice hrs)","dir":"high","fmt":"h","rate":"More daylight hours at midwinter = better. 100% = longest."},
- {"key":"wet","cat":"climate","label":"Dryness in winter","dir":"low","fmt":"d","rate":"Fewer winter rain days = better. 100% = driest winter."},
- {"key":"julyHigh","cat":"climate","label":"Summer comfort","dir":"target","target":26,"tol":13,"fmt":"c","rate":"How close July's high is to your ideal summer temp. 100% = hits your target; too hot AND too cold are penalised."},
- {"key":"heat","cat":"climate","label":"Avoids extreme heat","dir":"low","fmt":"a","rate":"Fewer days over 35°C = better. 100% = fewest."},
- {"key":"mug","cat":"climate","label":"Low summer humidity","dir":"low","fmt":"n","rate":"How muggy/oppressive summers feel (humidity + heat combined). Lower = more comfortable. Steady tropical swelter (Singapore) scores worst; dry heat and cool summers score best."},
+ {"key":"comfy","cat":"climate","label":"Comfortable months","dir":"comfy","fmt":"mo","rate":"How much of the year sits in YOUR comfortable temperature range. Each month scores by how close its typical daytime high is to your range — so a short summer and a brutal one both lose. Set the range in the sliders; a narrow range means you're fussy."},
+ {"key":"gloom","cat":"climate","label":"Dark months","dir":"low","fmt":"mo","rate":"Months averaging under 4 hours of sun a day. This is the Nordic-winter factor, deliberately measured separately from temperature — darkness and cold are different miseries. 100% = fewest dark months."},
+ {"key":"winterT","cat":"climate","label":"Winter character","dir":"target","target":3,"tol":12,"fmt":"c","rate":"The coldest month's average daytime high, scored against YOUR ideal winter. Set it cold if you want proper snowy winters, mild if you want to escape them — this factor takes no side."},
+ {"key":"dew","cat":"climate","label":"Dry summer air","dir":"low","fmt":"dp","rate":"Measured summer dew point — how sticky the air actually feels. Under 13°C is dry and pleasant, 16-18 sticky, 18-21 oppressive, above 21 punishing. 100% = driest air."},
  {"key":"pm25","cat":"nature","label":"Clean air (PM2.5)","dir":"low","fmt":"n","rate":"Lower fine-particle pollution = better. 100% = cleanest air."},
  {"key":"green","cat":"nature","label":"Green space (m²/person)","dir":"high","fmt":"n","rate":"More parkland per person = better. 100% = greenest."},
  {"key":"nature","cat":"nature","label":"Outdoors access","dir":"high","fmt":"s","rate":"Proximity to coast/mountains/nature = better. 100% = best access."},
@@ -200,25 +341,22 @@ FACTORS=[
  {"key":"clean","cat":"urban","label":"Cleanliness","dir":"high","fmt":"n","rate":"Cleaner streets = better. 100% = cleanest."},
  {"key":"noise","cat":"urban","label":"Quiet","dir":"low","fmt":"n","rate":"Less noise = better. 100% = quietest."},
  {"key":"openness","cat":"urban","label":"Openness / diversity","dir":"high","fmt":"s","rate":"More open, diverse, welcoming = better. 100% = most."},
- {"key":"afford","cat":"cost","label":"Home for €700k (m²)","dir":"afford","fmt":"m","rate":"More square metres your €700k buys = better. 100% = most space."},
+ {"key":"buy","cat":"cost","label":"Property price","dir":"low","fmt":"eur","rate":"Typical asking price per square metre to buy. Lower = more home for your money, whatever your budget. 100% = cheapest."},
  {"key":"col","cat":"cost","label":"Cost of living","dir":"low","fmt":"n","rate":"Lower day-to-day costs = better. 100% = cheapest."},
  {"key":"tax","cat":"cost","label":"Low tax burden","dir":"low","fmt":"n","rate":"Lower local personal tax = better. 100% = lightest tax."},
  {"key":"culture","cat":"culture","label":"Culture & character","dir":"high","fmt":"s","rate":"Cultural richness AND soul/character combined — a lively, authentic scene, not just amenities. Sterile-but-polished places (Singapore) score lower than their museum count suggests; soulful cities (Rome, Lisbon, Tokyo) score high."},
  {"key":"pop","cat":"culture","label":"City size / vibrancy","dir":"vibr","fmt":"p","rate":"Bigger, busier metro = better. 100% = largest."},
  {"key":"hub","cat":"settle","label":"Flight connectivity","dir":"high","fmt":"s","rate":"Bigger airport / more direct routes = better. 100% = best-connected."},
  {"key":"english","cat":"settle","label":"English spoken","dir":"high","fmt":"e","rate":"More widely-spoken English = better. 100% = most (native English on top)."},
- {"key":"visa","cat":"settle","label":"Easy to live there","dir":"high","fmt":"s","rate":"Less visa/residency friction for you = better. 100% = easiest (EU cities)."},
- {"key":"cit","cat":"settle","label":"Fast citizenship path","dir":"low","fmt":"y","rate":"Fewer years to citizenship = better. 100% = fastest."},
+ {"key":"visa","cat":"settle","label":"Open to newcomers","dir":"high","fmt":"s","rate":"How straightforward it is for a qualified foreigner to get long-term residency here — work, remote-work, retirement and investor routes, and how much friction each carries. Nationality-neutral: if you already hold rights here (an EU passport in the EU, say), treat this factor as solved and turn it down."},
+ {"key":"cit","cat":"settle","label":"Fast citizenship path","dir":"low","fmt":"y","rate":"Typical years of residency before naturalisation is possible. Fewer = better. 100% = fastest."},
 ]
 # provenance: short "where this number comes from" note per factor, shown in the city detail panel
 SRC={
- "effSun":"Sum of monthly sun hours; currentresults.com climatology, some cities estimated from nearby stations",
- "janTemp":"January mean temperature, standard climate normals",
- "daylight":"Computed from latitude (winter-solstice day length)",
- "wet":"Winter rain days per month, climate normals",
- "julyHigh":"July average daily high, climate normals",
- "heat":"Days ≥35°C per year, estimated from climate records",
- "mug":"Author estimate: summer humidity + heat oppressiveness, 0–100",
+ "comfy":"Derived from 12 monthly average daily highs (climate normals) scored against your comfort range",
+ "gloom":"Count of months under 120 h of sunshine; monthly sun climatology",
+ "winterT":"Coldest month's average daily high, climate normals",
+ "dew":"Mean dew point in the warmest quarter, climate normals",
  "pm25":"Annual mean PM2.5 µg/m³, WHO/IQAir-style city data",
  "green":"Urban green space m²/person, city reports (rough)",
  "nature":"Author estimate 0–10: coast/mountains/nature within reach",
@@ -229,46 +367,84 @@ SRC={
  "clean":"Street cleanliness index estimate",
  "noise":"Noise level index estimate (lower = quieter)",
  "openness":"Author estimate 0–10: openness to foreigners/diversity",
- "afford":"Asking prices €/m² from property portals (Idealista etc.), 2025",
+ "buy":"Asking prices €/m² from property portals (Idealista etc.), 2025",
  "col":"Cost-of-living index (higher = pricier)",
  "tax":"Effective personal tax burden estimate, 0–100",
  "culture":"Author estimate 0–10: cultural richness and character",
  "hub":"Author estimate 0–10: airport size and direct-route breadth",
  "pop":"Metro-area population, millions",
  "english":"EF English Proficiency Index country score (700 = native)",
- "visa":"Author estimate 0–10 for this profile (US citizen / FI resident)",
- "cit":"Typical naturalisation timeline in years for this profile",
+ "visa":"Author estimate 0–10: how open the country is to qualified foreign residents (nationality-neutral)",
+ "cit":"Typical naturalisation timeline in years for a foreign resident",
 }
 for f in FACTORS: f["src"]=SRC[f["key"]]
 
-DEFAULT_TARGETS={"janTemp":12,"julyHigh":26}
+# How much to trust each number, used by the stress test to wobble soft data harder than hard data.
+#   high = measured physical/market data · med = third-party index · low = author judgement call
+CONF={
+ "comfy":"high","gloom":"high","winterT":"high","dew":"med",
+ "pm25":"med","green":"med","nature":"low","resil":"low",
+ "safety":"med","health":"med","transit":"med","clean":"med","noise":"med","openness":"low",
+ "buy":"high","col":"med","tax":"med",
+ "culture":"low","pop":"high",
+ "hub":"low","english":"med","visa":"low","cit":"med",
+}
+for f in FACTORS: f["conf"]=CONF[f["key"]]
+
+DEFAULT_TARGETS={"winterT":3}          # neutral winter ideal; set it cold if you like proper winters
+DEFAULT_BAND={"lo":22,"hi":26}         # your comfortable daytime range; narrow = fussy, wide = easygoing
 GATE={"key":"free","T":90,"p":2}   # freedom gate: full pass at >=90; graduated ding below; steep tank for the unfree
 DEFAULT_SEV=80
 # FLAT model: each factor has one absolute importance weight (0-100). Score = sum(weight*rating)/sum(weight).
 # No category math — categories are only visual colour groups.
+# Rebalanced for the new climate model. The old set gave 72% of climate weight to four factors
+# that measured nearly the same thing (r~0.63), so climate's real influence was far above its
+# nominal 37%. With the double-counting gone these are neutral-ish defaults, not a personal profile.
 DEFAULT_FW={
- "effSun":95,"janTemp":48,"daylight":60,"wet":36,"julyHigh":32,"heat":19,"mug":40,
- "pm25":26,"green":19,"nature":19,"resil":14,
- "safety":43,"health":34,"transit":26,"clean":26,"noise":17,"openness":26,
- "afford":83,"col":44,"tax":22,
- "culture":36,"pop":31,
- "hub":36,"english":39,"visa":17,"cit":9,
+ "comfy":70,"gloom":55,"winterT":18,"dew":32,
+ "pm25":30,"green":22,"nature":24,"resil":16,
+ "safety":48,"health":40,"transit":32,"clean":30,"noise":20,"openness":30,
+ "buy":70,"col":48,"tax":24,
+ "culture":40,"pop":34,
+ "hub":36,"english":34,"visa":30,"cit":12,
 }
 
+DROP={"winterSun","janTemp","wet","julyHigh","heat","mug","bench","afford","effSun"}   # legacy raw inputs, no longer factors
+slim=[{k:v for k,v in c.items() if k not in DROP} for c in cities]
 mapPaths=json.load(open("mappaths.json"))
-payload={"cities":cities,"cats":CATS,"factors":FACTORS,
-         "defFW":DEFAULT_FW,"defTargets":DEFAULT_TARGETS,
+payload={"cities":slim,"cats":CATS,"factors":FACTORS,
+         "defFW":DEFAULT_FW,"defTargets":DEFAULT_TARGETS,"defBand":DEFAULT_BAND,
          "gate":GATE,"defSev":DEFAULT_SEV,"mapPaths":mapPaths}
 
 # ---- verification ----
-def norm_high(vals,v): mn,mx=min(vals),max(vals); return 0 if mx==mn else (v-mn)/(mx-mn)
-def norm_low(vals,v): mn,mx=min(vals),max(vals); return 0 if mx==mn else (mx-v)/(mx-mn)
-pool=[c for c in cities if not c["bench"]]   # LA excluded from normalization + ranking
+# Winsorised normalisation: a single outlier must not define the whole scale.
+# (Raw min-max let Tbilisi's 583 m² set 100% on affordability, squashing every realistic
+#  candidate into the bottom half of the highest-weighted cost factor.)
+P_LO,P_HI=0.05,0.95
+def _pct(vals,q):
+    a=sorted(vals); i=q*(len(a)-1); lo=int(math.floor(i)); hi=int(math.ceil(i))
+    return a[lo] if lo==hi else a[lo]+(a[hi]-a[lo])*(i-lo)
+def _band(vals): return _pct(vals,P_LO),_pct(vals,P_HI)
+def _clamp01(x): return 0.0 if x<0 else (1.0 if x>1 else x)
+def norm_high(vals,v):
+    a,b=_band(vals); return 0 if b==a else _clamp01((v-a)/(b-a))
+def norm_low(vals,v):
+    a,b=_band(vals); return 0 if b==a else _clamp01((b-v)/(b-a))
+pool=cities
 def tgt(v,target,tol): return max(0.0,1-abs(v-target)/tol)
-def normf(f,c,targets):
+def month_comfort(t,lo,hi):
+    """Plateau inside [lo,hi]; outside, falls linearly to zero over the width of the band itself.
+       So a narrow band = fussy (steep falloff), a wide band = easygoing. One control, two jobs."""
+    if lo<=t<=hi: return 1.0
+    fall=max(3.0,hi-lo)
+    d=(lo-t) if t<lo else (t-hi)
+    return max(0.0,1-d/fall)
+def comfy_months(c,band): return sum(month_comfort(t,band["lo"],band["hi"]) for t in c["tmax"])
+def normf(f,c,targets,band=DEFAULT_BAND):
     k=f["key"]
     if f["dir"]=="target": return tgt(c[k],targets[k],f["tol"])
-    if f["dir"]=="afford": return norm_high([x["afford"] for x in pool],c["afford"])
+    if f["dir"]=="comfy":
+        vals=[comfy_months(x,band) for x in pool]; return norm_high(vals,comfy_months(c,band))
     if f["dir"]=="vibr": return norm_high([math.log(x["pop"]) for x in pool],math.log(c["pop"]))
     vals=[x[k] for x in pool]
     return norm_high(vals,c[k]) if f["dir"]=="high" else norm_low(vals,c[k])
@@ -287,15 +463,21 @@ def score_city(c,fw,targets=DEFAULT_TARGETS,sev=DEFAULT_SEV):
 ranked=sorted(pool,key=lambda c:-score_city(c,DEFAULT_FW))
 print("=== default ranking (%d cities) ==="%len(pool))
 for i,c in enumerate(ranked,1):
-    print(f"{i:2}. {c['name']:<20} {score_city(c,DEFAULT_FW)*100:5.1f}  winterSun {c['trough']:>3}h/mo  afford {c['afford']}m²")
+    print(f"{i:2}. {c['name']:<20} {score_city(c,DEFAULT_FW)*100:5.1f}  comfy {comfy_months(c,DEFAULT_BAND):4.1f}mo  dark {c['gloom']:>2}mo  winter {c['winterT']:>5.1f}C  EUR{c['buy']:>6}/m2")
 # category weight readout (default)
 Tw=sum(DEFAULT_FW[f['key']] for f in FACTORS)
 print("category shares:", {ct['key']:round(100*sum(DEFAULT_FW[f['key']] for f in FACTORS if f['cat']==ct['key'])/Tw) for ct in CATS})
 # checks
-miss=[(c['name'],k) for c in cities for k in COLS+['daylight','afford'] if k not in c or c[k] is None]
+need=[f["key"] for f in FACTORS if f["key"]!="comfy"]+["daylight","tmax","months","hemi","free","lat","lon"]
+miss=[(c['name'],k) for c in cities for k in need if k not in c or c[k] is None]
 print("\nmissing:",miss or "none")
-anchors=["Los Angeles","Helsinki","London","Stockholm","Barcelona"]
-print("anchors present:",all(any(c['name']==a for c in cities) for a in anchors))
+bad=[c['name'] for c in cities if len(c['tmax'])!=12 or len(c['months'])!=12]
+print("bad monthly arrays:",bad or "none")
+south=[c['name'] for c in cities if c['hemi']<0]
+print(f"southern hemisphere ({len(south)}):",", ".join(south))
+print("daylight sanity (winter solstice hours) — Sydney/Melbourne should be ~9-10, not ~14:")
+for n in ["Helsinki","Sydney","Melbourne","Cape Town","Singapore"]:
+    c=[x for x in cities if x['name']==n][0]; print(f"   {n:<12}{c['daylight']:>6} h")
 
 # ---- emit HTML ----
 with open("template.html") as f: tpl=f.read()
