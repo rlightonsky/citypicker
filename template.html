@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CityPicker — compare cities to live in</title>
+<style>
+:root{
+  --plane:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+  --land:#eceae4; --landstroke:#d3d1c8; --sea:#f4f6f8;
+  --b100:#cde2fb;--b200:#9ec5f4;--b300:#6da7ec;--b400:#3987e5;--b500:#256abf;--b600:#184f95;--b700:#0d366b;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--good:#0ca30c;
+}
+html[data-theme="dark"]{
+  --plane:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+  --land:#26262400; --land:#242422; --landstroke:#3a3a37; --sea:#141416;
+  --b100:#0d366b;--b200:#104281;--b300:#184f95;--b400:#256abf;--b500:#3987e5;--b600:#6da7ec;--b700:#b7d3f6;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;--good:#0ca30c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:20}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
+header .sub{color:var(--ink2);font-size:12px}
+.spacer{flex:1}
+button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--axis)}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr)}
+body.showdetail .layout{grid-template-columns:340px minmax(0,1fr) 360px}
+@media(max-width:900px){.layout,body.showdetail .layout{grid-template-columns:1fr}}
+aside{border-right:1px solid var(--border);height:calc(100vh - 58px);overflow-y:auto;padding:14px 16px;background:var(--surface);position:sticky;top:58px}
+aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 6px}
+.cat{margin-bottom:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.cat-head{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+.cat-head .nm{font-weight:600;flex:1}
+.cat-head .pct{font-variant-numeric:tabular-nums;color:var(--s2);font-weight:600;font-size:12px;min-width:34px;text-align:right}
+.cat-body{padding:6px 11px 11px;display:none;border-top:1px solid var(--border)}
+.cat.open .cat-body{display:block}
+.blockrange{margin:8px 0 4px}
+.blockrange input{accent-color:var(--s2)}
+.crow{padding:7px 0 3px;border-top:1px dashed var(--grid)}
+.crow:first-child{border-top:none}
+.crow .top{display:flex;justify-content:space-between;align-items:baseline}
+.crow label{font-size:12.5px;color:var(--ink);font-weight:500}
+.crow .wp{font-variant-numeric:tabular-nums;font-size:11px;color:var(--b500);font-weight:600}
+.cap{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--b400);height:16px;margin:3px 0}
+.tin{width:46px;font:inherit;font-size:11px;padding:1px 4px;border:1px solid var(--border);border-radius:5px;background:var(--plane);color:var(--ink);margin:0 2px}
+main{padding:0 18px 40px;min-width:0}
+/* top category bar */
+.topbar{position:sticky;top:58px;z-index:15;background:var(--plane);padding:12px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--border)}
+.topbar .tt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:7px}
+.tbgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media(max-width:760px){.tbgrid{grid-template-columns:repeat(3,1fr)}}
+.tb{min-width:0}
+.tb .tl{font-size:11.5px;font-weight:600;display:flex;justify-content:space-between}
+.tb .tl .tp{color:var(--s2);font-variant-numeric:tabular-nums}
+.tb input{width:100%;accent-color:var(--s2)}
+.tabs{display:flex;gap:6px;margin:12px 0 12px;flex-wrap:wrap}
+.tab{padding:7px 13px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-weight:500}
+.tab.active{background:var(--b400);color:#fff;border-color:transparent}
+.tab:focus-visible,.lb-row:focus-visible,.pin:focus-visible{outline:2px solid var(--b400);outline-offset:-1px}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.lb-row{display:grid;grid-template-columns:22px 24px minmax(80px,0.9fr) minmax(240px,2.3fr);gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--grid);cursor:pointer;position:relative;border-radius:6px;transition:transform .38s cubic-bezier(.2,.7,.3,1)}
+.lb-row:hover{box-shadow:inset 0 0 0 1.5px var(--axis)}
+.pin{cursor:pointer;color:var(--muted);font-size:15px;text-align:center;user-select:none;line-height:1}
+.pin.on{color:var(--s2)}
+.pin:hover{color:var(--ink)}
+.seg{height:100%;border-right:1.5px solid var(--surface)}
+.seg:last-child{border-right:none}
+.lb-row.up{animation:flU .75s ease-out}
+.lb-row.down{animation:flD .75s ease-out}
+@keyframes flU{0%{background:rgba(12,163,12,.32);box-shadow:inset 3px 0 0 var(--good)}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
+@keyframes flD{0%{background:rgba(208,59,59,.30);box-shadow:inset 3px 0 0 #d03b3b}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.lb-row{transition:none}.lb-row.up,.lb-row.down{animation:none}}
+.lb-div{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:9px 4px 5px;border-bottom:1px solid var(--grid);font-weight:600}
+.ref-row .nm .ref{background:var(--s2);color:#fff;border:none}
+.lb-row .rk{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;font-size:13px}
+.lb-row .nm{font-weight:600}
+.lb-row .cc{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px}
+.ref{font-size:9.5px;letter-spacing:.05em;color:var(--s2);border:1px solid var(--s2);border-radius:4px;padding:0 4px;margin-left:7px}
+.bar-wrap{display:flex;align-items:center;gap:10px}
+.bar-track{flex:1;height:24px;background:var(--grid);border-radius:6px;overflow:hidden;display:flex}
+.bar-fill{height:100%;border-radius:6px}
+.bar-val{font-variant-numeric:tabular-nums;font-weight:600;min-width:42px;text-align:right}
+.mini{color:var(--ink2);font-size:11.5px;font-variant-numeric:tabular-nums;text-align:right}
+.ref-row .bar-track{outline:1px dashed var(--s2);outline-offset:1px;background:transparent}
+svg{max-width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink2);font-size:12px;margin-top:8px;align-items:center}
+.legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:7px;font-size:12px;opacity:0;transition:opacity .1s;z-index:50;max-width:240px}
+.hint{color:var(--muted);font-size:12px;margin:2px 0 12px}
+#details{display:none;background:var(--surface);border-left:1px solid var(--border);height:calc(100vh - 58px);position:sticky;top:58px;overflow-y:auto;padding:16px 18px}
+body.showdetail #details{display:block}
+@media(max-width:900px){#details{position:fixed;top:58px;right:0;width:360px;max-width:94vw;box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:60}}
+/* ---- PHONE layout (desktop is untouched — everything here is phone-only) ---- */
+#mobToggle{display:none}
+@media(max-width:760px){
+  header{padding:10px 12px}
+  header h1{font-size:16px}
+  header .sub{display:none}
+  header button{padding:6px 9px;font-size:13px}
+  .gblbl{display:none}
+  .layout{display:block}
+  aside{position:fixed;left:0;right:0;top:52px;bottom:0;height:auto;display:none;z-index:45;border-right:none;overflow-y:auto;padding:12px 14px 40px}
+  body.showweights aside{display:block}
+  body.showweights{overflow:hidden}
+  #mobToggle{display:inline-flex}
+  main{padding:8px 10px 60px}
+  .tabs{position:sticky;top:52px;background:var(--plane);z-index:12;margin:0 -10px 10px;padding:8px 10px;border-bottom:1px solid var(--border)}
+  .card{padding:10px 8px}
+  .lb-row{grid-template-columns:15px 18px minmax(60px,1fr) 132px;gap:6px;padding:8px 2px}
+  .lb-row .mini{display:none}
+  .bar-wrap{gap:6px}
+  .bar-track{height:20px}
+  .lb-row .nm{font-size:13px;line-height:1.2}
+  .lb-row .cc{display:block;margin-left:0;font-size:10.5px}
+  #lbLegend{font-size:10.5px;gap:8px}
+  #details{top:52px;width:100%;max-width:100%}
+  .hint{font-size:11.5px}
+}
+#details h3{margin:.2em 0 .1em;font-size:19px}#details .close{position:absolute;top:12px;right:12px;z-index:3;background:var(--surface);opacity:.92}
+#detailsPhoto{display:none}
+#detailsPhoto.on{display:block;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;margin-bottom:14px;background:linear-gradient(135deg,var(--s1),var(--s3))}
+#detailsPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+#detailsPhoto .dcap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.66));font-weight:700;font-size:15px;text-align:left}
+#detailsPhoto .dcap small{display:block;font-weight:500;font-size:11.5px;opacity:.92}
+#detailsPhoto .dload,#detailsPhoto .dfall{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:9px}
+#detailsPhoto .dfall .big{font-size:34px}
+#detailsPhoto .datt{position:absolute;top:7px;left:9px;color:#fff;font-size:10px;opacity:.7;text-decoration:none;background:rgba(0,0,0,.32);padding:1px 6px;border-radius:5px}
+.dh{margin:15px 0 6px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.sw2{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0}
+.swlab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;width:100%}
+.chip{font-size:11.5px;border:1.5px solid;border-radius:20px;padding:1px 9px;font-weight:500}
+.catbar{display:grid;grid-template-columns:132px 1fr 30px;gap:8px;align-items:center;margin:5px 0;font-size:12.5px}
+.catbar .t{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.catbar .track{height:9px;background:var(--grid);border-radius:5px;overflow:hidden}
+.catbar .fl{height:100%;border-radius:5px}.catbar .n{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink2)}
+.fnum{display:grid;grid-template-columns:118px 1fr 64px;gap:8px;align-items:center;margin:3px 0;font-size:12px}
+.fnum .fl{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnum .fbar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}
+.fnum .ffill{height:100%;border-radius:4px}
+.fnum .fv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mstrip{display:flex;gap:3px;align-items:flex-end;height:58px;margin:6px 0 2px;position:relative}
+.mstrip .mb{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+.mstrip .capline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--axis);opacity:.65;pointer-events:none}
+.mlab{display:flex;gap:3px;font-size:9px;color:var(--muted)}
+.mlab span{flex:1;text-align:center}
+#detailsBody details.src{margin-top:12px;font-size:11.5px;color:var(--ink2)}
+#detailsBody details.src summary{cursor:pointer;color:var(--muted);font-size:11.5px}
+#detailsBody details.src div{margin:5px 0 0;line-height:1.5}
+.h2h-pick{display:flex;gap:10px;align-items:center;margin:8px 0 12px}
+.h2h-pick select{font:inherit;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);max-width:46%}
+.h2h-pick .vs{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase}
+.h2h-head{font-weight:650;font-size:15px;margin-bottom:2px}
+.h2h-sub{color:var(--ink2);font-size:12px;margin-bottom:12px}
+.h2h-row{display:grid;grid-template-columns:126px 52px 1fr 52px;gap:8px;align-items:center;margin:4px 0;font-size:12px}
+.h2h-row .lab{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h2h-row .va{text-align:right;font-variant-numeric:tabular-nums}
+.h2h-row .vb{text-align:left;font-variant-numeric:tabular-nums}
+.h2h-bar{position:relative;height:14px;background:var(--grid);border-radius:4px;overflow:hidden}
+.h2h-bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:var(--surface)}
+.h2h-bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+@media(max-width:760px){.h2h-row{grid-template-columns:96px 44px 1fr 44px;font-size:11px}}
+.cmp-picker{display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:14px}
+.cmp-picker label{font-size:12.5px;border:1px solid var(--border);border-radius:7px;padding:4px 8px;cursor:pointer}
+.cmp-picker input{margin-right:5px;vertical-align:-1px}
+.flag{color:#d03b3b;font-weight:600;font-size:11px}
+#gatebox{border:1px solid rgba(208,59,59,.4);border-radius:10px;padding:9px 11px;margin-bottom:12px;background:color-mix(in srgb, #d03b3b 8%, var(--surface))}
+.gate-title{font-weight:600;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.gate-title #gate-sev{color:#d03b3b;font-weight:700}
+#gatebox input[type=range]{accent-color:#d03b3b;width:100%;margin:7px 0 3px}
+/* ---- Priorities game ---- */
+.game-cta{width:100%;margin:0 0 14px;padding:11px 12px;font-weight:650;border:none;color:#fff;background:linear-gradient(90deg,var(--s1),var(--s3));border-radius:10px;text-align:center;font-size:13px;cursor:pointer;letter-spacing:.01em}
+.game-cta:hover{filter:brightness(1.06)}
+#gameBtn{font-weight:600}
+#game{position:fixed;inset:0;z-index:100;background:var(--plane);display:none;flex-direction:column}
+body.game-on #game{display:flex}
+body.game-on{overflow:hidden}
+.g-top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
+.g-top .g-title{font-weight:650;white-space:nowrap}
+.g-prog{flex:1;height:8px;background:var(--grid);border-radius:5px;overflow:hidden}
+.g-prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--s1),var(--s3));border-radius:5px;transition:width .35s ease}
+.g-close{cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 10px;font:inherit}
+.g-close:hover{border-color:var(--axis)}
+.g-stage{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+.g-wrap{width:100%;max-width:640px;margin:0 auto;animation:gfade .3s ease}
+@keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.g-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
+.g-q{font-size:22px;font-weight:650;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+.g-sub{color:var(--ink2);font-size:13.5px;margin-bottom:22px}
+.g-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px 24px;box-shadow:0 12px 40px rgba(0,0,0,.08);touch-action:none;user-select:none;cursor:grab}
+.g-card:active{cursor:grabbing}
+.g-card .emoji{font-size:46px;display:block;margin-bottom:12px}
+.g-card .ttl{font-size:22px;font-weight:650;margin-bottom:8px}
+.g-card .desc{color:var(--ink2);font-size:14px;max-width:420px;margin:0 auto}
+.g-swipe-hint{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:14px 4px 0}
+.g-btns{display:flex;gap:12px;justify-content:center;margin-top:22px}
+.g-btn{flex:1;max-width:220px;padding:13px 16px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.g-btn:hover{border-color:var(--axis)}
+.g-btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+.g-btn.no{color:#d03b3b;border-color:rgba(208,59,59,.4)}
+.g-btn.yes{color:#fff;background:var(--good);border-color:transparent}
+.g-btn.pick{color:#fff;background:var(--b400);border-color:transparent}
+.g-btn.pick:hover{background:var(--b500)}
+.g-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.g-opt{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:24px 14px;cursor:pointer;transition:transform .12s,border-color .12s;font:inherit;color:var(--ink)}
+.g-opt:hover{border-color:var(--b400);transform:translateY(-2px)}
+.g-opt .emoji{font-size:34px;display:block;margin-bottom:10px}
+.g-opt .ttl{font-weight:650;font-size:16px;margin-bottom:5px;display:block}
+.g-opt .desc{color:var(--ink2);font-size:12.5px;display:block}
+.g-rank{display:flex;flex-direction:column;gap:10px}
+.g-rank .item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 15px;cursor:pointer;text-align:left;transition:border-color .12s;font:inherit;color:var(--ink)}
+.g-rank .item:hover{border-color:var(--b400)}
+.g-rank .item.done{opacity:.5;cursor:default}
+.g-rank .item .badge{width:26px;height:26px;border-radius:50%;background:var(--grid);color:var(--ink2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.g-rank .item.done .badge{background:var(--b400);color:#fff}
+.g-rank .item.most{border-color:var(--good);opacity:1;cursor:default}
+.g-rank .item.most .badge{background:var(--good);color:#fff}
+.g-budget{display:flex;flex-direction:column;gap:9px;text-align:left}
+.g-bud-row{display:flex;align-items:center;gap:11px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px}
+.g-bud-row.z{opacity:.55}
+.g-bud-row .em{font-size:24px}
+.g-bud-info{flex:1;min-width:0}
+.g-bud-info .ttl{display:block;font-weight:650;font-size:14px}
+.g-bud-info .desc{display:block;color:var(--ink2);font-size:11.5px}
+.g-bud-ctl{display:flex;align-items:center;gap:7px}
+.g-bud-ctl .bstep{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;line-height:1}
+.g-bud-ctl .bstep:disabled{opacity:.3;cursor:default}
+.g-bud-ctl .bstep:not(:disabled):hover{border-color:var(--b400)}
+.g-bud-ctl .bstars{min-width:64px;text-align:center;color:var(--s4);font-size:14px;letter-spacing:.05em}
+.g-bud-rem{margin:14px 0 4px;color:var(--ink2);font-size:13px}
+@media(max-width:760px){.g-bud-row{padding:8px 9px;gap:8px}.g-bud-info .desc{display:none}.g-bud-ctl .bstars{min-width:56px;font-size:12px}}
+.pod-prof-h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 8px}
+.pod-cue{color:var(--ink2);font-size:12px}
+#pod-profile .g-tier{max-width:430px;margin:0 auto 8px}
+.g-rank .item .r-ttl{font-weight:600;display:block}
+.g-rank .item .r-desc{color:var(--muted);font-size:12px}
+.g-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.g-chip{padding:13px 18px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;font-family:inherit;color:var(--ink)}
+.g-chip:hover{border-color:var(--b400)}
+.g-chip small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px}
+.g-list{display:flex;flex-direction:column;gap:10px}
+.g-list .g-chip{text-align:left}
+.g-reveal-top{font-size:14px;color:var(--ink2);margin-bottom:4px}
+.g-reveal-city{font-size:30px;font-weight:700;letter-spacing:-.01em;margin-bottom:18px}
+.g-tier{display:flex;flex-direction:column;gap:7px;text-align:left;margin:0 auto 22px;max-width:470px}
+.g-tier .row{display:grid;grid-template-columns:1fr 140px;gap:12px;align-items:center;font-size:13px}
+.g-tier .row .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-tier .row .mtr{height:10px;background:var(--grid);border-radius:5px;overflow:hidden}
+.g-tier .row .mtr>i{display:block;height:100%;border-radius:5px}
+.g-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.g-skip{margin-top:20px}
+.g-skip a{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
+.g-temp{max-width:470px;margin:6px auto 0}
+.g-temp-val{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.g-temp-word{color:var(--ink2);font-size:14px;margin:4px 0 20px;min-height:18px;font-weight:500}
+.g-temp-slider{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:9px;outline:none;background:linear-gradient(90deg,#2a78d6,#5aa0dd,#8fd0c0,#f2d06b,#eb8f34,#e34948);cursor:pointer}
+.g-temp-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #2b2b2b;box-shadow:0 2px 7px rgba(0,0,0,.35);cursor:grab}
+.g-temp-slider:active::-webkit-slider-thumb{cursor:grabbing}
+.g-temp-slider::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #2b2b2b;box-shadow:0 2px 7px rgba(0,0,0,.35);cursor:grab}
+.g-temp-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;margin-top:10px}
+@media(max-width:760px){
+  .g-q{font-size:19px}
+  .g-card{padding:22px 16px}
+  .g-card .emoji{font-size:40px}
+  .g-duo{gap:10px}
+  .g-opt{padding:18px 9px}
+  .g-stage{padding:16px 12px}
+  .g-top .g-title{font-size:14px}
+  .g-tier .row{grid-template-columns:1fr 96px}
+}
+/* ---- Podium reveal ---- */
+.stress-cta{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 14px;font-weight:600;font-size:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer}
+.stress-cta:hover{border-color:var(--axis)}
+#stressBox{margin-bottom:12px}
+#stressBox .card{padding:12px 16px}
+.stress-row{display:grid;grid-template-columns:120px 1fr 150px;gap:10px;align-items:center;margin:4px 0;font-size:12.5px}
+.stress-row .nm2{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stress-row .track{height:12px;background:var(--grid);border-radius:4px;overflow:hidden}
+.stress-row .track i{display:block;height:100%;background:var(--b400);border-radius:4px}
+.stress-row .pc{font-variant-numeric:tabular-nums;color:var(--ink2);text-align:right}
+.stress-take{margin-top:9px;font-size:12.5px;color:var(--ink2);border-top:1px dashed var(--grid);padding-top:8px}
+@media(max-width:760px){.stress-row{grid-template-columns:88px 1fr 118px;font-size:11.5px}}
+#podium{position:fixed;inset:0;z-index:110;background:rgba(8,8,8,.74);display:none;align-items:center;justify-content:center;padding:18px}
+body.podium-on #podium{display:flex}
+body.podium-on{overflow:hidden}
+.pod-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:20px;max-width:660px;width:100%;padding:22px 20px 24px;box-shadow:0 24px 70px rgba(0,0,0,.4);text-align:center;overflow:hidden}
+.pod-close{position:absolute;top:12px;right:12px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:8px;padding:4px 9px;cursor:pointer;font:inherit;z-index:6}
+.pod-close:hover{border-color:var(--axis)}
+.pod-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
+.pod-h{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:14px;min-height:26px}
+.pod-hero{height:0;opacity:0;overflow:hidden;border-radius:14px;margin:0 auto;max-width:470px;transition:opacity .5s}
+.pod-hero.show{height:auto;opacity:1;margin-bottom:16px}
+.pod-hero .imgwrap{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(135deg,var(--s1),var(--s3))}
+.pod-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.pod-hero .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;text-align:left;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));font-weight:700;font-size:21px}
+.pod-hero .cap small{display:block;font-weight:500;font-size:12.5px;opacity:.92}
+.pod-fallback{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.pod-fallback .big{font-size:46px}
+.pod-loading{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:12px}
+.pod-spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:podspin .8s linear infinite}
+@keyframes podspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pod-spin{animation:none}}
+.pod-stage{display:flex;justify-content:center;align-items:flex-end;gap:14px;min-height:210px;margin-top:6px}
+.plinth{position:relative;width:150px;border-radius:12px 12px 0 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:14px 8px 12px;color:#2a2100;opacity:.26;filter:grayscale(.65);transform:translateY(24px);transition:opacity .45s,transform .45s,filter .45s}
+.plinth.show{opacity:1;filter:none;transform:none}
+.plinth.p1{height:196px;background:linear-gradient(180deg,#ffe28a,#eda100)}
+.plinth.p2{height:150px;background:linear-gradient(180deg,#e8e8ec,#b9bcc4);color:#2b2b30}
+.plinth.p3{height:120px;background:linear-gradient(180deg,#f0b98a,#c8763b);color:#3a1e06}
+.plinth .medal{font-size:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.plinth .pcity{font-weight:800;font-size:15px;margin-top:6px;line-height:1.15}
+.plinth .pcountry{font-size:11px;opacity:.82}
+.plinth .pscore{font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;margin-top:2px;opacity:.85}
+.plinth .pq{font-size:26px;font-weight:800;opacity:.5}
+.pod-prompt{margin-top:18px}
+.pod-go{padding:12px 24px;border:none;border-radius:11px;font-weight:700;font-size:15px;color:#fff;background:var(--b400);cursor:pointer;font-family:inherit}
+.pod-go:hover{background:var(--b500)}
+.conf{position:absolute;top:-18px;width:8px;height:13px;border-radius:2px;opacity:.9;animation:cfall 2.3s ease-in forwards;z-index:4;pointer-events:none}
+@keyframes cfall{to{transform:translateY(480px) rotate(600deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}.plinth{transition:none}}
+@media(max-width:600px){
+  .plinth{width:98px;padding:10px 4px}
+  .plinth .pcity{font-size:12.5px}
+  .pod-stage{gap:8px;min-height:186px}
+  .pod-h{font-size:17px}
+  .pod-hero .cap{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>CityPicker</h1><span class="sub">compare cities to live in · tune the sliders, watch it re-rank</span>
+  <span class="spacer"></span>
+  <button id="gameBtn">🎲 <span class="gblbl">Build my priorities</span></button><button id="shareBtn" title="Copy a link that opens CityPicker with your current weights">🔗 <span class="gblbl">Share</span></button><button id="mobToggle">Weights</button><button id="resetBtn">Reset</button><button id="themeBtn">◐ Theme</button>
+</header>
+<div class="layout">
+  <aside>
+    <h2>Weights & ratings</h2>
+    <button class="game-cta" id="gameBtn2">🎲 Not sure? Let the game set these for you →</button>
+    <div class="hint">Set how much each factor <b>matters to you</b>, from Off to Critical. Sliders are independent — moving one never changes another. Colours just group related factors. (Each city is still rated 0–100% vs the others on every factor — click a city to see its breakdown.)</div>
+    <div id="gatebox"></div>
+    <div id="sliders"></div>
+  </aside>
+  <main>
+    <div class="tabs" role="tablist">
+      <div class="tab active" data-p="lb" role="tab" tabindex="0" aria-selected="true">Leaderboard</div>
+      <div class="tab" data-p="map" role="tab" tabindex="0" aria-selected="false">Map</div>
+      <div class="tab" data-p="scatter" role="tab" tabindex="0" aria-selected="false">Bright vs Hot</div>
+      <div class="tab" data-p="cmp" role="tab" tabindex="0" aria-selected="false">Compare</div>
+    </div>
+    <div class="panel active" id="p-lb">
+      <div class="hint">Click a row for the full breakdown · click ★ to pin cities to the top for side-by-side comparison · each bar shows how the score is built from the six categories (hover a segment). ⚑ = harder for you to move to (visa/residency).</div>
+      <div class="legend" id="lbLegend" style="margin:0 0 10px"></div>
+      <button id="stressBtn" class="stress-cta" title="Jitter all your weights ±30% many times and see how often the ranking holds">🧪 How solid is this ranking?</button>
+      <div id="stressBox"></div>
+      <div class="card" id="lb"></div>
+    </div>
+    <div class="panel" id="p-map">
+      <div class="hint">Coloured by current score; top cities labelled, hover any dot for the rest. Non-European cities (LA, SF, Tokyo…) aren't plotted here.</div>
+      <div class="card"><div id="map"></div>
+        <div class="legend"><span>Lower</span><span class="sw" style="background:var(--b100)"></span><span class="sw" style="background:var(--b300)"></span><span class="sw" style="background:var(--b500)"></span><span class="sw" style="background:var(--b700)"></span><span>Higher score</span></div>
+      </div>
+    </div>
+    <div class="panel" id="p-scatter">
+      <div class="hint">Winter brightness (right = sunnier) vs summer heat (up = hotter). The green band is your ideal-summer zone. Sweet spot: bright winter, comfortable summer — lower-right.</div>
+      <div class="card"><div id="scatter"></div></div>
+    </div>
+    <div class="panel" id="p-cmp">
+      <div class="hint">Pick up to 4 cities to overlay their category profiles.</div>
+      <div class="cmp-picker" id="cmpPicker"></div>
+      <div class="card"><div id="radar"></div><div class="legend" id="radarLegend"></div></div>
+      <div class="hint" style="margin-top:16px">Head-to-head: exactly <b>why</b> one city outranks the other under your current weights. Bars show each factor's pull, biggest first.</div>
+      <div class="h2h-pick"><select id="h2hA" aria-label="First city"></select><span class="vs">vs</span><select id="h2hB" aria-label="Second city"></select></div>
+      <div class="card" id="h2h"></div>
+    </div>
+  </main>
+  <div id="details"><button class="close" onclick="closeDetails()">✕</button><div id="detailsPhoto"></div><div id="detailsBody"></div></div>
+</div>
+<div id="game">
+  <div class="g-top">
+    <span class="g-title">🎲 Build my priorities</span>
+    <div class="g-prog"><i id="g-prog-bar"></i></div>
+    <button class="g-close" id="g-close">✕ Exit</button>
+  </div>
+  <div class="g-stage" id="g-stage"></div>
+</div>
+<div id="podium"></div>
+<div class="tip" id="tip"></div>
+<script>
+const DATA=/*DATA*/;
+const {cities,cats,factors,defFW,defTargets,gate,defSev,mapPaths}=DATA;
+const fmt={h:v=>v+" h",c:v=>v+"°C",d:v=>v+"/mo",a:v=>v+"/yr",n:v=>v,s:v=>v+"/10",m:v=>v+" m²",p:v=>v>=1?v+"M":Math.round(v*1000)+"k",y:v=>v+" yr",e:v=>v>=700?"native":v>=600?"very high":v>=550?"high":v>=500?"moderate":"low"};
+const factByCat=c=>factors.filter(f=>f.cat===c);
+let fw=structuredClone(defFW), targets=structuredClone(defTargets), gateSev=defSev;
+let tab="lb", compare=["Helsinki","Lisbon","Malaga","Stockholm"];
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";
+let cssvCache={};   // getComputedStyle is expensive — cache CSS vars, invalidated on theme change
+const cssv=n=>cssvCache[n]||(cssvCache[n]=getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+const CATVARS=["--s1","--s2","--s3","--s4","--s5","--s6"];  // category → composition colour
+
+// ---- scoring ----
+// Every factor's 0-100% rating is min-max normalised across all cities.
+const POOL=cities.filter(c=>!c.bench);
+const REFS=new Set(["Helsinki","Los Angeles"]);   // reference cities: fully ranked, visually badged (baseline being escaped / sunny-expensive yardstick)
+const vc={}; const vals=k=>vc[k]||(vc[k]=POOL.map(c=>c[k]));
+const mmc={}; const mm=k=>mmc[k]||(mmc[k]=[Math.min(...vals(k)),Math.max(...vals(k))]);   // data is static — cache min/max per factor
+let logPopMM=null;
+function norm(f,c){
+  const v=c[f.key];
+  if(f.dir==="target")return Math.max(0,1-Math.abs(v-targets[f.key])/f.tol);
+  if(f.dir==="afford"){const[a,b]=mm("afford");return b==a?0:(c.afford-a)/(b-a);}
+  if(f.dir==="vibr"){if(!logPopMM){const lg=POOL.map(x=>Math.log(x.pop));logPopMM=[Math.min(...lg),Math.max(...lg)];}const[a,b]=logPopMM;return b==a?0:(Math.log(c.pop)-a)/(b-a);}
+  const[a,b]=mm(f.key); if(b==a)return 0;
+  return f.dir==="low"?(b-v)/(b-a):(v-a)/(b-a);
+}
+const eff=f=>fw[f.key];   // flat: one absolute importance weight per factor
+function totalW(){let t=0;factors.forEach(f=>t+=eff(f));return t||1;}
+function gateMult(c){const v=c[gate.key];if(v>=gate.T)return 1;const fl=1-(gateSev/100)*0.85;return fl+(1-fl)*Math.pow(v/gate.T,gate.p);}  // non-compensatory freedom gate
+function catScore(c,ck){const fs=factByCat(ck);let num=0,den=0;fs.forEach(f=>{const w=eff(f);num+=w*norm(f,c);den+=w;});return den?num/den:0;}  // ungated quality-in-category
+function baseScore(c){const T=totalW();let s=0;factors.forEach(f=>s+=eff(f)/T*norm(f,c));return s;}
+function contribs(c){const T=totalW(),g=gateMult(c);return cats.map(ct=>{let s=0;factByCat(ct.key).forEach(f=>s+=eff(f)/T*norm(f,c));return s*g;});}  // gated contributions (sum to gated score)
+function scoreOf(c){return baseScore(c)*gateMult(c);}
+const ranked=()=>POOL.map(c=>({c,s:scoreOf(c)})).sort((a,b)=>b.s-a.s);
+
+// ---- color ----
+function scoreColor(t){const r=["--b100","--b200","--b300","--b400","--b500","--b600","--b700"].map(cssv);
+  const x=Math.max(0,Math.min(1,t))*(r.length-1),i=Math.floor(x),f=x-i;
+  return i>=r.length-1?r[r.length-1]:lerp(r[i],r[i+1],f);}
+function lerp(h1,h2,f){const a=hx(h1),b=hx(h2);return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`;}
+function hx(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+
+// ---- sliders ----
+function impWord(v){return v<=0?"Off":v<15?"Minor":v<35?"Nice to have":v<58?"Important":v<80?"Very important":"Critical";}
+function sevWord(v){return v<=0?"Off":v<30?"Light":v<60?"Moderate":v<85?"Strong":"Severe";}
+function buildGate(){
+  const box=document.getElementById("gatebox");
+  box.innerHTML=`<div class="gate-title"><span>⚖ Civil-liberties gate</span><span id="gate-sev">${sevWord(gateSev)}</span></div>
+    <input type="range" min="0" max="100" value="${gateSev}" id="gateSevInput" aria-label="Civil-liberties gate severity">
+    <div class="cap">A pass/fail dealbreaker, not an importance slider. Free societies pass with no effect; unfree ones (Singapore, Turkey, Georgia…) get their whole score multiplied down. Left = ignore · right = near-disqualifying.</div>`;
+  box.querySelector("#gateSevInput").oninput=e=>{gateSev=+e.target.value;document.getElementById("gate-sev").textContent=sevWord(gateSev);refresh();};
+}
+function buildSliders(){
+  const box=document.getElementById("sliders");box.innerHTML="";
+  cats.forEach((ct,ci)=>{
+    const v=CATVARS[ci];
+    const d=document.createElement("div");d.className="cat"+(ct.key==="climate"?" open":"");
+    d.style.background=`color-mix(in srgb, var(${v}) 13%, var(--surface))`;
+    d.style.borderLeft=`3px solid var(${v})`;
+    d.innerHTML=`<div class="cat-head"><span class="sw" style="background:var(${v})"></span><span class="nm">${ct.label}</span><span style="color:var(--muted)">▾</span></div>
+      <div class="cat-body">
+        ${factByCat(ct.key).map(f=>{
+          const tinput=f.dir==="target"?` <span style="white-space:nowrap">ideal <input class="tin" type="number" value="${targets[f.key]}" data-tgt="${f.key}" aria-label="Ideal ${f.label} °C">°C</span>`:"";
+          return `<div class="crow"><div class="top"><label>${f.label}</label><span class="wp" id="wp-${f.key}" style="color:var(${v})"></span></div>
+            <input type="range" min="0" max="100" value="${fw[f.key]}" data-fw="${f.key}" aria-label="${f.label} importance" style="accent-color:var(${v})">
+            <div class="cap">${f.rate}${tinput}</div></div>`;}).join("")}
+      </div>`;
+    d.querySelector(".cat-head").onclick=e=>{if(e.target.tagName!=="INPUT")d.classList.toggle("open");};
+    box.appendChild(d);
+  });
+  box.querySelectorAll("input[data-fw]").forEach(i=>i.oninput=e=>{fw[e.target.dataset.fw]=+e.target.value;refresh();});
+  box.querySelectorAll("input[data-tgt]").forEach(i=>i.oninput=e=>{const v=+e.target.value;if(!isNaN(v)){targets[e.target.dataset.tgt]=v;refresh();}});
+}
+function updateWeightLabels(){factors.forEach(f=>{const e=document.getElementById("wp-"+f.key);if(e)e.textContent=impWord(fw[f.key]);});}
+
+// ---- leaderboard: pinning + stacked score-composition bars + FLIP + rank-pulse ----
+let lbNodes={},lbSig="",lbRank={},lbInit=false,lbDiv=null;
+let pinned=new Set();
+function togglePin(name){pinned.has(name)?pinned.delete(name):pinned.add(name);renderLB();}
+const catCols=()=>["--s1","--s2","--s3","--s4","--s5","--s6"].map(cssv);
+function buildLegend(){const co=catCols();document.getElementById("lbLegend").innerHTML=
+  cats.map((ct,i)=>`<span><span class="sw" style="background:${co[i]}"></span>${ct.label.split(" (")[0].replace("Sunlight & Winter","Sunlight")}</span>`).join("");}
+function rowHTML(c,rankLabel,max){
+  const co=catCols(),parts=contribs(c),tot=parts.reduce((a,b)=>a+b,0),pin=pinned.has(c.name);
+  const segs=parts.map((v,i)=>`<span class="seg" style="width:${(v/max*100).toFixed(2)}%;background:${co[i]}" title="${cats[i].label.split(' (')[0]}: ${(v*100).toFixed(1)} pts"></span>`).join("");
+  return `<span class="pin ${pin?'on':''}" data-city="${c.name}" role="button" tabindex="0" aria-label="${pin?'Unpin':'Pin'} ${c.name}" title="${pin?'Unpin':'Pin to top'}">${pin?'★':'☆'}</span>
+    <div class="rk">${rankLabel}</div>
+    <div class="nm">${c.name}<span class="cc">${c.country}</span>${REFS.has(c.name)?'<span class="ref" title="Reference city — baseline / yardstick">REF</span>':''}${(!c.bench&&c.visa<=6)?'<span class="flag" title="Harder for you to move to (visa/residency)"> ⚑</span>':''}${gateMult(c)<0.9?'<span class="flag" title="Civil-liberties penalty applied"> ⚖</span>':''}</div>
+    <div class="bar-wrap"><div class="bar-track">${segs}</div><span class="bar-val">${(tot*100).toFixed(1)}</span>
+      <span class="mini" style="min-width:104px">${c.afford} m² · ${c.trough}h sun</span></div>`;
+}
+function flash(el,dir){el.classList.remove('up','down');void el.offsetWidth;el.classList.add(dir);}
+function renderLB(){
+  const box=document.getElementById("lb"),rk=ranked(),max=(rk[0]&&rk[0].s)||1;
+  const rankNum={};rk.forEach((r,i)=>rankNum[r.c.name]=i+1);
+  if(!lbInit){
+    box.innerHTML="";
+    cities.forEach(c=>{const el=document.createElement("div");el.className="lb-row"+(REFS.has(c.name)?" ref-row":"");el.dataset.city=c.name;el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label",c.name+" — open details");lbNodes[c.name]=el;});
+    lbDiv=document.createElement("div");lbDiv.className="lb-div";lbDiv.textContent="↓ Ranking";
+    box.addEventListener("click",e=>{const p=e.target.closest(".pin");if(p){e.stopPropagation();togglePin(p.dataset.city);return;}const row=e.target.closest(".lb-row");if(row)openDetails(row.dataset.city);});
+    box.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const p=e.target.closest(".pin");if(p){e.preventDefault();togglePin(p.dataset.city);return;}const row=e.target.closest(".lb-row");if(row){e.preventDefault();openDetails(row.dataset.city);}});
+    lbInit=true;
+  }
+  buildLegend();
+  const pinnedC=rk.filter(r=>pinned.has(r.c.name)).map(r=>r.c);
+  const unpinnedC=rk.filter(r=>!pinned.has(r.c.name)).map(r=>r.c);
+  const domOrder=[];
+  pinnedC.forEach(c=>domOrder.push(lbNodes[c.name]));
+  if(pinnedC.length)domOrder.push(lbDiv); else lbDiv.remove();
+  unpinnedC.forEach(c=>domOrder.push(lbNodes[c.name]));
+  const sig=domOrder.map(n=>n.dataset.city||"div").join("|"),changed=sig!==lbSig;
+  const first={};if(changed&&lbSig)domOrder.forEach(n=>{first[n.dataset.city||"div"]=n.getBoundingClientRect().top;});
+  pinnedC.concat(unpinnedC).forEach(c=>{lbNodes[c.name].innerHTML=rowHTML(c,rankNum[c.name],max);});
+  domOrder.forEach(n=>box.appendChild(n));
+  if(changed&&lbSig)domOrder.forEach(n=>{const k=n.dataset.city||"div",dy=first[k]-n.getBoundingClientRect().top;
+    if(dy){n.style.transition='none';n.style.transform=`translateY(${dy}px)`;requestAnimationFrame(()=>{n.style.transition='';n.style.transform='';});}});
+  if(lbSig)rk.forEach(r=>{const i=rankNum[r.c.name],pr=lbRank[r.c.name];if(pr!==undefined&&pr!==i)flash(lbNodes[r.c.name],i<pr?'up':'down');});
+  rk.forEach(r=>lbRank[r.c.name]=rankNum[r.c.name]);
+  lbSig=sig;
+}
+
+// ---- map ----
+function project(lon,lat){return[(lon+11)/59*820+20,(62-lat)/28*620+20];}
+function label(x,y,txt,anchor){return `<text x="${x}" y="${y}" font-size="10" fill="var(--ink)" text-anchor="${anchor||'start'}" style="pointer-events:none;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${txt}</text>`;}
+function placeLabels(cands,maxN){ // greedy: cands in priority order; drop any that overlap an already-placed box
+  const placed=[],out=[];
+  for(const it of cands){ if(out.length>=maxN)break;
+    const w=it.txt.length*5.4+9, box={x1:it.x,y1:it.y-9,x2:it.x+w,y2:it.y+3};
+    if(placed.some(p=>box.x1<p.x2&&box.x2>p.x1&&box.y1<p.y2&&box.y2>p.y1))continue;
+    placed.push(box);out.push(it); }
+  return out;
+}
+function renderMap(){
+  const rk=ranked(),max=rk[0].s||1,sMap={};rk.forEach(r=>sMap[r.c.name]=r.s);
+  const onMap=c=>c.lon>-12&&c.lon<50&&c.lat>33&&c.lat<64;   // Europe window; non-European cities aren't plotted
+  const W=900,H=660;let s=`<svg viewBox="0 0 ${W} ${H}" font-family="system-ui">`;
+  s+=`<rect width="${W}" height="${H}" fill="var(--sea)"/>`;
+  s+=`<g>`+mapPaths.map(d=>`<path d="${d}" fill="var(--land)" stroke="var(--landstroke)" stroke-width="0.6"/>`).join("")+`</g>`;
+  cities.filter(onMap).forEach(c=>{const[x,y]=project(c.lon,c.lat),t=sMap[c.name]/max,r=5.5+t*5;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${scoreColor(t)}" stroke="var(--surface)" stroke-width="1.5" data-city="${c.name}" style="cursor:pointer"/>`;});
+  const cand=rk.filter(r=>onMap(r.c)).map(r=>{const[x,y]=project(r.c.lon,r.c.lat);return{x:x+8,y:y+3,txt:r.c.name};});
+  placeLabels(cand,16).forEach(it=>s+=label(it.x,it.y,it.txt));
+  s+=`</svg>`;const m=document.getElementById("map");m.innerHTML=s;
+  m.querySelectorAll("circle[data-city]").forEach(el=>{el.onmousemove=e=>showTip(e,tipFor(el.dataset.city));el.onmouseleave=hideTip;el.onclick=()=>openDetails(el.dataset.city);});
+}
+function tipFor(name){const c=cities.find(x=>x.name===name);
+  return `<b>${c.name}</b> · ${(scoreOf(c)*100).toFixed(1)}<br>${c.trough}h/mo winter sun · ${c.janTemp}°C Jan · ${c.afford} m² for €700k`;}
+
+// ---- scatter ----
+function renderScatter(){
+  const W=900,H=560,pad=54,rk=ranked(),max=rk[0].s||1;
+  const xs=cities.map(c=>c.trough),ys=cities.map(c=>c.julyHigh);
+  const x0=0,x1=Math.max(...xs)+15,y0=Math.min(...ys)-2,y1=Math.max(...ys)+2;
+  const X=v=>pad+(v-x0)/(x1-x0)*(W-pad-20),Y=v=>H-pad-(v-y0)/(y1-y0)*(H-pad-30);
+  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="system-ui"><rect width="${W}" height="${H}" fill="var(--surface)"/>`;
+  for(let gx=0;gx<=x1;gx+=50)s+=`<line x1="${X(gx)}" x2="${X(gx)}" y1="20" y2="${H-pad}" stroke="var(--grid)"/><text x="${X(gx)}" y="${H-pad+16}" font-size="10" fill="var(--muted)" text-anchor="middle">${gx}</text>`;
+  for(let gy=Math.ceil(y0/5)*5;gy<=y1;gy+=5)s+=`<line x1="${pad}" x2="${W-20}" y1="${Y(gy)}" y2="${Y(gy)}" stroke="var(--grid)"/><text x="${pad-8}" y="${Y(gy)+3}" font-size="10" fill="var(--muted)" text-anchor="end">${gy}</text>`;
+  const tg=targets.julyHigh;s+=`<rect x="${pad}" y="${Y(tg+4)}" width="${W-pad-20}" height="${Y(tg-4)-Y(tg+4)}" fill="var(--good)" opacity="0.07"/><text x="${W-24}" y="${Y(tg)}" font-size="10" fill="var(--good)" text-anchor="end">your ideal summer (${tg}°C)</text>`;
+  cities.forEach(c=>{const t=Math.min(1,scoreOf(c)/max),x=X(c.trough),y=Y(c.julyHigh);
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${REFS.has(c.name)?7:6}" fill="${scoreColor(t)}" stroke="${REFS.has(c.name)?'var(--s2)':'var(--surface)'}" stroke-width="${REFS.has(c.name)?2:1.4}" data-city="${c.name}" style="cursor:pointer"/>`;});
+  const cand=rk.map(r=>({x:X(r.c.trough)+8,y:Y(r.c.julyHigh)+3,txt:r.c.name}));
+  placeLabels(cand,18).forEach(it=>s+=label(it.x,it.y,it.txt));
+  s+=`<text x="${W/2}" y="${H-14}" font-size="11.5" fill="var(--ink2)" text-anchor="middle">Winter sunshine — Nov–Feb avg hours/month →</text>`;
+  s+=`<text transform="translate(16,${H/2}) rotate(-90)" font-size="11.5" fill="var(--ink2)" text-anchor="middle">Summer heat — July high °C →</text></svg>`;
+  const el=document.getElementById("scatter");el.innerHTML=s;
+  el.querySelectorAll("circle[data-city]").forEach(c=>{c.onmousemove=e=>showTip(e,tipFor(c.dataset.city));c.onmouseleave=hideTip;c.onclick=()=>openDetails(c.dataset.city);});
+}
+
+// ---- compare radar ----
+const CMPC=["--s1","--s2","--s3","--s4"];
+function renderPicker(){const box=document.getElementById("cmpPicker");box.innerHTML="";
+  ranked().forEach(r=>{const c=r.c,ck=compare.includes(c.name);
+    box.insertAdjacentHTML("beforeend",`<label><input type="checkbox" ${ck?"checked":""} value="${c.name}">${c.name}</label>`);});
+  box.querySelectorAll("input").forEach(i=>i.onchange=e=>{
+    if(e.target.checked){if(compare.length>=4){e.target.checked=false;return;}compare.push(e.target.value);}
+    else compare=compare.filter(n=>n!==e.target.value);renderRadar();});
+}
+function renderRadar(){
+  const W=560,H=470,cx=W/2,cy=H/2+8,R=160,n=cats.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="system-ui"><rect width="${W}" height="${H}" fill="var(--surface)"/>`;
+  for(let g=1;g<=4;g++){let p="";for(let i=0;i<n;i++){const a=Math.PI*2*i/n-Math.PI/2;p+=(i?"L":"M")+(cx+Math.cos(a)*R*g/4).toFixed(1)+","+(cy+Math.sin(a)*R*g/4).toFixed(1);}s+=`<path d="${p}Z" fill="none" stroke="var(--grid)"/>`;}
+  cats.forEach((ct,i)=>{const a=Math.PI*2*i/n-Math.PI/2;s+=`<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(a)*R).toFixed(1)}" y2="${(cy+Math.sin(a)*R).toFixed(1)}" stroke="var(--grid)"/>`;
+    s+=`<text x="${(cx+Math.cos(a)*(R+20)).toFixed(1)}" y="${(cy+Math.sin(a)*(R+20)).toFixed(1)}" font-size="10" fill="var(--ink2)" text-anchor="middle">${ct.label.split(" ")[0].replace("&","")}</text>`;});
+  compare.forEach((nm,idx)=>{const c=cities.find(x=>x.name===nm);if(!c)return;const col=cssv(CMPC[idx]);let p="";
+    cats.forEach((ct,i)=>{const a=Math.PI*2*i/n-Math.PI/2,v=catScore(c,ct.key);p+=(i?"L":"M")+(cx+Math.cos(a)*R*v).toFixed(1)+","+(cy+Math.sin(a)*R*v).toFixed(1);});
+    s+=`<path d="${p}Z" fill="${col}" fill-opacity="0.10" stroke="${col}" stroke-width="2"/>`;});
+  s+=`</svg>`;document.getElementById("radar").innerHTML=s;
+  document.getElementById("radarLegend").innerHTML=compare.map((n,i)=>`<span><span class="sw" style="background:${cssv(CMPC[i])}"></span>${n}</span>`).join("");
+}
+
+// ---- rank-robustness stress test (Monte-Carlo jitter of the weights) ----
+let stressHash=null;   // stress results are only valid for the weights they were computed under
+function runStress(){
+  stressHash=stateHash();
+  const N=300;
+  const wins={},top3={};
+  for(let i=0;i<N;i++){
+    const jw={};let T=0;
+    factors.forEach(f=>{const w=fw[f.key]>0?fw[f.key]*(0.7+Math.random()*0.6):0;jw[f.key]=w;T+=w;});   // ±30% multiplicative jitter, Off stays Off
+    T=T||1;
+    const arr=POOL.map(c=>{let s=0;factors.forEach(f=>{if(jw[f.key])s+=jw[f.key]/T*norm(f,c);});return[c,s*gateMult(c)];});
+    arr.sort((a,b)=>b[1]-a[1]);
+    wins[arr[0][0].name]=(wins[arr[0][0].name]||0)+1;
+    for(let k=0;k<3;k++)top3[arr[k][0].name]=(top3[arr[k][0].name]||0)+1;
+  }
+  const top=Object.keys(top3).sort((a,b)=>(top3[b]||0)-(top3[a]||0)||(wins[b]||0)-(wins[a]||0)).slice(0,5);
+  let h=`<div class="card"><div style="font-weight:650;margin-bottom:6px">Stress test — ${N} rankings with your weights jittered ±30%</div>`;
+  top.forEach(nm=>{const w=Math.round((wins[nm]||0)/N*100),t=Math.round((top3[nm]||0)/N*100);
+    h+=`<div class="stress-row"><span class="nm2">${nm}</span><div class="track"><i style="width:${w}%"></i></div><span class="pc">wins ${w}% · top-3 ${t}%</span></div>`;});
+  const w1=Math.round((wins[top[0]]||0)/N*100),n2=top[1]||"the runner-up";
+  const take=w1>=70?`<b>${top[0]}</b> is a solid #1 — it wins ${w1}% of nearby weightings, so the exact slider positions barely matter.`
+    :w1>=40?`<b>${top[0]}</b> is the favourite but not a lock (${w1}%) — small weight changes can flip it with <b>${n2}</b>. Treat them as a joint shortlist.`
+    :`This is genuinely close — no city wins even 40% of nearby weightings. Treat the top group as a shortlist, not a verdict.`;
+  h+=`<div class="stress-take">${take} <span style="color:var(--muted)">Targets and the gate were held fixed.</span></div></div>`;
+  document.getElementById("stressBox").innerHTML=h;
+}
+document.getElementById("stressBtn").onclick=runStress;
+
+// ---- head-to-head ("why does A beat B for me?") ----
+let h2hSel={a:null,b:null},h2hBuilt=false;
+function renderH2H(){
+  const box=document.getElementById("h2h"),rk=ranked();
+  if(!h2hBuilt){
+    const opts=[...cities].sort((x,y)=>x.name.localeCompare(y.name)).map(c=>`<option value="${c.name}">${c.name}</option>`).join("");
+    ["h2hA","h2hB"].forEach(id=>{const s=document.getElementById(id);s.innerHTML=opts;s.onchange=()=>{h2hSel.a=document.getElementById("h2hA").value;h2hSel.b=document.getElementById("h2hB").value;renderH2H();};});
+    h2hBuilt=true;
+  }
+  if(!h2hSel.a){h2hSel.a=rk[0].c.name;h2hSel.b=rk[1].c.name;}
+  document.getElementById("h2hA").value=h2hSel.a;document.getElementById("h2hB").value=h2hSel.b;
+  const A=cities.find(c=>c.name===h2hSel.a),B=cities.find(c=>c.name===h2hSel.b);
+  if(A===B){box.innerHTML=`<div class="hint">Pick two different cities.</div>`;return;}
+  const T=totalW(),gA=gateMult(A),gB=gateMult(B),sA=scoreOf(A),sB=scoreOf(B);
+  const rows=factors.map(f=>{const w=eff(f);if(!w)return null;
+    const d=(w/T)*(norm(f,A)-norm(f,B));return{f,d,va:fmt[f.fmt](A[f.key]),vb:fmt[f.fmt](B[f.key])};}).filter(Boolean)
+    .sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  const mx=Math.max(1e-9,...rows.map(r=>Math.abs(r.d)));
+  const off=factors.length-rows.length;
+  const lead=sA>=sB?A:B,lag=lead===A?B:A;
+  let h=`<div class="h2h-head">${lead.name} leads ${lag.name}: ${(Math.max(sA,sB)*100).toFixed(1)} vs ${(Math.min(sA,sB)*100).toFixed(1)}</div>`;
+  h+=`<div class="h2h-sub">← pulls toward ${A.name} · pulls toward ${B.name} →${(gA<1||gB<1)?` · ⚖ gate: ${A.name} ×${gA.toFixed(2)}, ${B.name} ×${gB.toFixed(2)} (applied to the whole score)`:""}${off?` · ${off} factor${off>1?"s":""} set to Off`:""}</div>`;
+  rows.forEach(r=>{const w=Math.abs(r.d)/mx*50;
+    h+=`<div class="h2h-row"><span class="lab" title="${r.f.label}">${shortLabel(r.f)}</span><span class="va">${r.va}</span><div class="h2h-bar"><i style="${r.d>=0?`right:50%;background:var(--s1)`:`left:50%;background:var(--s2)`};width:${w.toFixed(1)}%"></i></div><span class="vb">${r.vb}</span></div>`;});
+  box.innerHTML=h;
+}
+
+// ---- details ----
+function rg(t){t=Math.max(0,Math.min(1,t));const s=[[208,59,59],[237,161,0],[12,163,12]];const x=t*2,i=Math.min(Math.floor(x),1),f=x-i,a=s[i],b=s[i+1];
+  return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`;}
+const shortLabel=f=>f.label.split(" (")[0];
+let detailCity=null,detailPhotoCity=null;
+// shared photo cache — one fetch per city, reused by the detail panel AND the podium winner
+const photoResolved={},photoProm={};   // name -> {big,small}|null (resolved) ; name -> Promise (in flight)
+function loadCityPhoto(c){
+  if(c.name in photoResolved)return Promise.resolve(photoResolved[c.name]);
+  return photoProm[c.name]||(photoProm[c.name]=fetchCityPhoto(c).then(ph=>{photoResolved[c.name]=ph||null;delete photoProm[c.name];return photoResolved[c.name];}));
+}
+function detailPhotoFail(nm){photoResolved[nm]=null;if(detailCity===nm)renderDetailPhoto(nm);}
+function renderDetailPhoto(name){
+  const host=document.getElementById("detailsPhoto");if(!host)return;
+  const c=cities.find(x=>x.name===name);host.className="on";
+  const cap=`<div class="dcap">${c.name}<small>${c.country}</small></div>`;
+  const p=photoResolved[name];
+  if(p){   // {big,small}
+    host.innerHTML=`<img src="${p.big}" alt="${c.name}" data-small="${p.small}" onerror="if(!this.dataset.retry&&this.dataset.small){this.dataset.retry=1;this.src=this.dataset.small;}else{this.onerror=null;detailPhotoFail('${name.replace(/'/g,"\\'")}');}"><a class="datt" href="https://en.wikipedia.org/wiki/${encodeURIComponent(wikiTitle[name]||name)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Wikimedia</a>${cap}`;
+  }else if(name in photoResolved){   // resolved to null → no photo available
+    host.innerHTML=`<div class="dfall"><div class="big">🏙️</div><div style="font-size:12.5px;opacity:.9">${c.name}</div></div>${cap}`;
+  }else{   // still loading
+    host.innerHTML=`<div class="dload"><div class="pod-spin"></div></div>${cap}`;
+    loadCityPhoto(c).then(()=>{if(detailCity===name)renderDetailPhoto(name);});
+  }
+}
+function openDetails(name){
+  const c=cities.find(x=>x.name===name);detailCity=name;
+  if(detailPhotoCity!==name){detailPhotoCity=name;renderDetailPhoto(name);}   // only touch the photo when the city actually changes, not on every weight-refresh
+  const rk=ranked(),pos=rk.findIndex(r=>r.c.name===name)+1,tot=(scoreOf(c)*100).toFixed(1);
+  const rated=factors.map(f=>({f,n:Math.max(0,Math.min(1,norm(f,c)))})).sort((a,b)=>b.n-a.n);
+  const great=rated.slice(0,4),weak=rated.slice(-4).reverse();
+  let h=`<h3>${c.name} <span style="font-weight:400;color:var(--ink2);font-size:14px">${c.country}</span></h3>`;
+  h+=`<div style="color:var(--ink2);margin-bottom:6px">Score <b style="color:var(--ink)">${tot}</b> · rank #${pos} of ${rk.length}</div>`;
+  {const gm=gateMult(c); h+= gm<0.999
+    ? `<div style="margin-bottom:6px;color:#d03b3b;font-size:12px">⚖ Civil-liberties gate: freedom ${c.free}/100 → ×${gm.toFixed(2)} · base ${(baseScore(c)*100).toFixed(1)} cut to ${(scoreOf(c)*100).toFixed(1)}</div>`
+    : `<div style="margin-bottom:6px;color:var(--good);font-size:12px">⚖ Civil-liberties gate: passes (freedom ${c.free}/100)</div>`;}
+  if(!c.bench&&c.visa<=6)h+=`<div class="flag" style="margin-bottom:6px">⚑ Harder for you to move to — needs its own visa/residency path.</div>`;
+  h+=`<button style="margin-bottom:8px" onclick="togglePin('${c.name}');openDetails('${c.name}')">${pinned.has(c.name)?'★ Pinned — click to unpin':'☆ Pin to top'}</button>`;
+  h+=`<div class="sw2"><span class="swlab" style="color:var(--good)">✓ Great at</span>${great.map(x=>`<span class="chip" style="border-color:${rg(x.n)};color:${rg(x.n)}">${shortLabel(x.f)}</span>`).join("")}</div>`;
+  h+=`<div class="sw2"><span class="swlab" style="color:#d03b3b">✗ Weak at</span>${weak.map(x=>`<span class="chip" style="border-color:${rg(x.n)};color:${rg(x.n)}">${shortLabel(x.f)}</span>`).join("")}</div>`;
+  if(c.months){
+    h+=`<div class="dh">Sunshine by month <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">· dashed line = the 150 h cap</span></div>`;
+    h+=`<div class="mstrip"><span class="capline" style="bottom:${(150/400*100).toFixed(1)}%"></span>`+c.months.map((v,i)=>`<span class="mb" title="${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][i]}: ${v} h" style="height:${Math.min(100,v/400*100).toFixed(1)}%;background:${v>=150?"var(--s4)":"var(--b300)"}"></span>`).join("")+`</div>`;
+    h+=`<div class="mlab">${"JFMAMJJASOND".split("").map(m=>`<span>${m}</span>`).join("")}</div>`;
+    h+=`<div class="hint" style="margin:4px 0 0">Nov–Feb average ${c.trough} h/month.</div>`;
+  }
+  h+=`<div class="dh">Category scores</div>`;
+  cats.forEach(ct=>{const v=catScore(c,ct.key);h+=`<div class="catbar"><span class="t">${ct.label}</span><div class="track"><div class="fl" style="width:${(v*100).toFixed(0)}%;background:${rg(v)}"></div></div><span class="n">${(v*100).toFixed(0)}</span></div>`;});
+  h+=`<div class="dh">Every factor <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">· bar = rating vs other cities</span></div>`;
+  factors.forEach(f=>{const n=Math.max(0,Math.min(1,norm(f,c)));
+    h+=`<div class="fnum"><span class="fl" title="${f.label}${f.src?" — "+f.src:""}">${f.label}</span><div class="fbar"><div class="ffill" style="width:${(n*100).toFixed(0)}%;background:${rg(n)}"></div></div><span class="fv">${fmt[f.fmt](c[f.key])}</span></div>`;});
+  h+=`<div class="fnum"><span class="fl">Buy price</span><span class="fv" style="grid-column:2/4;text-align:right">€${c.buy.toLocaleString()}/m²</span></div>`;
+  h+=`<div class="hint" style="margin-top:10px">The coloured bar is how this city rates against the others (red = weak, green = strong); the figure on the right is the actual value. Good-estimate data — tell me any that look off.</div>`;
+  h+=`<details class="src"><summary>Where these numbers come from</summary><div>${factors.filter(f=>f.src).map(f=>`<b>${shortLabel(f)}</b> — ${f.src}`).join("<br>")}<br><b>Freedom (gate)</b> — Freedom House-style Global Freedom score, country-level.</div></details>`;
+  document.getElementById("detailsBody").innerHTML=h;document.body.classList.add("showdetail");
+}
+function closeDetails(){document.body.classList.remove("showdetail");detailCity=null;detailPhotoCity=null;const hp=document.getElementById("detailsPhoto");if(hp){hp.className="";hp.innerHTML="";}}
+
+// ---- misc ----
+const tip=document.getElementById("tip");
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-250))+"px";tip.style.top=Math.min(e.clientY+14,innerHeight-72)+"px";}
+function hideTip(){tip.style.opacity=0;}
+let rafPending=false;
+function doRefresh(){updateWeightLabels();writeHash();
+  if(stressHash&&stateHash()!==stressHash){document.getElementById("stressBox").innerHTML="";stressHash=null;}   // weights moved → stale stress results vanish
+  if(tab==="lb")renderLB();else if(tab==="map")renderMap();else if(tab==="scatter")renderScatter();else{renderPicker();renderRadar();renderH2H();}
+  if(detailCity&&document.body.classList.contains("showdetail"))openDetails(detailCity);}
+function refresh(){if(rafPending)return;rafPending=true;requestAnimationFrame(()=>{rafPending=false;doRefresh();});}
+
+// ---- shareable URL state (weights + targets + gate in the hash; no storage, survives copy-paste) ----
+const b36=v=>Math.max(0,Math.min(100,Math.round(v))).toString(36).padStart(2,"0");
+const unb36=s=>parseInt(s,36);
+function stateHash(){return "p="+factors.map(f=>b36(fw[f.key])).join("")+"."+b36(targets.janTemp+20)+"."+b36(targets.julyHigh)+"."+b36(gateSev);}
+let DEFHASH;   // hash of the default state, computed at startup before any hash is applied
+function writeHash(){const h=stateHash();try{history.replaceState(null,"",h===DEFHASH?location.pathname+location.search:"#"+h);}catch(_){}}
+function readHash(){
+  const m=location.hash.match(/^#p=([0-9a-z]+)\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})$/);
+  if(!m||m[1].length!==factors.length*2)return false;
+  factors.forEach((f,i)=>fw[f.key]=unb36(m[1].slice(i*2,i*2+2)));
+  targets.janTemp=unb36(m[2])-20;targets.julyHigh=unb36(m[3]);gateSev=unb36(m[4]);
+  return true;
+}
+window.addEventListener("hashchange",()=>{if(readHash()){buildGate();buildSliders();refresh();}});
+document.getElementById("shareBtn").onclick=()=>{
+  writeHash();const b=document.getElementById("shareBtn"),old=b.innerHTML;
+  const done=()=>{b.innerHTML="✓ <span class='gblbl'>Copied</span>";setTimeout(()=>b.innerHTML=old,1300);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(location.href).then(done,()=>prompt("Copy this link:",location.href));
+  else prompt("Copy this link:",location.href);
+};
+document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-selected","false");});t.classList.add("active");t.setAttribute("aria-selected","true");
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  tab=t.dataset.p;document.getElementById("p-"+tab).classList.add("active");refresh();};
+  t.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t.onclick();}};});
+document.getElementById("resetBtn").onclick=()=>{fw=structuredClone(defFW);targets=structuredClone(defTargets);gateSev=defSev;buildGate();buildSliders();refresh();};
+document.getElementById("themeBtn").onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";cssvCache={};refresh();};
+document.getElementById("mobToggle").onclick=()=>{const b=document.body,on=b.classList.toggle("showweights");document.getElementById("mobToggle").textContent=on?"✕ Done":"Weights";};
+// on phones, close the weights drawer when a city is opened
+const _openDetails=openDetails; openDetails=function(n){document.body.classList.remove("showweights");document.getElementById("mobToggle").textContent="Weights";_openDetails(n);};
+DEFHASH=stateHash();readHash();
+buildGate();buildSliders();updateWeightLabels();renderLB();
+
+/* ===================== Priorities game ===================== */
+(function(){
+const catCopy={
+ climate:{emoji:"☀️",ttl:"Sunshine & mild weather",desc:"Long bright days and comfortable temperatures — the antidote to dark winters."},
+ nature:{emoji:"🌲",ttl:"Nature & clean air",desc:"Parks, coast or mountains close by, and clean air to breathe."},
+ urban:{emoji:"🏙️",ttl:"Easy daily life",desc:"Safe streets, good healthcare, and transit that just works."},
+ cost:{emoji:"💶",ttl:"Affordability",desc:"Your €700k buys real space and day-to-day costs stay sane."},
+ culture:{emoji:"🎭",ttl:"Culture & buzz",desc:"A living arts scene, real character, big-city energy."},
+ settle:{emoji:"✈️",ttl:"Connected & easy to settle",desc:"Good flights home, English widely spoken, low visa friction."}
+};
+const factEmoji={effSun:"☀️",janTemp:"🌡️",daylight:"🌅",wet:"🌂",julyHigh:"🏖️",heat:"🥵",mug:"💧",pm25:"🫁",green:"🌳",nature:"🏞️",resil:"🌍",safety:"🛡️",health:"🏥",transit:"🚇",clean:"🧹",noise:"🔇",openness:"🤝",afford:"🏠",col:"🛒",tax:"🧾",culture:"🎭",pop:"🌃",hub:"✈️",english:"🗣️",visa:"📗",cit:"🛂"};
+const fdesc={effSun:"Sunny days all year",janTemp:"Mild, not-freezing winters",daylight:"Long winter daylight",wet:"Dry winters",julyHigh:"Comfortable summers",heat:"No brutal heatwaves",mug:"Low summer humidity",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",afford:"Space for your money",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Easy for you to move to",cit:"Fast path to citizenship"};
+const flabel=k=>{const f=factors.find(x=>x.key===k);return f?f.label.split(" (")[0]:k;};
+const fcatIdx=k=>cats.findIndex(c=>c.key===factors.find(f=>f.key===k).cat);
+
+let W,catAlive,gTargets,gGateSev,touched,phase,idx,answered,total,triads,duels,cityPairs,gStars,mds;
+
+function scoreW(c){let T=0;factors.forEach(f=>T+=W[f.key]);if(!T)T=1;let s=0;factors.forEach(f=>s+=W[f.key]/T*norm(f,c));return s*gateMult(c);}
+function elo(a,b){const K=9,S=30,ea=1/(1+Math.pow(10,(W[b]-W[a])/S));W[a]=Math.max(0,W[a]+K*(1-ea));W[b]=Math.max(0,W[b]-K*(1-ea));touched[a]=(touched[a]||0)+1;touched[b]=(touched[b]||0)+1;}
+function cityUpdate(X,Y){const B=10,gap={},cr={};let pos=0,neg=0;
+ factors.forEach(f=>{const g=norm(f,X)-norm(f,Y);gap[f.key]=g;const c=W[f.key]*g;cr[f.key]=c;if(c>0)pos+=c;else neg-=c;});
+ pos=pos||1e-9;neg=neg||1e-9;
+ factors.forEach(f=>{const g=gap[f.key];if(g>0)W[f.key]+=B*cr[f.key]/pos;else if(g<0)W[f.key]-=B*0.4*(-cr[f.key])/neg;W[f.key]=Math.max(0,W[f.key]);});}
+const aliveFactors=()=>factors.filter(f=>catAlive[f.cat]);
+
+function pickTriads(){
+ const cand=[["effSun","culture","afford"],["safety","pop","nature"],["transit","col","green"],["english","health","hub"],["janTemp","culture","safety"],["afford","pop","noise"]];
+ const stars=t=>t.reduce((s,k)=>s+(gStars[factors.find(f=>f.key===k).cat]||0),0);
+ const ok=cand.filter(t=>t.every(k=>catAlive[factors.find(f=>f.key===k).cat])).sort((a,b)=>stars(b)-stars(a));   // drill into what the stars say matters
+ const out=ok.slice(0,2);
+ const af=aliveFactors().map(f=>f.key);
+ while(out.length<2&&af.length>=3){const s=[];let guard=0;while(s.length<3&&guard++<50){const k=af[Math.floor(Math.random()*af.length)];if(!s.includes(k))s.push(k);}if(s.length===3&&!out.some(o=>o.join()===s.join()))out.push(s);else break;}
+ return out;
+}
+function pickMaxDiffs(n){
+ // MaxDiff cards: 4 factors from different (high-star first) categories; tap most + least important → 5 elo comparisons each
+ const used=new Set(),out=[];
+ for(let r=0;r<n;r++){
+  const order=cats.filter(c=>catAlive[c.key]).sort((a,b)=>(gStars[b.key]||0)-(gStars[a.key]||0));
+  const set=[];
+  for(const ct of order){if(set.length>=4)break;const cands=factByCat(ct.key).filter(f=>catAlive[f.cat]&&!used.has(f.key));if(!cands.length)continue;const p=cands[Math.floor(Math.random()*cands.length)];set.push(p.key);used.add(p.key);}
+  while(set.length<4){const rest=aliveFactors().filter(f=>!used.has(f.key));if(!rest.length)break;const p=rest[Math.floor(Math.random()*rest.length)];set.push(p.key);used.add(p.key);}
+  if(set.length===4)out.push(set);else break;
+ }
+ return out;
+}
+function pickDuels(n){
+ // adaptive AND opposition-aware: prefer close-call pairs that trade off for real in the data (negatively correlated ratings)
+ const af=aliveFactors(),pairs=[];
+ const nm={};af.forEach(f=>nm[f.key]=POOL.map(c=>norm(f,c)));
+ const corr=(a,b)=>{const A=nm[a],B=nm[b],L=A.length;let ma=0,mb=0;for(let i=0;i<L;i++){ma+=A[i];mb+=B[i];}ma/=L;mb/=L;
+  let sab=0,sa=0,sb=0;for(let i=0;i<L;i++){const da=A[i]-ma,db=B[i]-mb;sab+=da*db;sa+=da*da;sb+=db*db;}
+  return sa&&sb?sab/Math.sqrt(sa*sb):0;};
+ for(let i=0;i<af.length;i++)for(let j=i+1;j<af.length;j++){const a=af[i].key,b=af[j].key;
+  pairs.push({a,b,d:Math.abs(W[a]-W[b])+(af[i].cat===af[j].cat?18:0)+corr(a,b)*14});}
+ pairs.sort((x,y)=>x.d-y.d);
+ const out=[],used={};
+ for(const p of pairs){if(out.length>=n)break;if((used[p.a]||0)>=2||(used[p.b]||0)>=2)continue;out.push([p.a,p.b]);used[p.a]=(used[p.a]||0)+1;used[p.b]=(used[p.b]||0)+1;}
+ return out;
+}
+function pickCityPairs(n){
+ const cand=[["Helsinki","Tokyo"],["Lisbon","Zurich"],["Barcelona","Singapore"],["Vienna","Malaga"],["Amsterdam","Valencia"],["Berlin","Nice"],["Copenhagen","Rome"],["Munich","Porto"],["Stockholm","Seville"],["Paris","Alicante"]];
+ const byName=nm=>cities.find(c=>c.name===nm);
+ const scored=cand.map(p=>{const A=byName(p[0]),B=byName(p[1]);if(!A||!B)return null;return{A,B,d:Math.abs(scoreW(A)-scoreW(B))};}).filter(Boolean);
+ scored.sort((x,y)=>x.d-y.d);
+ return scored.slice(0,n);
+}
+
+function start(){
+ W={};factors.forEach(f=>W[f.key]=defFW[f.key]);   // pre-budget fallback so an early skip still yields sane bands
+ catAlive={};cats.forEach(c=>catAlive[c.key]=true);
+ gStars={};cats.forEach(c=>gStars[c.key]=0);
+ gTargets=structuredClone(targets);gGateSev=gateSev;touched={};
+ phase="intro";idx=0;answered=0;total=1+2+2+3+3+2+1;   // budget, triads, maxdiff, duels, cities, temps, freedom
+ document.body.classList.add("game-on");screen();
+}
+function next(){
+ if(phase==="intro"){phase="budget";idx=0;}
+ else if(phase==="budget"){
+   catAlive={};cats.forEach(c=>catAlive[c.key]=(gStars[c.key]||0)>0);
+   W={};factors.forEach(f=>W[f.key]=45*(gStars[f.cat]||0));   // flat within category — the fine rounds differentiate; stars set the cross-category scale
+   phase="triad";idx=0;triads=pickTriads();
+   if(!triads.length){phase="maxdiff";mds=pickMaxDiffs(2);if(!mds.length){phase="duel";duels=pickDuels(3);if(!duels.length){phase="city";cityPairs=pickCityPairs(3);}}}}
+ else if(phase==="triad"){idx++;if(idx>=triads.length){phase="maxdiff";idx=0;mds=pickMaxDiffs(2);
+   if(!mds.length){phase="duel";duels=pickDuels(3);if(!duels.length){phase="city";cityPairs=pickCityPairs(3);}}}}
+ else if(phase==="maxdiff"){idx++;if(idx>=mds.length){phase="duel";idx=0;duels=pickDuels(3);if(!duels.length){phase="city";cityPairs=pickCityPairs(3);}}}
+ else if(phase==="duel"){idx++;if(idx>=duels.length){phase="city";idx=0;cityPairs=pickCityPairs(3);}}
+ else if(phase==="city"){idx++;if(idx>=cityPairs.length){phase="temp";idx=0;}}
+ else if(phase==="temp"){idx++;if(idx>=2){phase="freedom";idx=0;}}
+ else if(phase==="freedom"){phase="finale";idx=0;}
+ screen();
+}
+const skipLink=()=>(phase==="intro"||phase==="finale")?"":`<div class="g-skip"><a id="g-skip">Finish & see results now →</a></div>`;
+
+function screen(){
+ const st=document.getElementById("g-stage");
+ document.getElementById("g-prog-bar").style.width=(phase==="finale"?100:Math.min(96,answered/total*100))+"%";
+ if(phase==="intro")renderIntro(st);
+ else if(phase==="budget")renderBudget(st);
+ else if(phase==="triad")renderTriad(st);
+ else if(phase==="maxdiff")renderMaxDiff(st);
+ else if(phase==="duel")renderDuel(st);
+ else if(phase==="city")renderCity(st);
+ else if(phase==="temp")renderTemp(st);
+ else if(phase==="freedom")renderFreedom(st);
+ else if(phase==="finale")renderFinale(st);
+ const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();phase="finale";screen();};
+ st.scrollTop=0;
+}
+function renderIntro(st){
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">A 90-second game</div>
+  <h2 class="g-q">Let's figure out what you actually want in a city.</h2>
+  <p class="g-sub">Spend a star budget, rank a few things, make some gut calls. No sliders. At the end I'll set all your priorities and reveal your top 3 — podium, photo and all. You can tweak everything after.</p>
+  <div class="g-btns"><button class="g-btn pick" id="g-start" style="max-width:260px">Let's go →</button></div>
+ </div>`;
+ document.getElementById("g-start").onclick=next;
+}
+function renderBudget(st){
+ // forced tradeoff: 10 stars across 6 categories (max 4 each) — you can't say "everything matters"
+ const BUDGET=10,MAXC=4;
+ function rem(){let t=0;cats.forEach(c=>t+=gStars[c.key]);return BUDGET-t;}
+ function draw(){
+  const r=rem();
+  st.innerHTML=`<div class="g-wrap">
+   <div class="g-kicker">Spend your stars</div>
+   <h2 class="g-q">You've got 10 stars. What actually matters?</h2>
+   <p class="g-sub">Load up what you care about, starve what you don't. Anything left at zero is dropped entirely.</p>
+   <div class="g-budget">${cats.map(ct=>{const cc=catCopy[ct.key],s=gStars[ct.key];
+     return `<div class="g-bud-row${s?"":" z"}"><span class="em">${cc.emoji}</span>
+       <span class="g-bud-info"><span class="ttl">${cc.ttl}</span><span class="desc">${cc.desc}</span></span>
+       <span class="g-bud-ctl"><button class="bstep" data-c="${ct.key}" data-d="-1" ${s?"":"disabled"} aria-label="Fewer stars for ${cc.ttl}">−</button><span class="bstars">${s?"★".repeat(s):"·"}</span><button class="bstep" data-c="${ct.key}" data-d="1" ${(r>0&&s<MAXC)?"":"disabled"} aria-label="More stars for ${cc.ttl}">+</button></span>
+     </div>`;}).join("")}</div>
+   <div class="g-bud-rem">${r?`<b>${r}</b> star${r>1?"s":""} left to place`:"All spent — nice and decisive."}</div>
+   <div class="g-btns"><button class="g-btn pick" id="bud-go" ${r?"disabled":""} style="max-width:260px">Continue →</button></div>
+   ${skipLink()}</div>`;
+  st.querySelectorAll(".bstep").forEach(b=>b.onclick=()=>{gStars[b.dataset.c]=Math.max(0,Math.min(MAXC,gStars[b.dataset.c]+ +b.dataset.d));draw();});
+  const go=document.getElementById("bud-go");if(go)go.onclick=()=>{answered++;next();};
+  const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();phase="finale";screen();};
+ }
+ draw();
+}
+function renderTriad(st){
+ const keys=triads[idx],order=[];
+ function draw(){
+  st.innerHTML=`<div class="g-wrap">
+   <div class="g-kicker">Rank these · set ${idx+1} of ${triads.length}</div>
+   <h2 class="g-q">Tap them in order — most important first.</h2>
+   <p class="g-sub">${order.length?"Great — keep going":"Which of these three matters most to you?"}</p>
+   <div class="g-rank">${keys.map(k=>{const pos=order.indexOf(k),done=pos>=0;
+     return `<button class="item ${done?"done":""}" data-k="${k}" ${done?"disabled":""}><span class="badge">${done?pos+1:"&nbsp;"}</span><span><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span></button>`;}).join("")}</div>
+   ${skipLink()}</div>`;
+  st.querySelectorAll(".item:not(.done)").forEach(el=>el.onclick=()=>{
+   order.push(el.dataset.k);
+   if(order.length===keys.length-1)order.push(keys.find(k=>!order.includes(k)));   // last one is implied
+   if(order.length>=keys.length){for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++)elo(order[i],order[j]);answered++;next();}
+   else draw();
+  });
+  const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();phase="finale";screen();};
+ }
+ draw();
+}
+function renderMaxDiff(st){
+ const keys=mds[idx];let most=null;
+ function draw(){
+  st.innerHTML=`<div class="g-wrap">
+   <div class="g-kicker">Most & least · card ${idx+1} of ${mds.length}</div>
+   <h2 class="g-q">${most?"…and which matters <u>least</u>?":"Which of these matters <u>most</u> to you?"}</h2>
+   <p class="g-sub">${most?"One more tap.":"Then you'll pick the least important."}</p>
+   <div class="g-rank">${keys.map(k=>{const isM=k===most;
+     return `<button class="item ${isM?"most":""}" data-k="${k}" ${isM?"disabled":""}><span class="badge">${isM?"★":"&nbsp;"}</span><span><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span></button>`;}).join("")}</div>
+   ${skipLink()}</div>`;
+  st.querySelectorAll(".item:not(.most)").forEach(el=>el.onclick=()=>{
+   const k=el.dataset.k;
+   if(!most){most=k;draw();return;}
+   const least=k,mids=keys.filter(x=>x!==most&&x!==least);
+   elo(most,mids[0]);elo(most,mids[1]);elo(most,least);elo(mids[0],least);elo(mids[1],least);
+   answered++;next();
+  });
+  const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();phase="finale";screen();};
+ }
+ draw();
+}
+function renderDuel(st){
+ const[a,b]=duels[idx];
+ const opt=k=>`<button class="g-opt" data-k="${k}"><span class="emoji">${factEmoji[k]}</span><span class="ttl">${flabel(k)}</span><span class="desc">${fdesc[k]}</span></button>`;
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Head to head · ${idx+1} of ${duels.length}</div>
+  <h2 class="g-q">Which would you rather have?</h2>
+  <div class="g-duo">${opt(a)}${opt(b)}</div>${skipLink()}</div>`;
+ st.querySelectorAll(".g-opt").forEach(el=>el.onclick=()=>{const w=el.dataset.k,l=(w===a?b:a);elo(w,l);answered++;next();});
+}
+function renderCity(st){
+ const{A,B}=cityPairs[idx],pred=scoreW(A)>=scoreW(B)?A:B;
+ const opt=c=>`<button class="g-opt" data-k="${c.name}"><span class="emoji">📍</span><span class="ttl">${c.name}</span><span class="desc">${c.country}</span></button>`;
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Gut instinct · ${idx+1} of ${cityPairs.length}</div>
+  <h2 class="g-q">If you had to pick one to live in?</h2>
+  <p class="g-sub">Don't overthink it — first instinct.</p>
+  <div class="g-duo">${opt(A)}${opt(B)}</div>${skipLink()}</div>`;
+ st.querySelectorAll(".g-opt").forEach(el=>el.onclick=()=>{const X=(el.dataset.k===A.name?A:B),Y=(X===A?B:A);if(X!==pred)cityUpdate(X,Y);answered++;next();});
+}
+function tempColor(t){t=Math.max(0,Math.min(1,t));const stops=["#2a78d6","#e0a72a","#e34948"];const x=t*(stops.length-1),i=Math.floor(x),f=x-i;return i>=stops.length-1?stops[stops.length-1]:lerp(stops[i],stops[i+1],f);}
+function renderTemp(st){
+ const winter=idx===0;
+ const cfg=winter
+  ?{min:-5,max:20,def:(gTargets.janTemp!=null?gTargets.janTemp:12),kick:"Your perfect winter",q:"How cold is too cold in winter?",sub:"Drag to your ideal winter temperature.",cold:"❄️ Freezing",warm:"Mild ☀️",word:v=>v<=0?"Freezing cold":v<=5?"Cold":v<=9?"Cool":v<=14?"Mild":"Barely a winter"}
+  :{min:20,max:38,def:(gTargets.julyHigh!=null?gTargets.julyHigh:26),kick:"Your perfect summer",q:"How warm should summer feel?",sub:"Drag to your ideal summer temperature.",cold:"❄️ Mild",warm:"Scorching 🔥",word:v=>v<=24?"Pleasantly warm":v<=29?"Proper summer":v<=33?"Hot":"Scorching"};
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">${cfg.kick}</div>
+  <h2 class="g-q">${cfg.q}</h2>
+  <p class="g-sub">${cfg.sub}</p>
+  <div class="g-temp">
+   <div class="g-temp-val" id="tval"></div>
+   <div class="g-temp-word" id="tword"></div>
+   <input type="range" class="g-temp-slider" min="${cfg.min}" max="${cfg.max}" step="1" value="${cfg.def}" id="tslider" aria-label="${cfg.q}">
+   <div class="g-temp-ends"><span>${cfg.cold}</span><span>${cfg.warm}</span></div>
+  </div>
+  <div class="g-btns"><button class="g-btn pick" id="tnext" style="max-width:220px">Continue →</button></div>
+  ${skipLink()}</div>`;
+ const sl=document.getElementById("tslider");
+ function upd(){const v=+sl.value,tv=document.getElementById("tval");tv.textContent=v+"°C";tv.style.color=tempColor((v-cfg.min)/(cfg.max-cfg.min));document.getElementById("tword").textContent=cfg.word(v);}
+ sl.oninput=upd;upd();
+ document.getElementById("tnext").onclick=()=>{const v=+sl.value;if(winter)gTargets.janTemp=v;else gTargets.julyHigh=v;answered++;next();};
+}
+function renderFreedom(st){
+ const opts=[{v:95,l:"A dealbreaker",s:"Rule those places out"},{v:75,l:"A serious mark against it",s:"Big penalty"},{v:40,l:"A minor concern",s:"Small penalty"},{v:0,l:"Not something I weigh",s:"No effect"}];
+ st.innerHTML=`<div class="g-wrap">
+  <div class="g-kicker">Last one</div>
+  <h2 class="g-q">A city has great weather and cheap rent — but limited press freedom and weak civil-liberties protections. That's…</h2>
+  <div class="g-list">${opts.map(o=>`<button class="g-chip" data-v="${o.v}">${o.l}<small>${o.s}</small></button>`).join("")}</div></div>`;
+ st.querySelectorAll(".g-chip").forEach(el=>el.onclick=()=>{gGateSev=+el.dataset.v;answered++;next();});
+}
+function computeFW(){
+ const alive=aliveFactors().map(f=>f.key),vals=alive.map(k=>W[k]);
+ const hi=vals.length?Math.max(...vals):1,lo=vals.length?Math.min(...vals):0,nf={};
+ factors.forEach(f=>{if(!catAlive[f.cat]){nf[f.key]=0;return;}nf[f.key]=(hi<=lo)?60:Math.round(12+(W[f.key]-lo)/(hi-lo)*88);});
+ return nf;
+}
+function renderFinale(st){
+ // Change 1 from the redesign brief: the podium IS the game's finale.
+ // Apply the learned weights first so ranked() reflects the user's answers, then run the countdown reveal.
+ st.innerHTML=`<div class="g-wrap"><div class="g-kicker">Done!</div><h2 class="g-q">Your priorities are set 🎉</h2><p class="g-sub">Drumroll…</p></div>`;
+ const nf=computeFW();
+ fw=nf;targets=structuredClone(gTargets);gateSev=gGateSev;
+ buildGate();buildSliders();updateWeightLabels();
+ // honesty cues: which alive categories were actually tested vs left at seed values
+ const cues=cats.filter(c=>catAlive[c.key]).map(c=>{
+   const t=factByCat(c.key).reduce((s,f)=>s+(touched[f.key]||0),0);
+   return {label:c.label.split(" (")[0],t};});
+ const weak_=cues.filter(x=>x.t<2).map(x=>x.label);
+ const sorted=factors.filter(f=>nf[f.key]>0).sort((a,b)=>nf[b.key]-nf[a.key]).slice(0,6);
+ finaleInfo={
+  tier:sorted.map(f=>({lab:`${factEmoji[f.key]} ${flabel(f.key)}`,w:nf[f.key],v:CATVARS[fcatIdx(f.key)]})),
+  cue:weak_.length?`Barely tested: ${weak_.join(", ")} — their sliders sit at seed values, nudge to taste.`:"Every kept category got real testing — these weights are yours.",
+ };
+ gameFinale=true;
+ openPodium();
+}
+document.getElementById("gameBtn").onclick=start;
+const cta=document.getElementById("gameBtn2");if(cta)cta.onclick=start;
+document.getElementById("g-close").onclick=()=>document.body.classList.remove("game-on");
+})();
+
+/* ===================== Podium reveal ===================== */
+const wikiTitle={"Malaga":"Málaga","Split":"Split, Croatia","Las Palmas":"Las Palmas"};   // disambiguate a couple of titles
+let podTop=[],podStep=0,winnerPhoto=null,winnerPhotoTried=false;
+let gameFinale=false,finaleInfo=null;   // set by the game when the podium runs as its finale
+function fileFromThumb(u){const p=u.split("/");return decodeURIComponent(p[p.length-2]);}  // .../Name.jpg/330px-Name.jpg -> Name.jpg
+function fetchCityPhoto(c){
+ // 1) page summary gives a small (330px) lead image + the file name;
+ // 2) the Action API turns that file into a crisp, hotlinkable ~1000px thumbnail (arbitrary upsizes of the raw thumb URL are blocked).
+ const t=encodeURIComponent(wikiTitle[c.name]||c.name);
+ return fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+t)
+  .then(r=>r.ok?r.json():null)
+  .then(j=>{
+    const small=j&&j.thumbnail&&j.thumbnail.source; if(!small)return null;
+    const api="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=1000&titles=File:"+encodeURIComponent(fileFromThumb(small));
+    return fetch(api).then(r=>r.ok?r.json():null).then(k=>{
+      let big=small;
+      if(k&&k.query){const pg=Object.values(k.query.pages)[0];const tu=pg&&pg.imageinfo&&pg.imageinfo[0]&&pg.imageinfo[0].thumburl;if(tu)big=tu;}
+      return {big:big,small:small};
+    }).catch(()=>({big:small,small:small}));
+  })
+  .catch(()=>null);
+}
+function podFallbackHTML(c){c=c||podTop[0];return `<div class="pod-fallback"><div class="big">🏆</div><div style="font-weight:800;font-size:21px;margin-top:4px">${c.name}</div><div style="opacity:.9;font-size:12.5px">${c.country} · your #1</div></div>`;}
+function paintWinnerPhoto(){
+ const wrap=document.getElementById("pod-imgwrap");if(!wrap)return;const c=podTop[0];
+ if(winnerPhoto)wrap.innerHTML=`<img src="${winnerPhoto.big}" alt="${c.name}" data-small="${winnerPhoto.small}" onerror="if(!this.dataset.retry&&this.dataset.small){this.dataset.retry=1;this.src=this.dataset.small;}else{this.onerror=null;this.parentNode.innerHTML=podFallbackHTML();}"><div class="cap">${c.name}<small>${c.country} · your #1</small></div>`;
+ else if(!winnerPhotoTried)wrap.innerHTML=`<div class="pod-loading"><div class="pod-spin"></div><div style="font-size:13px;opacity:.95">Finding a photo of ${c.name}…</div></div>`;
+ else wrap.innerHTML=podFallbackHTML(c);
+}
+function podConfetti(host){const cols=["#eda100","#e87ba4","#1baf7a","#3987e5","#eb6834","#e34948","#ffd76a"];for(let i=0;i<46;i++){const d=document.createElement("i");d.className="conf";d.style.left=(Math.random()*100)+"%";d.style.background=cols[i%cols.length];d.style.animationDelay=(Math.random()*0.5)+"s";host.appendChild(d);setTimeout(()=>d.remove(),2900);}}
+function plinthInner(medal,c,revealed){
+ return revealed
+  ?`<div class="medal">${medal}</div><div class="pcity">${c.name}</div><div class="pcountry">${c.country}</div><div class="pscore">${(scoreOf(c)*100).toFixed(1)}</div>`
+  :`<div class="pq">?</div>`;
+}
+function renderPodium(){
+ // update plinths in place (never rebuild) so the reveal opacity/transform transition actually animates
+ const stage=document.getElementById("pod-stage");
+ const defs=[["p2","🥈",podTop[1],podStep>=2],["p1","🥇",podTop[0],podStep>=3],["p3","🥉",podTop[2],podStep>=1]];
+ if(!stage.childElementCount)stage.innerHTML=defs.map(d=>`<div class="plinth ${d[0]}"></div>`).join("");
+ [...stage.children].forEach((el,i)=>{const[,medal,c,revealed]=defs[i];
+  if(el.dataset.rev!==String(revealed)){el.dataset.rev=String(revealed);el.innerHTML=plinthInner(medal,c,revealed);}
+  el.classList.toggle("show",revealed);});
+ const heads=[gameFinale?"Your answers point somewhere. Ready?":"Ready? Tap to count them down.","🥉 In third place…","🥈 The runner-up…","🥇 And your winner is…"];
+ const btns=["Reveal 3rd place →","Reveal 2nd place →","Reveal the winner →",gameFinale?"Fine-tune my sliders →":"🎉 Done"];
+ document.getElementById("pod-h").textContent=heads[Math.min(podStep,3)];
+ document.getElementById("pod-go").textContent=btns[Math.min(podStep,3)];
+ const prof=document.getElementById("pod-profile");
+ if(prof)prof.innerHTML=(podStep>=3&&gameFinale&&finaleInfo)?
+   `<div class="pod-prof-h">What I learned about you</div>
+    <div class="g-tier" style="margin-bottom:8px">${finaleInfo.tier.map(t=>`<div class="row"><span class="lab">${t.lab}</span><div class="mtr"><i style="width:${t.w}%;background:var(${t.v})"></i></div></div>`).join("")}</div>
+    <div class="pod-cue">${finaleInfo.cue}</div>
+    <div class="pod-cue" style="margin-top:2px"><a id="pod-replay" style="cursor:pointer;text-decoration:underline">↺ Play again</a></div>`:"";
+ const rp=document.getElementById("pod-replay");
+ if(rp)rp.onclick=()=>{gameFinale=false;document.body.classList.remove("podium-on");document.getElementById("gameBtn").click();};
+ if(podStep>=3){const h=document.getElementById("pod-hero");if(h&&!h.classList.contains("show")){h.classList.add("show");paintWinnerPhoto();}}
+}
+function buildPodium(){
+ document.getElementById("podium").innerHTML=`<div class="pod-card" id="pod-card">
+   <button class="pod-close" id="pod-close">✕</button>
+   <div class="pod-kicker">Your top 3 right now</div>
+   <div class="pod-h" id="pod-h"></div>
+   <div class="pod-hero" id="pod-hero"><div class="imgwrap" id="pod-imgwrap"></div></div>
+   <div class="pod-stage" id="pod-stage"></div>
+   <div id="pod-profile"></div>
+   <div class="pod-prompt"><button class="pod-go" id="pod-go"></button></div>
+ </div>`;
+ document.getElementById("pod-close").onclick=closePodium;
+ document.getElementById("pod-go").onclick=podAdvance;
+ renderPodium();
+}
+function podAdvance(){if(podStep>=3){closePodium();return;}podStep++;renderPodium();if(podStep===3){const card=document.getElementById("pod-card");if(card)podConfetti(card);}}
+function closePodium(){
+ document.body.classList.remove("podium-on");
+ if(gameFinale){gameFinale=false;document.body.classList.remove("game-on");   // game + podium close together → land on the re-ranked leaderboard
+  const t=document.querySelector('.tab[data-p="lb"]');if(t)t.click();else refresh();}
+}
+function openPodium(){const rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
+</script>
+</body>
+</html>

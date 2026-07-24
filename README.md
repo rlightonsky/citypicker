@@ -4,7 +4,7 @@
 
 Live: **https://rlightonsky.github.io/citypicker/**
 
-CityPicker rates 55 cities (Europe plus a handful of global reference points) across 26 objective and estimated factors, lets you weight each factor by how much *you* care about it, and re-ranks everything live as you tune it. It's built as a **comparison** tool, not an answer machine: every city stays on screen so you can see how the contenders stack up against your current home and against each other.
+CityPicker rates 57 cities (Europe — including winter-sun outposts Las Palmas and Funchal — plus a handful of global reference points) across 26 objective and estimated factors, lets you weight each factor by how much *you* care about it, and re-ranks everything live as you tune it. It's built as a **comparison** tool, not an answer machine: every city stays on screen so you can see how the contenders stack up against your current home and against each other.
 
 ---
 
@@ -21,11 +21,12 @@ It deliberately keeps reference cities in the mix — **Helsinki** (the baseline
 - **Rates every city 0–100% on each factor**, normalized against the whole field, so "safety: 80%" means "safer than 80% of the range," not an absolute.
 - **Weights are yours to set**, from *Off* to *Critical*, via sliders grouped into six categories. Move one and the ranking re-sorts instantly with a smooth reorder animation.
 - **A stacked bar per city** shows how its score is built from the six categories, so you can see *why* a city ranks where it does.
-- **Views:** a leaderboard, a Europe map colored by score, a "Bright vs Hot" scatter (winter sunshine vs summer heat), and a radar comparison of up to four cities.
-- **Per-city detail panel** with a red→green breakdown of what each city is great at and weak at, every factor's value, and the buy price.
-- **A "Build my priorities" game** that sets all your weights for you through a short series of swipes, rankings, and gut-checks (see below).
-- **A "Reveal my top 3" podium** — a countdown that reveals 3rd → 2nd → 1st, confetti and all, topped with a real photo of the winning city.
-- **Pinning**, dark mode, and a fully separate phone layout.
+- **Views:** a leaderboard, a Europe map colored by score, a "Bright vs Hot" scatter (winter sunshine vs summer heat), a radar comparison of up to four cities, and a **head-to-head view** that shows factor by factor *why* one city outranks another under your weights.
+- **Per-city detail panel** led by a **live photo of the city**, with a red→green breakdown of what each city is great at and weak at, a **monthly sunshine strip** (with the 150 h cap drawn in), every factor's value with **data provenance**, and the buy price.
+- **A "Build my priorities" game** that sets all your weights through a star budget, rankings, most/least cards and gut-checks, ending in a **podium finale** — a countdown that reveals 3rd → 2nd → 1st with confetti and a real photo of the winning city (see below).
+- **A stress test** — one click jitters all your weights ±30% three hundred times and reports how often your #1 actually wins ("Lisbon wins 84% of nearby weightings"), so you know whether the ranking is solid or a toss-up.
+- **Shareable links** — your weights, ideal temperatures and gate setting are encoded in the URL hash. Copy the link (🔗 Share) and anyone opens CityPicker exactly as you tuned it. Still no storage, still fully offline.
+- **Pinning**, dark mode (follows your OS preference), keyboard navigation, and a fully separate phone layout.
 
 ---
 
@@ -71,7 +72,7 @@ The **severity** (how hard a failure bites) is user-adjustable. At the default, 
 
 Three flat tables, all in `build.py`:
 
-- **Cities** — 55 rows (37 in the EU) spanning Europe plus global reference points (Los Angeles, San Francisco, Toronto, Vancouver, Tokyo, Seoul, Singapore). Each has coordinates, buy price €/m², population, per-month sunshine, summer mugginess, a freedom score, and the raw values behind every factor.
+- **Cities** — 57 rows (39 in the EU) spanning Europe — including the winter-sun outposts Las Palmas de Gran Canaria and Funchal — plus global reference points (Los Angeles, San Francisco, Toronto, Vancouver, Tokyo, Seoul, Singapore). Each has coordinates, buy price €/m², population, per-month sunshine, summer mugginess, a freedom score, and the raw values behind every factor.
 - **Categories** — six groups, used only for coloring and the composition bars:
   1. **Climate**
   2. **Nature & Environment**
@@ -96,18 +97,19 @@ The data is "good current estimates" — solid enough to rank with, not gospel. 
 
 ## The "Build my priorities" game
 
-Setting 26 sliders by hand is a wall of decisions. The game sets them *for* you through ~15 quick, playful choices, then drops you back on the sliders with everything filled in and ready to nudge.
+Setting 26 sliders by hand is a wall of decisions. The game sets them *for* you through ~14 quick, playful choices, then drops you back on the sliders with everything filled in and ready to nudge.
 
 ### Rounds
 
-1. **Warm-up swipes** (one card per category) — keep or toss, coarse on/off. Tossing a category zeroes its factors.
-2. **Triad ranks** — tap three factors in order of importance.
-3. **Factor duels** — quick head-to-heads between two factors, chosen adaptively to target the closest calls.
-4. **City gut-checks** — "Helsinki or Tokyo?" (see how these are used below).
-5. **Perfect-day taps** — set your ideal winter and summer temperatures.
-6. **Freedom question** — sets the civil-liberties gate severity.
+1. **Star budget** — you get 10 stars for 6 categories (max 4 each). Spending them is a forced tradeoff: you can't say "everything matters," and a category left at zero is dropped entirely. The stars seed the cross-category scale. (This replaced an earlier keep-or-toss swipe round, which had no opportunity cost — everyone kept everything, yielding near-zero signal.)
+2. **Triad ranks** — tap three factors in order of importance, drawn from your highest-star categories.
+3. **Most & least cards** (MaxDiff) — from four factors spanning different categories, tap the most and least important. One card yields five pairwise comparisons, so coverage grows fast.
+4. **Factor duels** — head-to-heads chosen adaptively to target the closest calls, preferring pairs that *actually trade off in the data* (ratings negatively correlated across cities — sunshine vs. affordability, not clean-air vs. quiet).
+5. **City gut-checks** — "Helsinki or Tokyo?" (see how these are used below).
+6. **Perfect-day sliders** — drag to your ideal winter and summer temperatures.
+7. **Freedom question** — sets the civil-liberties gate severity.
 
-Then a **reveal** screen shows your top match and a color-coded tier list, and applying it re-ranks the leaderboard.
+Then the **podium finale**: your weights are applied, the leaderboard re-ranks, and the top-3 countdown reveals 3rd → 2nd → 1st — confetti, a real photo of your winner, a compact "what I learned about you" profile, and an honesty cue naming any category you barely tested (its sliders sit at seed values). Closing the podium lands you on the re-ranked leaderboard with the sliders live.
 
 ### The math
 
@@ -128,18 +130,18 @@ So the city duels were given the job the math supports: the factor rounds build 
 
 ---
 
-## The podium reveal & the winner photo
+## City photos (detail panel & podium)
 
-"Reveal my top 3" opens a countdown: click to reveal 3rd, 2nd, then the winner on the gold plinth, with confetti. The winner card shows a **real photo of the city**.
+Two places show a **real photo of the city**: the top of the per-city detail panel (click any city), and the podium winner card. Both pull from the same live Wikimedia fetch and the same in-memory cache — so viewing a city's photo warms it for the podium and vice versa, and no city is ever fetched twice.
 
-Photos are fetched live from Wikimedia at reveal time rather than baked into the file (embedding 55 photos would balloon the file into the megabytes). Getting a crisp, hotlinkable image took care:
+Photos are fetched live rather than baked into the file (embedding 57 photos would balloon it into the megabytes). Getting a crisp, hotlinkable image took care:
 
 - Wikipedia's page-summary API gives a small (~330px) lead image and the file name.
 - Arbitrary on-demand thumbnail resizes are **blocked** for hotlinking, so upscaling the small URL 404s.
-- The fix uses the **Wikimedia Action API** (`iiurlwidth`) to request a server-generated ~1000px thumbnail, which *is* hotlinkable.
-- If anything fails or you're offline, it degrades gracefully to a clean gradient card with a trophy — it never looks broken.
+- The fix uses the **Wikimedia Action API** (`iiurlwidth`) to request a server-generated ~1000px thumbnail, which *is* hotlinkable. If that fails it falls back to the small image, then to a clean gradient card with a placeholder — it never looks broken.
+- Each photo carries a small "Wikimedia" attribution link back to the source article.
 
-This is the **only** part of the app that touches the network. Everything else works fully offline; offline, the podium simply shows the fallback card.
+Photos are the **only** part of the app that touches the network, and they never block anything: the panel and podium render immediately, the image drops in when it arrives (a spinner holds its place), and offline you simply get the gradient fallback. The detail photo is loaded once per city and left untouched while you drag sliders, so re-ranking never re-fetches or flickers it.
 
 ---
 
@@ -151,9 +153,10 @@ The hosted file is **generated**, not hand-edited. The source of truth is a smal
 
 | File | Role |
 |---|---|
-| `build.py` | Holds all city/factor/category data and the scoring logic. Reads `template.html`, injects the data as JSON in place of a `/*DATA*/` token, and writes `index.html`. Also prints a default ranking and runs sanity checks. |
+| `build.py` | Holds all city/factor/category data (including per-month sunshine and per-factor provenance) and the scoring logic. Reads `template.html`, injects the data as JSON in place of a `/*DATA*/` token, and writes `index.html`. Also prints a default ranking and runs sanity checks. |
 | `template.html` | The entire app — markup, styles, and all interaction/scoring/rendering JS. The line `const DATA=/*DATA*/;` is where the data is spliced in. |
-| `gen_map.js` | One-off generator that projects Natural Earth country borders into the SVG path strings used by the Europe map, so the map needs no runtime geo library. |
+| `gen_map.js` | One-off generator that projects Natural Earth country borders into `mappaths.json`, the SVG path strings used by the Europe map, so the map needs no runtime geo library. |
+| `mappaths.json` | The generated map paths consumed by `build.py`. |
 | `index.html` | The generated, deployable artifact. **Don't edit by hand** — regenerate it. |
 
 So the model (`build.py`) and the presentation (`template.html`) are cleanly separated, and the shipped file has zero dependencies.
