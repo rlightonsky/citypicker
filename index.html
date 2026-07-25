@@ -276,7 +276,7 @@ body.game-on{overflow:hidden}
 .g-prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--s1),var(--s3));border-radius:5px;transition:width .35s ease}
 .g-close{cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 10px;font:inherit}
 .g-close:hover{border-color:var(--axis)}
-.g-stage{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+.g-stage{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
 .g-wrap{width:100%;max-width:640px;margin:0 auto;animation:gfade .3s ease}
 @keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .g-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
@@ -309,10 +309,16 @@ body.game-on{overflow:hidden}
 .db-pill.cm-pulse{animation:cmpulse 1.3s ease-in-out 4}
 @keyframes cmpulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px rgba(208,59,59,.28)}}
 @media(prefers-reduced-motion:reduce){.coachmark{animation:none}.db-pill.cm-pulse{animation:none}}
-/* intro: a rotating globe of all the cities, waiting to learn which is yours */
-.intro-globe{display:block;width:230px;height:230px;margin:0 auto 2px}
-.intro-label{height:17px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:18px;transition:opacity .2s;font-variant-numeric:tabular-nums}
-@media(max-width:760px){.intro-globe{width:188px;height:188px}.intro-label{margin-bottom:14px}}
+/* intro: a slowly scrolling wall of city photos behind the text */
+.intro-photowall{position:absolute;inset:0;overflow:hidden;display:flex;gap:10px;padding:10px;z-index:0}
+.intro-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;animation:introscroll 40s linear infinite;will-change:transform}
+.intro-col.rev{animation-direction:reverse}
+.intro-tile{width:100%;aspect-ratio:4/3;border-radius:10px;background-size:cover;background-position:center;box-shadow:0 2px 10px rgba(0,0,0,.10)}
+@keyframes introscroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.intro-veil{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 80% 64% at center, color-mix(in srgb,var(--plane) 90%,transparent) 0%, color-mix(in srgb,var(--plane) 58%,transparent) 100%)}
+.intro-over{position:relative;z-index:2}
+@media(prefers-reduced-motion:reduce){.intro-col{animation:none}}
+@media(max-width:760px){.intro-photowall{gap:7px;padding:7px}.intro-col{gap:7px}}
 .g-q{font-size:22px;font-weight:650;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
 .g-sub{color:var(--ink2);font-size:13.5px;margin-bottom:22px}
 .g-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px 24px;box-shadow:0 12px 40px rgba(0,0,0,.08);touch-action:none;user-select:none;cursor:grab}
@@ -330,6 +336,9 @@ body.game-on{overflow:hidden}
 .g-btn.pick{color:#fff;background:var(--b400);border-color:transparent}
 .g-btn.pick:hover{background:var(--b500)}
 .g-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.g-duo-or{grid-template-columns:1fr auto 1fr;gap:8px}
+.g-or{align-self:center;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--surface);border:2px solid var(--border);color:var(--muted);font-weight:800;font-size:12px;letter-spacing:.06em;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+@media(max-width:760px){.g-duo-or{gap:5px}.g-or{width:34px;height:34px;font-size:11px}}
 .g-opt{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:24px 14px;cursor:pointer;transition:transform .12s,border-color .12s;font:inherit;color:var(--ink)}
 .g-opt:hover{border-color:var(--b400);transform:translateY(-2px)}
 .g-opt .emoji{font-size:34px;display:block;margin-bottom:10px}
@@ -343,6 +352,16 @@ body.game-on{overflow:hidden}
 .g-rank .item.done .badge{background:var(--b400);color:#fff}
 .g-rank .item.most{border-color:var(--good);opacity:1;cursor:default}
 .g-rank .item.most .badge{background:var(--good);color:#fff}
+/* drag-to-reorder ranking */
+.g-sortlist{display:flex;flex-direction:column;gap:10px}
+.g-sortitem{display:flex;align-items:center;gap:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font:inherit;color:var(--ink)}
+.g-sortitem:hover{border-color:var(--b400)}
+.g-sortitem.dragging{cursor:grabbing;border-color:var(--b400);box-shadow:0 14px 34px rgba(0,0,0,.20);position:relative;z-index:5}
+.g-sortitem .s-rank{width:28px;height:28px;border-radius:50%;background:var(--b400);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.g-sortitem .s-body{flex:1;min-width:0}
+.g-sortitem .s-body .r-ttl{font-weight:600;display:block}
+.g-sortitem .s-body .r-desc{color:var(--muted);font-size:12px;display:block}
+.g-sortitem .s-grip{color:var(--muted);font-size:19px;flex:none;letter-spacing:-2px}
 .g-budget{display:flex;flex-direction:column;gap:9px;text-align:left}
 .g-bud-row{display:flex;align-items:center;gap:11px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px}
 .g-bud-row.z{opacity:.55}
@@ -377,8 +396,10 @@ body.game-on{overflow:hidden}
 .g-tier .row .mtr{height:10px;background:var(--grid);border-radius:5px;overflow:hidden}
 .g-tier .row .mtr>i{display:block;height:100%;border-radius:5px}
 .g-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.g-skip{margin-top:20px}
+.g-skip{margin-top:20px;display:flex;gap:22px;justify-content:center;align-items:center;flex-wrap:wrap}
 .g-skip a{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
+.g-skip .g-backlink{font-weight:600;color:var(--ink2)}
+.g-skip .g-backlink:hover{color:var(--ink)}
 .g-undo{margin-top:12px}
 .g-undo a{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
 .g-rank .item.most{border-color:var(--good)}
@@ -562,7 +583,6 @@ body.podium-on{overflow:hidden}
 <div id="game">
   <div class="g-top">
     <span class="g-title">🎲 Build my priorities</span>
-    <button class="g-close" id="g-back" title="Go back one question" style="visibility:hidden">← Back</button>
     <div class="g-prog"><i id="g-prog-bar"></i></div>
     <button class="g-close" id="g-close">✕ Exit</button>
   </div>
@@ -1437,13 +1457,11 @@ function advance(){
  phase="city";cityPairs=pickCityPairs(3);if(cityPairs.length)return;
  phase="temp";idx=0;
 }
-const skipLink=()=>(phase==="intro"||phase==="finale")?"":`<div class="g-skip"><a id="g-skip">Finish & see results now →</a></div>`;
+const skipLink=()=>(phase==="intro"||phase==="finale")?"":`<div class="g-skip">${hist.length?`<a id="g-skipback" class="g-backlink">← Back</a>`:""}<a id="g-skip">Finish & see results now →</a></div>`;
 
 function screen(){
  const st=document.getElementById("g-stage");
  document.getElementById("g-prog-bar").style.width=(phase==="finale"?100:Math.min(96,answered/total*100))+"%";
- const bk=document.getElementById("g-back");
- if(bk)bk.style.visibility=(hist.length&&phase!=="finale")?"visible":"hidden";
  if(phase==="intro")renderIntro(st);
  else if(phase==="budget")renderBudget(st);
  else if(phase==="triad")renderTriad(st);
@@ -1459,16 +1477,51 @@ function screen(){
  st.scrollTop=0;
 }
 function renderIntro(st){
- st.innerHTML=`<div class="g-wrap">
-  <canvas class="intro-globe" id="introGlobe" width="230" height="230" aria-hidden="true"></canvas>
-  <div class="intro-label" id="introLabel"></div>
-  <div class="g-kicker">A 90-second game</div>
-  <h2 class="g-q">${POOL.length} cities. ${factors.length} things that might matter.</h2>
-  <p class="g-sub">Somewhere down there is the one that fits you — but only you know which of the ${factors.length} things count. A handful of quick calls and I'll find it, podium and all.</p>
-  <div class="g-btns"><button class="g-btn pick" id="g-start" style="max-width:260px">Let's go →</button></div>
- </div>`;
- buildIntroGlobe();
+ st.innerHTML=`<div class="intro-photowall" id="introWall" aria-hidden="true"></div>
+  <div class="intro-veil" aria-hidden="true"></div>
+  <div class="g-wrap intro-over">
+   <div class="g-kicker">A 90-second game</div>
+   <h2 class="g-q">${POOL.length} cities. ${factors.length} things that might matter.</h2>
+   <p class="g-sub">One of them fits you better than all the rest — but only you know which of the ${factors.length} things count. A handful of quick calls and I'll find it, podium and all.</p>
+   <div class="g-btns"><button class="g-btn pick" id="g-start" style="max-width:260px">Let's go →</button></div>
+  </div>`;
+ buildPhotoWall(document.getElementById("introWall"));
  document.getElementById("g-start").onclick=()=>{stopIntroShuffle();next();};
+}
+// A slowly scrolling wall of real city photos behind the intro text — "here's the whole world of options".
+// Colour tiles show instantly (each city's strongest-category hue); photos fade in as Wikimedia resolves
+// them (capped, throttled, reusing the same cache as the detail panel and podium). Each column repeats its
+// sequence twice so a translateY(-50%) loop is seamless.
+function buildPhotoWall(host){
+ if(!host)return;
+ const mobile=matchMedia("(max-width:760px)").matches;
+ const NCOL=mobile?3:5, PER=mobile?6:5, CAP=NCOL*PER;   // load a photo for every distinct tile
+ const pool=[...POOL];
+ for(let i=pool.length-1;i>0;i--){const j=(i*7+3)%(i+1);const t=pool[i];pool[i]=pool[j];pool[j]=t;}   // fixed shuffle (Math.random is unavailable here)
+ const byCity=new Map();
+ for(let c=0;c<NCOL;c++){
+   const col=document.createElement("div");col.className="intro-col"+(c%2?" rev":"");
+   col.style.animationDuration=((mobile?32:40)+c*3)+"s";
+   const seq=[];for(let n=0;n<PER;n++)seq.push(pool[(c*PER+n)%pool.length]);
+   [...seq,...seq].forEach(city=>{
+     const tile=document.createElement("div");tile.className="intro-tile";
+     tile.style.backgroundColor=cssv(CATVARS[introStrongest(city)]);   // backgroundColor (not the `background` shorthand, which would reset background-size:cover)
+     col.appendChild(tile);
+     if(!byCity.has(city))byCity.set(city,[]);byCity.get(city).push(tile);
+   });
+   host.appendChild(col);
+ }
+ const uniq=[...byCity.keys()].slice(0,CAP);let i2=0,active=0;   // cap photo fetches; the rest stay as colour tiles
+ (function pump(){
+   while(active<5 && i2<uniq.length){
+     const city=uniq[i2++];active++;
+     loadCityPhoto(city).then(p=>{active--;
+       const url=p&&(p.big||p.small);
+       if(url&&document.body.contains(host))byCity.get(city).forEach(t=>{t.style.backgroundImage=`url("${url}")`;t.classList.add("on");});
+       pump();
+     }).catch(()=>{active--;pump();});
+   }
+ })();
 }
 // A slowly rotating globe with all 100 cities as glowing dots (coloured by their strongest category),
 // a faint graticule, and a label that tours the front-facing cities — the whole world of options,
@@ -1519,7 +1572,7 @@ function renderBudget(st){
  const BUDGET=10,MAXC=4;
  function rem(){let t=0;cats.forEach(c=>t+=gStars[c.key]);return BUDGET-t;}
  st.innerHTML=`<div class="g-wrap">
-   <div class="g-kicker">Spend your stars</div>
+   <div class="g-kicker" style="color:var(--s4)">⭐ Spend your stars</div>
    <h2 class="g-q">You've got 10 stars. What actually matters?</h2>
    <p class="g-sub">Load up what you care about, starve what you don't. Anything left at zero is dropped entirely.</p>
    <div class="g-budget">${cats.map(ct=>{const cc=catCopy[ct.key];
@@ -1548,28 +1601,52 @@ function renderBudget(st){
  paint();
 }
 function renderTriad(st){
- const keys=triads[idx],order=[];
- function draw(){
-  st.innerHTML=`<div class="g-wrap">
-   <div class="g-kicker">Rank these · set ${idx+1} of ${triads.length}</div>
-   <h2 class="g-q">Tap them in order — most important first.</h2>
-   <p class="g-sub">${order.length?"Great — keep going":"Which of these three matters most to you?"}</p>
-   <div class="g-rank">${keys.map(k=>{const pos=order.indexOf(k),done=pos>=0;
-     return `<button class="item ${done?"done":""}" data-k="${k}"><span class="badge">${done?pos+1:"&nbsp;"}</span><span><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span></button>`;}).join("")}</div>
-   ${order.length?`<div class="g-undo"><a id="g-unpick">↺ Undo that pick</a></div>`:""}
+ const keys=triads[idx];
+ st.innerHTML=`<div class="g-wrap">
+   <div class="g-kicker" style="color:var(--s1)">📊 Rank these · set ${idx+1} of ${triads.length}</div>
+   <h2 class="g-q">Drag them into order.</h2>
+   <p class="g-sub">Most important at the top, least at the bottom — then Next.</p>
+   <div class="g-sortlist" id="g-sortlist">${keys.map((k,i)=>
+     `<div class="g-sortitem" data-k="${k}"><span class="s-rank">${i+1}</span><span class="s-body"><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span><span class="s-grip" aria-hidden="true">⠿</span></div>`).join("")}</div>
+   <div class="g-btns"><button class="g-btn pick" id="tri-go" style="max-width:220px">Next →</button></div>
    ${skipLink()}</div>`;
-  st.querySelectorAll(".item").forEach(el=>el.onclick=()=>{
-   const k=el.dataset.k, at=order.indexOf(k);
-   if(at>=0){order.splice(at);draw();return;}      // tap a ranked item to unrank it and everything after
-   order.push(k);
-   if(order.length===keys.length-1)order.push(keys.find(x=>!order.includes(x)));   // last one is implied
-   if(order.length>=keys.length){for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++)elo(order[i],order[j]);answered++;next();}
-   else draw();
-  });
-  const un=document.getElementById("g-unpick");if(un)un.onclick=e=>{e.preventDefault();order.pop();draw();};
-  const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();pushHist();phase="finale";screen();};
+ makeSortable(document.getElementById("g-sortlist"));
+ document.getElementById("tri-go").onclick=()=>{
+  const order=[...document.querySelectorAll("#g-sortlist .g-sortitem")].map(el=>el.dataset.k);
+  for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++)elo(order[i],order[j]);
+  answered++;next();
+ };
+}
+// A dependency-free vertical sortable that works with mouse AND touch (pointer events).
+// Items carry touch-action:none so a touch-drag reorders the list instead of scrolling the page.
+// On each move we set the drag transform, then swap with a neighbour once its midpoint is crossed,
+// rebaselining startY by the swapped item's height so the drag stays visually continuous.
+function makeSortable(list){
+ if(!list)return;
+ let drag=null,startY=0;
+ const items=()=>[...list.querySelectorAll(".g-sortitem")];
+ const renumber=()=>items().forEach((el,i)=>{el.querySelector(".s-rank").textContent=i+1;});
+ function onMove(e){
+  if(!drag)return; e.preventDefault();
+  drag.style.transform=`translateY(${e.clientY-startY}px)`;
+  const dr=drag.getBoundingClientRect(),dmid=dr.top+dr.height/2;
+  const prev=drag.previousElementSibling,next=drag.nextElementSibling;
+  if(prev){const pr=prev.getBoundingClientRect();if(dmid<pr.top+pr.height/2){list.insertBefore(drag,prev);startY-=pr.height;drag.style.transform=`translateY(${e.clientY-startY}px)`;renumber();return;}}
+  if(next){const nr=next.getBoundingClientRect();if(dmid>nr.top+nr.height/2){list.insertBefore(next,drag);startY+=nr.height;drag.style.transform=`translateY(${e.clientY-startY}px)`;renumber();}}
  }
- draw();
+ function onUp(){
+  if(!drag)return;
+  drag.classList.remove("dragging");drag.style.transform="";drag=null;
+  window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",onUp);
+  renumber();
+ }
+ items().forEach(el=>el.addEventListener("pointerdown",e=>{
+  if(e.button)return;
+  drag=el;startY=e.clientY;el.classList.add("dragging");
+  try{el.setPointerCapture(e.pointerId);}catch(_){}
+  window.addEventListener("pointermove",onMove,{passive:false});
+  window.addEventListener("pointerup",onUp);
+ }));
 }
 function renderCatCard(st){
  const card=catCards[idx],keys=card.keys;
@@ -1607,8 +1684,8 @@ function renderScenario(st){
  const s=scens[idx];
  const opt=(side,cls)=>`<button class="g-opt g-scen" data-side="${cls}"><span class="scen-t">${side.t}</span></button>`;
  st.innerHTML=`<div class="g-wrap">
-  <div class="g-kicker">Would you rather · ${idx+1} of ${scens.length}</div>
-  <h2 class="g-q">Which one is your life?</h2>
+  <div class="g-kicker" style="color:var(--s5)">🎭 Would you rather · ${idx+1} of ${scens.length}</div>
+  <h2 class="g-q">Which sounds more like you?</h2>
   <p class="g-sub">First instinct — there's no right answer, only yours.</p>
   <div class="g-scenwrap">${opt(s.a,"a")}${opt(s.b,"b")}</div>${skipLink()}</div>`;
  st.querySelectorAll(".g-opt").forEach(el=>el.onclick=()=>{
@@ -1629,8 +1706,7 @@ function renderHardlimit(st){
  function paint(){
   const n=gRules.size;
   st.innerHTML=`<div class="g-wrap">
-   <div class="g-kicker">One last thing before the reveal</div>
-   <h2 class="g-q">Anything you'd refuse outright?</h2>
+   <h2 class="g-q">⛔ Deal breakers</h2>
    <p class="g-sub">A dealbreaker rules a city <b>out completely</b> — even one that would otherwise top your list. These match what you just told me matters. Tap any that are true; skip if none.</p>
    <div class="g-dbchips">${chips.map(x=>`<button class="g-dbchip${gRules.has(x.r.id)?" on":""}" data-rule="${x.r.id}" title="${x.r.cap}"><span class="e">${factEmoji[RF[x.r.id]]||"⛔"}</span> ${x.r.lab}</button>`).join("")}</div>
    <div class="g-dbhint">💬 Don't overthink it — you can add or drop dealbreakers any time <b>after the results</b>.</div>
@@ -1649,16 +1725,16 @@ function renderDuel(st){
  const[a,b]=duels[idx];
  const opt=k=>`<button class="g-opt" data-k="${k}"><span class="emoji">${factEmoji[k]}</span><span class="ttl">${flabel(k)}</span><span class="desc">${fdesc[k]}</span></button>`;
  st.innerHTML=`<div class="g-wrap">
-  <div class="g-kicker">Head to head · ${idx+1} of ${duels.length}</div>
+  <div class="g-kicker" style="color:var(--s3)">⚔️ Head to head · ${idx+1} of ${duels.length}</div>
   <h2 class="g-q">Which would you rather have?</h2>
-  <div class="g-duo">${opt(a)}${opt(b)}</div>${skipLink()}</div>`;
+  <div class="g-duo g-duo-or">${opt(a)}<span class="g-or">OR</span>${opt(b)}</div>${skipLink()}</div>`;
  st.querySelectorAll(".g-opt").forEach(el=>el.onclick=()=>{const w=el.dataset.k,l=(w===a?b:a);elo(w,l);answered++;next();});
 }
 function renderCity(st){
  const{A,B}=cityPairs[idx],pred=scoreW(A)>=scoreW(B)?A:B;
  const opt=c=>`<button class="g-opt g-cityopt" data-k="${c.name}"><span class="cityimg" id="ci-${c.cc}-${c.name.replace(/\W/g,'')}"><span class="cityph">📍</span></span><span class="ttl">${c.name}</span><span class="desc">${c.country}</span></button>`;
  st.innerHTML=`<div class="g-wrap">
-  <div class="g-kicker">Gut instinct · ${idx+1} of ${cityPairs.length}</div>
+  <div class="g-kicker" style="color:var(--s2)">📸 Gut instinct · ${idx+1} of ${cityPairs.length}</div>
   <h2 class="g-q">Which one is your life?</h2>
   <p class="g-sub">First instinct. Don't read the labels twice.</p>
   <div class="g-duo">${opt(A)}${opt(B)}</div>${skipLink()}</div>`;
@@ -1693,9 +1769,9 @@ function renderTemp(st){
 function renderFreedom(st){
  const opts=[{v:95,l:"A dealbreaker",s:"Rule those places out"},{v:75,l:"A serious mark against it",s:"Big penalty"},{v:40,l:"A minor concern",s:"Small penalty"},{v:0,l:"Not something I weigh",s:"No effect"}];
  st.innerHTML=`<div class="g-wrap">
-  <div class="g-kicker">Last one</div>
+  <div class="g-kicker" style="color:#d03b3b">⚖️ Freedom &amp; rights</div>
   <h2 class="g-q">A city has great weather and cheap rent — but limited press freedom and weak civil-liberties protections. That's…</h2>
-  <div class="g-list">${opts.map(o=>`<button class="g-chip" data-v="${o.v}">${o.l}<small>${o.s}</small></button>`).join("")}</div></div>`;
+  <div class="g-list">${opts.map(o=>`<button class="g-chip" data-v="${o.v}">${o.l}<small>${o.s}</small></button>`).join("")}</div>${skipLink()}</div>`;
  st.querySelectorAll(".g-chip").forEach(el=>el.onclick=()=>{gGateSev=+el.dataset.v;answered++;next();});
 }
 // Hierarchical allocation. The old version seeded every factor in a category with 45*stars, so a
@@ -1746,9 +1822,9 @@ function renderFinale(st){
 }
 document.getElementById("gameBtn").onclick=start;
 const cta=document.getElementById("gameBtn2");if(cta)cta.onclick=start;
-if(new URLSearchParams(location.search).has("quiz")||location.hash==="#quiz")start();   // ?quiz (or #quiz) opens straight into the game — a shareable "start here" link
+if(new URLSearchParams(location.search).has("quiz")||location.hash==="#quiz")setTimeout(start,0);   // ?quiz (or #quiz) opens straight into the game. Deferred a tick so helpers defined after this IIFE (wikiTitle/fetchCityPhoto, used by the intro photo wall) are initialised first.
 document.getElementById("g-close").onclick=()=>{stopIntroShuffle();document.body.classList.remove("game-on");};
-document.getElementById("g-back").onclick=goBack;
+document.getElementById("g-stage").addEventListener("click",e=>{if(e.target.closest("#g-skipback")){e.preventDefault();goBack();}});   // delegated Back link — survives cards that re-render their own innerHTML
 })();
 
 /* ===================== Podium reveal ===================== */

@@ -141,7 +141,7 @@ Setting 26 sliders by hand is a wall of decisions. The game sets them *for* you 
 ### Rounds
 
 1. **Star budget** — you get 10 stars for 6 categories (max 4 each). Spending them is a forced tradeoff: you can't say "everything matters," and a category left at zero is dropped entirely. The stars seed the cross-category scale. (This replaced an earlier keep-or-toss swipe round, which had no opportunity cost — everyone kept everything, yielding near-zero signal.)
-2. **Triad ranks** — tap three factors in order of importance, drawn from your highest-star categories.
+2. **Triad ranks** — drag three factors into order of importance (a dependency-free pointer-events sortable that works with mouse *and* touch), drawn from your highest-star categories.
 3. **Most & least cards** (MaxDiff) — from four factors spanning different categories, tap the most and least important. One card yields five pairwise comparisons, so coverage grows fast.
 4. **Factor duels** — head-to-heads chosen adaptively to target the closest calls, preferring pairs that *actually trade off in the data* (ratings negatively correlated across cities — sunshine vs. affordability, not clean-air vs. quiet).
 5. **City gut-checks** — "Helsinki or Tokyo?" (see how these are used below).
@@ -149,7 +149,7 @@ Setting 26 sliders by hand is a wall of decisions. The game sets them *for* you 
 7. **Freedom question** — sets the civil-liberties gate severity.
 8. **Hard limits** — the last step before the reveal offers two-to-four **dealbreakers**, *seeded from the weights you just built* (cared about clean air → the "air I wouldn't want to breathe" rule is offered first), because a dealbreaker only makes sense on a dimension you already care about. Opt-in — nothing is pre-armed, so "keep every city visible" stays the default — and the reveal then crowns your winner *among the cities that pass*, so the podium can't hand you a city you'd veto on sight. It also teaches the feature at its most legible moment: right before you see the answer. A speech bubble reminds you the list stays editable afterwards.
 
-The game opens on a **rotating globe** — all 100 cities as dots (coloured by their strongest category), spinning while the label tours them, the whole world of options waiting to learn which is yours. It's a canvas orthographic projection, no libraries.
+The game opens on a **slowly scrolling wall of real city photos** — the whole world of options drifting past behind the text. Colour tiles (each city's strongest-category hue) show instantly; photos fade in as Wikimedia resolves them, reusing the same cache as the detail panel and podium, and each column repeats its sequence so the scroll loops seamlessly.
 
 Then the **podium finale**: your weights are applied, the leaderboard re-ranks, and the top-3 countdown reveals 3rd → 2nd → 1st — confetti, a real photo of your winner, a compact "what I learned about you" profile, and an honesty cue naming any category you barely tested (its sliders sit at seed values). Closing the podium lands you on the re-ranked leaderboard, where a one-time coach nudge points at the three things that make the ranking yours — tap a city, move a slider, set a dealbreaker — and vanishes the moment you do any of them.
 
