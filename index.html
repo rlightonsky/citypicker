@@ -594,6 +594,9 @@ const RULES=[
  {id:"muggy", bit:8,  lab:"Punishing summer humidity",       cap:"summer dew point 21°C or higher",       test:c=>c.dew>=21,        why:"humidity"},
  {id:"price", bit:16, lab:"Over €8,000 per m²",              cap:"typical asking price to buy",           test:c=>c.buy>8000,       why:"price"},
  {id:"unsafe",bit:32, lab:"Feels unsafe",                    cap:"safety index under 50",                 test:c=>c.safety<50,      why:"safety"},
+ {id:"air",   bit:64, lab:"Air I wouldn't want to breathe",  cap:"PM2.5 at or above 22 µg/m³ — WHO calls this unhealthy", test:c=>c.pm25>=22, why:"air quality"},
+ {id:"lang",  bit:128,lab:"Little English spoken",           cap:"you'd have to earn the local language to get by", test:c=>c.english<520, why:"language"},
+ {id:"health",bit:256,lab:"Healthcare I couldn't rely on",   cap:"healthcare index under 60",             test:c=>c.health<60,      why:"healthcare"},
 ];
 let rulesOn=new Set();
 const ruleFails=c=>rulesOn.size?RULES.filter(r=>rulesOn.has(r.id)&&r.test(c)):[];
@@ -1117,8 +1120,9 @@ function refresh(){if(rafPending)return;rafPending=true;requestAnimationFrame(()
 
 // ---- shareable URL state (weights + targets + gate in the hash; no storage, survives copy-paste) ----
 const b36=v=>Math.max(0,Math.min(100,Math.round(v))).toString(36).padStart(2,"0");
+const b36m=v=>Math.max(0,Math.min(1295,Math.round(v))).toString(36).padStart(2,"0");   // rules bitmask needs >100 (9 rules -> up to 511); still 2 chars, and identical to b36 for values <=100 so old links stay valid
 const unb36=s=>parseInt(s,36);
-function stateHash(){return "p2="+factors.map(f=>b36(fw[f.key])).join("")+"."+b36(targets.winterT+20)+"."+b36(band.lo)+"."+b36(band.hi)+"."+b36(gateSev)+"."+b36(rulesMask());}
+function stateHash(){return "p2="+factors.map(f=>b36(fw[f.key])).join("")+"."+b36(targets.winterT+20)+"."+b36(band.lo)+"."+b36(band.hi)+"."+b36(gateSev)+"."+b36m(rulesMask());}
 let DEFHASH;   // hash of the default state, computed at startup before any hash is applied
 function writeHash(){const h=stateHash();try{history.replaceState(null,"",h===DEFHASH?location.pathname+location.search:"#"+h);}catch(_){}}
 function parseState(s){   // "…#p2=<weights>.<winter>.<bandLo>.<bandHi>.<gate>(.<rules>)?" -> state | null
