@@ -1276,7 +1276,7 @@ document.getElementById("mobToggle").onclick=()=>{dismissCoach();const b=documen
 const _openDetails=openDetails; openDetails=function(n){document.body.classList.remove("showweights");document.getElementById("mobToggle").textContent="Weights";_openDetails(n);};
 DEFHASH=stateHash();readHash();
 buildGate();buildRules();buildSliders();updateWeightLabels();renderLB();renderCF();
-setTimeout(showDealbreakerPointer,1600);   // first-visit nudge for people who skip the quiz
+setTimeout(showDealbreakerPointer,1600);   // first-visit nudge for people who skip the quiz (self-guards: bails once the game is on)
 
 /* ===================== Priorities game ===================== */
 (function(){
@@ -1746,6 +1746,7 @@ function renderFinale(st){
 }
 document.getElementById("gameBtn").onclick=start;
 const cta=document.getElementById("gameBtn2");if(cta)cta.onclick=start;
+if(new URLSearchParams(location.search).has("quiz")||location.hash==="#quiz")start();   // ?quiz (or #quiz) opens straight into the game — a shareable "start here" link
 document.getElementById("g-close").onclick=()=>{stopIntroShuffle();document.body.classList.remove("game-on");};
 document.getElementById("g-back").onclick=goBack;
 })();
