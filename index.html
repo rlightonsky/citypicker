@@ -1361,7 +1361,7 @@ function pickDuels(n){
  return out;
 }
 function pickCityPairs(n){
- const cand=[["Helsinki","Tokyo"],["Lisbon","Zurich"],["Barcelona","Singapore"],["Vienna","Malaga"],["Amsterdam","Valencia"],["Berlin","Nice"],["Copenhagen","Rome"],["Munich","Porto"],["Stockholm","Seville"],["Paris","Alicante"]];
+ const cand=[["Helsinki","Tokyo"],["Lisbon","Zurich"],["Barcelona","Singapore"],["Vienna","Malaga"],["Amsterdam","Valencia"],["Berlin","Nice"],["Copenhagen","Rome"],["Munich","Porto"],["Stockholm","Seville"],["Paris","Alicante"],["Reykjavik","Los Angeles"],["Bali","Singapore"],["Rio de Janeiro","Miami"],["Tenerife","Montreal"],["Marrakech","Dubai"]];
  const byName=nm=>cities.find(c=>c.name===nm);
  const scored=cand.map(p=>{const A=byName(p[0]),B=byName(p[1]);if(!A||!B)return null;return{A,B,d:Math.abs(scoreW(A)-scoreW(B))};}).filter(Boolean);
  scored.sort((x,y)=>x.d-y.d);
@@ -1447,7 +1447,7 @@ function renderIntro(st){
  buildIntroGlobe();
  document.getElementById("g-start").onclick=()=>{stopIntroShuffle();next();};
 }
-// A slowly rotating globe with all 75 cities as glowing dots (coloured by their strongest category),
+// A slowly rotating globe with all 100 cities as glowing dots (coloured by their strongest category),
 // a faint graticule, and a label that tours the front-facing cities — the whole world of options,
 // spinning while it waits to learn which one is yours. Canvas orthographic projection, no libraries.
 let introRAF=null,introFeatTimer=null;
@@ -1718,7 +1718,7 @@ document.getElementById("g-back").onclick=goBack;
 })();
 
 /* ===================== Podium reveal ===================== */
-const wikiTitle={"Malaga":"Málaga","Split":"Split, Croatia","Las Palmas":"Las Palmas"};   // disambiguate a couple of titles
+const wikiTitle={"Malaga":"Málaga","Split":"Split, Croatia","Las Palmas":"Las Palmas","Faro":"Faro, Portugal","Krakow":"Kraków","Medellin":"Medellín","Marrakech":"Marrakesh","Reykjavik":"Reykjavík"};   // disambiguate titles + point accented names straight at the article (skip the redirect)
 let podTop=[],podStep=0,winnerPhoto=null,winnerPhotoTried=false;
 let gameFinale=false,finaleInfo=null;   // set by the game when the podium runs as its finale
 function fileFromThumb(u){const p=u.split("/");return decodeURIComponent(p[p.length-2]);}  // .../Name.jpg/330px-Name.jpg -> Name.jpg
