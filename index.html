@@ -395,6 +395,16 @@ body.game-on{overflow:hidden}
 .g-trade .get{border-color:rgba(12,163,12,.35)}
 .g-trade .tarrow{color:var(--muted);font-size:20px}
 @media(max-width:760px){.g-trade{grid-template-columns:1fr;gap:8px}.g-trade .tarrow{transform:rotate(90deg)}}
+/* hard-limits (dealbreakers) card */
+.g-dbchips{display:flex;flex-direction:column;gap:9px;max-width:440px;margin:0 auto}
+.g-dbchip{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:13px 15px;border-radius:13px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-size:14.5px;font-weight:600;cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+.g-dbchip .e{font-size:18px;flex:none;line-height:1}
+.g-dbchip:hover{border-color:rgba(208,59,59,.5)}
+.g-dbchip.on{border-color:#d03b3b;background:rgba(208,59,59,.10);color:#d03b3b}
+.g-dbchip.on::after{content:"✓";margin-left:auto;font-weight:800;font-size:15px}
+.g-dbhint{position:relative;max-width:400px;margin:16px auto 4px;padding:10px 14px;border-radius:12px;background:var(--b100);color:var(--ink2);font-size:12.5px;line-height:1.45;text-align:left}
+.g-dbhint::before{content:"";position:absolute;top:-6px;left:28px;width:12px;height:12px;background:var(--b100);transform:rotate(45deg)}
+@media(max-width:760px){.g-dbchip{font-size:14px;padding:12px 13px}}
 .g-temp{max-width:470px;margin:6px auto 0}
 .g-temp-val{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .g-temp-word{color:var(--ink2);font-size:14px;margin:4px 0 20px;min-height:18px;font-weight:500}
@@ -1301,7 +1311,7 @@ const SCENARIOS=[
 const flabel=k=>{const f=factors.find(x=>x.key===k);return f?f.label.split(" (")[0]:k;};
 const fcatIdx=k=>cats.findIndex(c=>c.key===factors.find(f=>f.key===k).cat);
 
-let W,catAlive,gTargets,gBand,gGateSev,touched,phase,idx,answered,total,triads,duels,cityPairs,gStars,catCards,scens,hist=[];
+let W,catAlive,gTargets,gBand,gGateSev,gRules,touched,phase,idx,answered,total,triads,duels,cityPairs,gStars,catCards,scens,hist=[];
 
 function scoreW(c){let T=0;factors.forEach(f=>T+=W[f.key]);if(!T)T=1;let s=0;factors.forEach(f=>s+=W[f.key]/T*norm(f,c));return s*gateMult(c);}
 function elo(a,b,mult){const K=9*(mult||1),S=30,ea=1/(1+Math.pow(10,(W[b]-W[a])/S));W[a]=Math.max(0,W[a]+K*(1-ea));W[b]=Math.max(0,W[b]-K*(1-ea));touched[a]=(touched[a]||0)+1;touched[b]=(touched[b]||0)+1;}
@@ -1372,18 +1382,18 @@ function start(){
  W={};factors.forEach(f=>W[f.key]=defFW[f.key]);   // pre-budget fallback so an early skip still yields sane bands
  catAlive={};cats.forEach(c=>catAlive[c.key]=true);
  gStars={};cats.forEach(c=>gStars[c.key]=0);
- gTargets=structuredClone(targets);gBand=structuredClone(band);gGateSev=gateSev;touched={};
+ gTargets=structuredClone(targets);gBand=structuredClone(band);gGateSev=gateSev;gRules=new Set();touched={};
  hist=[];
- phase="intro";idx=0;answered=0;total=1+2+3+3+3+3+2+1;   // budget, triads, category cards, duels, scenarios, cities, temps, freedom
+ phase="intro";idx=0;answered=0;total=1+2+3+3+3+3+2+1+1;   // budget, triads, category cards, duels, scenarios, cities, temps, freedom, hard-limits
  document.body.classList.add("game-on");screen();
 }
 // history stack so Back can step through the questions
-function snap(){return JSON.stringify({W,catAlive,gStars,gTargets,gBand,gGateSev,touched,phase,idx,answered,triads,duels,cityPairs,catCards,scens});}
+function snap(){return JSON.stringify({W,catAlive,gStars,gTargets,gBand,gGateSev,gRules:[...gRules],touched,phase,idx,answered,triads,duels,cityPairs,catCards,scens});}
 function pushHist(){hist.push(snap());if(hist.length>40)hist.shift();}
 function goBack(){
  if(!hist.length)return;
  const s=JSON.parse(hist.pop());
- W=s.W;catAlive=s.catAlive;gStars=s.gStars;gTargets=s.gTargets;gBand=s.gBand;gGateSev=s.gGateSev;
+ W=s.W;catAlive=s.catAlive;gStars=s.gStars;gTargets=s.gTargets;gBand=s.gBand;gGateSev=s.gGateSev;gRules=new Set(s.gRules||[]);
  touched=s.touched;phase=s.phase;idx=s.idx;answered=s.answered;
  triads=s.triads;duels=s.duels;cityPairs=s.cityPairs;catCards=s.catCards;scens=s.scens;
  screen();
@@ -1403,7 +1413,8 @@ function next(){
  else if(phase==="city"){idx++;if(idx>=cityPairs.length){phase="temp";idx=0;}}
  else if(phase==="temp"){idx++;if(idx>=2){phase="freedom";idx=0;}}
  else if(phase==="freedom"){phase="regret";idx=0;}
- else if(phase==="regret"){phase="finale";idx=0;}
+ else if(phase==="regret"){phase="hardlimit";idx=0;}
+ else if(phase==="hardlimit"){phase="finale";idx=0;}
  screen();
 }
 // skip forward past any round that has nothing to ask
@@ -1431,6 +1442,7 @@ function screen(){
  else if(phase==="temp")renderTemp(st);
  else if(phase==="freedom")renderFreedom(st);
  else if(phase==="regret")renderRegret(st);
+ else if(phase==="hardlimit")renderHardlimit(st);
  else if(phase==="finale")renderFinale(st);
  const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();pushHist();phase="finale";screen();};
  st.scrollTop=0;
@@ -1613,6 +1625,34 @@ function renderRegret(st){
  document.getElementById("rg-go").onclick=()=>{answered++;next();};
  document.getElementById("rg-back").onclick=goBack;
 }
+function renderHardlimit(st){
+ // Seeded dealbreakers: surface the rules whose underlying factor the player just weighted highest —
+ // a dealbreaker only makes sense on a dimension you already care about. Opt-in only (nothing pre-armed),
+ // so "keep every city visible" stays the default. Selections land in gRules, applied to rulesOn at the finale.
+ const nf=computeFW();
+ const RF={visa:"visa",dark:"gloom",comfy:"comfy",muggy:"dew",price:"buy",unsafe:"safety",air:"pm25",lang:"english",health:"health"};
+ const byW=RULES.map(r=>({r,w:nf[RF[r.id]]||0})).sort((a,b)=>b.w-a.w);
+ let chips=byW.filter(x=>x.w>10).slice(0,4);
+ if(chips.length<3)chips=byW.slice(0,3);   // even a flat profile still gets a few relevant options
+ function paint(){
+  const n=gRules.size;
+  st.innerHTML=`<div class="g-wrap">
+   <div class="g-kicker">One last thing before the reveal</div>
+   <h2 class="g-q">Anything you'd refuse outright?</h2>
+   <p class="g-sub">A dealbreaker rules a city <b>out completely</b> — even one that would otherwise top your list. These match what you just told me matters. Tap any that are true; skip if none.</p>
+   <div class="g-dbchips">${chips.map(x=>`<button class="g-dbchip${gRules.has(x.r.id)?" on":""}" data-rule="${x.r.id}" title="${x.r.cap}"><span class="e">${factEmoji[RF[x.r.id]]||"⛔"}</span> ${x.r.lab}</button>`).join("")}</div>
+   <div class="g-dbhint">💬 Don't overthink it — you can add or drop dealbreakers any time <b>after the results</b>.</div>
+   <div class="g-btns">
+     <button class="g-btn" id="hl-back" style="max-width:140px">← Back</button>
+     <button class="g-btn pick" id="hl-go" style="max-width:290px">${n?`Lock in ${n} & reveal →`:"No hard limits — reveal →"}</button>
+   </div>
+  </div>`;
+  st.querySelectorAll(".g-dbchip").forEach(b=>b.onclick=()=>{const id=b.dataset.rule;gRules.has(id)?gRules.delete(id):gRules.add(id);paint();});
+  document.getElementById("hl-go").onclick=()=>{answered++;next();};
+  document.getElementById("hl-back").onclick=goBack;
+ }
+ paint();
+}
 function renderDuel(st){
  const[a,b]=duels[idx];
  const opt=k=>`<button class="g-opt" data-k="${k}"><span class="emoji">${factEmoji[k]}</span><span class="ttl">${flabel(k)}</span><span class="desc">${fdesc[k]}</span></button>`;
@@ -1708,6 +1748,7 @@ function renderFinale(st){
   tier:sorted.map(f=>({lab:`${factEmoji[f.key]} ${flabel(f.key)}`,w:nf[f.key],v:CATVARS[fcatIdx(f.key)]})),
   cue:weak_.length?`Barely tested: ${weak_.join(", ")} — their sliders sit at seed values, nudge to taste.`:"Every kept category got real testing — these weights are yours.",
  };
+ rulesOn=new Set(gRules);buildRules();   // arm the dealbreakers picked in the hard-limits step, so the reveal (and the leaderboard behind it) respect them
  gameFinale=true;
  openPodium();
 }
@@ -1793,7 +1834,8 @@ function closePodium(){
  document.body.classList.remove("podium-on");
  const wasFinale=gameFinale;
  if(gameFinale){gameFinale=false;document.body.classList.remove("game-on");   // game + podium close together → land on the re-ranked leaderboard
-  const t=document.querySelector('.tab[data-p="lb"]');if(t)t.click();else refresh();}
+  const t=document.querySelector('.tab[data-p="lb"]');if(t)t.click();else refresh();
+  doRefresh();}   // re-rank synchronously: the tab click only schedules an rAF refresh, but the coach (80ms) must pulse the real #1, not the stale pre-quiz board
  if(wasFinale)setTimeout(showCoach,80);   // the podium answers "where?" — the coach says "now it's yours to interrogate"
 }
 function openPodium(){let rk=ranked().filter(r=>!ruleFails(r.c).length);if(rk.length<3)rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
