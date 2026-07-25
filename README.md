@@ -62,7 +62,7 @@ It was rebuilt from monthly climate normals into **four factors that measure gen
 | Factor | What it measures | Why it's separate |
 |---|---|---|
 | **Comfortable months** | how much of the year sits in *your* temperature range | the length and quality of the good season |
-| **Dark months** | months averaging under 4 h of sun a day | **darkness is not the same misery as cold** |
+| **Few dark months** | months averaging under 4 h of sun a day | **darkness is not the same misery as cold** |
 | **Winter character** | the coldest month's average daytime high vs *your* ideal | takes no side: set it cold for proper snowy winters, mild to escape them |
 | **Dry summer air** | measured summer dew point | replaces a subjective 0–100 mugginess guess |
 

@@ -431,7 +431,7 @@ CATS=[
 # rate = plain-language note on what the 0-100% rating measures for each city
 FACTORS=[
  {"key":"comfy","cat":"climate","label":"Comfortable months","dir":"comfy","fmt":"mo","rate":"How much of the year sits in YOUR comfortable temperature range. Each month scores by how close its typical daytime high is to your range — so a short summer and a brutal one both lose. Set the range in the sliders; a narrow range means you're fussy."},
- {"key":"gloom","cat":"climate","label":"Dark months","dir":"low","fmt":"mo","rate":"Months averaging under 4 hours of sun a day. This is the Nordic-winter factor, deliberately measured separately from temperature — darkness and cold are different miseries. 100% = fewest dark months."},
+ {"key":"gloom","cat":"climate","label":"Few dark months","dir":"low","fmt":"mo","rate":"Months averaging under 4 hours of sun a day. This is the Nordic-winter factor, deliberately measured separately from temperature — darkness and cold are different miseries. 100% = fewest dark months."},
  {"key":"winterT","cat":"climate","label":"Winter character","dir":"target","target":3,"tol":12,"fmt":"c","rate":"The coldest month's average daytime high, scored against YOUR ideal winter. Set it cold if you want proper snowy winters, mild if you want to escape them — this factor takes no side."},
  {"key":"dew","cat":"climate","label":"Dry summer air","dir":"low","fmt":"dp","rate":"Measured summer dew point — how sticky the air actually feels. Under 13°C is dry and pleasant, 16-18 sticky, 18-21 oppressive, above 21 punishing. 100% = driest air."},
  {"key":"pm25","cat":"nature","label":"Clean air (PM2.5)","dir":"low","fmt":"n","rate":"Lower fine-particle pollution = better. 100% = cleanest air."},

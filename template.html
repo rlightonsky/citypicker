@@ -388,7 +388,7 @@ body.game-on{overflow:hidden}
 .g-bud-rem{margin:14px 0 4px;color:var(--ink2);font-size:13px}
 @media(max-width:760px){.g-bud-row{padding:7px 8px;gap:7px}.g-bud-info .desc{display:none}.g-bud-ctl{gap:5px}
   .g-bud-ctl .bstars{min-width:42px;font-size:12px}.g-bud-ctl .bstep{width:40px;height:40px;font-size:19px}.g-bud-row .em{font-size:21px}}
-.pod-prof-h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 8px}
+.pod-prof-h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}   /* the profile now sits below the CTA, so it needs its own air above */
 .pod-cue{color:var(--ink2);font-size:12px}
 #pod-profile .g-tier{max-width:430px;margin:0 auto 8px}
 .g-rank .item .r-ttl{font-weight:600;display:block}
@@ -1326,7 +1326,7 @@ const catCopy={
  settle:{emoji:"✈️",ttl:"Connected & easy to settle",desc:"Good flights home, English widely spoken, low visa friction."}
 };
 const factEmoji={comfy:"🌤️",gloom:"🌑",winterT:"❄️",dew:"💧",pm25:"🫁",green:"🌳",nature:"🏞️",resil:"🌍",safety:"🛡️",health:"🏥",transit:"🚇",clean:"🧹",noise:"🔇",openness:"🤝",net:"📶",buy:"🏠",col:"🛒",tax:"🧾",culture:"🎭",pop:"🌃",hub:"✈️",english:"🗣️",visa:"📗",cit:"🛂"};
-const fdesc={comfy:"A long comfortable year",gloom:"No dark winter months",winterT:"Winters the way you like them",dew:"Dry, not sticky, summers",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",net:"Fast, reliable internet",buy:"Cheap to buy a home",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Open to newcomers",cit:"Fast path to citizenship"};
+const fdesc={comfy:"A long comfortable year",gloom:"Reykjavík 7 a year · Lisbon 0",winterT:"Winters the way you like them",dew:"Dry, not sticky, summers",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",net:"Fast, reliable internet",buy:"Cheap to buy a home",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Open to newcomers",cit:"Fast path to citizenship"};
 // Scenario cards: a concrete life instead of a factor name. Every pair is a tradeoff that is
 // genuinely opposed in the data, so there is no free-lunch answer. Sampled 3-4 per playthrough,
 // preferring cards that cover factors the other rounds haven't tested.
@@ -1919,8 +1919,8 @@ function buildPodium(){
    <div class="pod-h" id="pod-h"></div>
    <div class="pod-hero" id="pod-hero"><div class="imgwrap" id="pod-imgwrap"></div></div>
    <div class="pod-stage" id="pod-stage"></div>
-   <div id="pod-profile"></div>
    <div class="pod-prompt"><button class="pod-go" id="pod-go"></button></div>
+   <div id="pod-profile"></div>
  </div>`;
  document.getElementById("pod-close").onclick=closePodium;
  document.getElementById("pod-go").onclick=podAdvance;
