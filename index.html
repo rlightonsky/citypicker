@@ -523,7 +523,7 @@ body.podium-on{overflow:hidden}
 .plinth .pcountry{font-size:11px;opacity:.82}
 .plinth .pscore{font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;margin-top:2px;opacity:.85}
 .plinth .pq{font-size:26px;font-weight:800;opacity:.5}
-.pod-prompt{margin-top:18px}
+.pod-prompt{margin-top:42px}   /* clears the 24px the un-revealed plinths hang below the stage box, so the button never sits on top of the bars */
 .pod-go{padding:12px 24px;border:none;border-radius:11px;font-weight:700;font-size:15px;color:#fff;background:var(--b400);cursor:pointer;font-family:inherit}
 .pod-go:hover{background:var(--b500)}
 .conf{position:absolute;top:-18px;width:8px;height:13px;border-radius:2px;opacity:.9;animation:cfall 2.3s ease-in forwards;z-index:4;pointer-events:none}
@@ -1851,7 +1851,12 @@ document.getElementById("g-stage").addEventListener("mousemove",function(){this.
 })();
 
 /* ===================== Podium reveal ===================== */
-const wikiTitle={"Malaga":"Málaga","Split":"Split, Croatia","Las Palmas":"Las Palmas","Faro":"Faro, Portugal","Krakow":"Kraków","Medellin":"Medellín","Marrakech":"Marrakesh","Reykjavik":"Reykjavík"};   // disambiguate titles + point accented names straight at the article (skip the redirect)
+// Disambiguate titles, point accented names straight at the article (skip the redirect), and route
+// around articles whose lead image is a flag/locator map rather than a photo of the place — the
+// city-state and island entries all hit that: Singapore and Hong Kong lead with their flags, Bali
+// with an Indonesia locator map, and "New York" is a disambiguation page with no image at all.
+const wikiTitle={"Malaga":"Málaga","Split":"Split, Croatia","Las Palmas":"Las Palmas","Faro":"Faro, Portugal","Krakow":"Kraków","Medellin":"Medellín","Marrakech":"Marrakesh","Reykjavik":"Reykjavík",
+ "New York":"New York City","Singapore":"Marina Bay, Singapore","Hong Kong":"Victoria Harbour","Bali":"Denpasar","Tenerife":"Santa Cruz de Tenerife"};
 let podTop=[],podStep=0,winnerPhoto=null,winnerPhotoTried=false;
 let gameFinale=false,finaleInfo=null;   // set by the game when the podium runs as its finale
 function fileFromThumb(u){const p=u.split("/");return decodeURIComponent(p[p.length-2]);}  // .../Name.jpg/330px-Name.jpg -> Name.jpg
