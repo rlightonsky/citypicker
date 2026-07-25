@@ -128,7 +128,7 @@ Three flat tables, all in `build.py`:
 | Everyday Quality of Life | safety, healthcare, public transit, cleanliness, quiet, openness/diversity, good internet |
 | Cost | property price (€/m²), cost of living, low tax burden |
 | Culture & Vibrancy | culture & character, city size/vibrancy |
-| Connectivity & Settling | flight connectivity, English spoken, open to newcomers, fast citizenship path |
+| Connectivity & Settling | flight connectivity, English spoken, easy residency, fast citizenship path |
 
 The data is "good current estimates" — solid enough to rank with, not gospel. The detail panel invites correction.
 
@@ -224,7 +224,7 @@ So the model (`build.py`) and the presentation (`template.html`) are cleanly sep
 - **The tool takes no side on winter.** Wanting a snowy winter and wanting to escape one are both legitimate; winter character is a target you set, with a low default weight, not a direction the model assumes.
 - **Cities are chosen for contrast, not for winning.** Adding only plausible winners would make the leaderboard agree with itself. Dubai, Cairo and Bangkok earn their place by being clearly wrong for most people.
 - **Dealbreakers are a filter, not a penalty.** The civil-liberties gate multiplies scores; dealbreakers deliberately don't. Keeping the score honest is what lets a struck-out row say "was #1 · 68.6" — the cost of a rule should be visible, not silently absorbed into the arithmetic.
-- **No personal constants.** The €700k budget became a plain €/m² price; the passport-specific visa score became a nationality-neutral "open to newcomers"; the REF cities were removed entirely — pin your own.
+- **No personal constants.** The €700k budget became a plain €/m² price; the passport-specific visa score became a nationality-neutral "easy residency" score; the REF cities were removed entirely — pin your own.
 - **The game sets, never locks.** It proposes weights and hands you the sliders; nothing is hidden or final.
 
 ---

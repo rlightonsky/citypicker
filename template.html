@@ -612,6 +612,7 @@ const DATA=/*DATA*/;
 const {cities,cats,factors,defFW,defTargets,defBand,gate,defSev,mapPaths}=DATA;
 const fmt={h:v=>v+" h",c:v=>v+"°C",d:v=>v+"/mo",a:v=>v+"/yr",n:v=>v,s:v=>v+"/10",m:v=>v+" m²",p:v=>v>=1?v+"M":Math.round(v*1000)+"k",y:v=>v+" yr",
   mo:v=>(Math.round(v*10)/10)+" mo",dp:v=>v+"°C dp",eur:v=>"€"+v.toLocaleString()+"/m²",
+  i:v=>v+"/100",ug:v=>v+" µg/m³",   // i = a bounded 0-100 index; ug = fine-particle concentration. Both add the scale the bare number was missing in the detail panel.
   e:v=>v>=700?"native":v>=600?"very high":v>=550?"high":v>=500?"moderate":"low"};
 const factByCat=c=>factors.filter(f=>f.cat===c);
 let fw=structuredClone(defFW), targets=structuredClone(defTargets), band=structuredClone(defBand), gateSev=defSev;
@@ -1326,7 +1327,10 @@ const catCopy={
  settle:{emoji:"✈️",ttl:"Connected & easy to settle",desc:"Good flights home, English widely spoken, low visa friction."}
 };
 const factEmoji={comfy:"🌤️",gloom:"🌑",winterT:"❄️",dew:"💧",pm25:"🫁",green:"🌳",nature:"🏞️",resil:"🌍",safety:"🛡️",health:"🏥",transit:"🚇",clean:"🧹",noise:"🔇",openness:"🤝",net:"📶",buy:"🏠",col:"🛒",tax:"🧾",culture:"🎭",pop:"🌃",hub:"✈️",english:"🗣️",visa:"📗",cit:"🛂"};
-const fdesc={comfy:"A long comfortable year",gloom:"Reykjavík 7 a year · Lisbon 0",winterT:"Winters the way you like them",dew:"Dry, not sticky, summers",pm25:"Clean air to breathe",green:"Lots of green space",nature:"Coast & mountains near",resil:"Climate-resilient",safety:"Feels very safe",health:"Great healthcare",transit:"Excellent public transit",clean:"Clean streets",noise:"Peace & quiet",openness:"Open & diverse",net:"Fast, reliable internet",buy:"Cheap to buy a home",col:"Cheap day-to-day",tax:"Low taxes",culture:"Rich culture & soul",pop:"Big-city energy",hub:"Well-connected airport",english:"English widely spoken",visa:"Open to newcomers",cit:"Fast path to citizenship"};
+// One line per factor, shown on the quiz cards. Deliberately teaches the factor without naming
+// any city — a city named here would prime the player before they ever see the leaderboard.
+// "From X to Y" glosses the two ends of a subjective index; the rest state a unit, threshold or plain fact.
+const fdesc={comfy:"How many months of the year feel pleasantly mild",gloom:"The dark-winter tax — counted apart from the cold",winterT:"How cold and snowy the winters get",dew:"Summer stickiness — under 13°C dry, over 21°C brutal",pm25:"Fine-particle pollution — WHO's safe line is 5 µg/m³",green:"From barely a park to green at every turn",nature:"From concrete-bound to coast-and-mountains close",resil:"Long-term heat, drought and water-stress risk",safety:"From on-edge to completely at ease",health:"From roll-the-dice to quick and dependable",transit:"From car-dependent to leave-the-car-home",clean:"From grimy to spotless streets",noise:"From constant din to silent at night",openness:"How welcoming a place is to foreigners and new arrivals",net:"Real everyday speed — not the plans on paper",buy:"What buying costs, per square metre",col:"Everyday spending — food, transport, bills",tax:"Local personal tax — lighter means more kept",culture:"Soul and scene — not just museum count",pop:"From small-town calm to megacity buzz",hub:"From a trek anywhere to fly-direct",english:"Get by from day one, or earn the language",visa:"From hard-to-stay to straightforward",cit:"Years of residency before a passport"};
 // Scenario cards: a concrete life instead of a factor name. Every pair is a tradeoff that is
 // genuinely opposed in the data, so there is no free-lunch answer. Sampled 3-4 per playthrough,
 // preferring cards that cover factors the other rounds haven't tested.
