@@ -148,7 +148,9 @@ Setting 26 sliders by hand is a wall of decisions. The game sets them *for* you 
 6. **Perfect-day sliders** — drag to what winter should *be* (proper snow through to no winter at all — the question takes no side) and to your idea of a perfect warm day, which sets your comfort range.
 7. **Freedom question** — sets the civil-liberties gate severity.
 
-Then the **podium finale**: your weights are applied, the leaderboard re-ranks, and the top-3 countdown reveals 3rd → 2nd → 1st — confetti, a real photo of your winner, a compact "what I learned about you" profile, and an honesty cue naming any category you barely tested (its sliders sit at seed values). Closing the podium lands you on the re-ranked leaderboard with the sliders live.
+The game opens on a **rotating globe** — all 75 cities as dots (coloured by their strongest category), spinning while the label tours them, the whole world of options waiting to learn which is yours. It's a canvas orthographic projection, no libraries.
+
+Then the **podium finale**: your weights are applied, the leaderboard re-ranks, and the top-3 countdown reveals 3rd → 2nd → 1st — confetti, a real photo of your winner, a compact "what I learned about you" profile, and an honesty cue naming any category you barely tested (its sliders sit at seed values). Closing the podium lands you on the re-ranked leaderboard, where a one-time coach nudge points at the three things that make the ranking yours — tap a city, move a slider, set a dealbreaker — and vanishes the moment you do any of them.
 
 ### The math
 

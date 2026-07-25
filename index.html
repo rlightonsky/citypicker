@@ -259,19 +259,24 @@ body.game-on{overflow:hidden}
 .g-wrap{width:100%;max-width:640px;margin:0 auto;animation:gfade .3s ease}
 @keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .g-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
-/* intro: a tiny live leaderboard that keeps re-ranking itself because it doesn't know you yet */
-.intro-wall{width:100%;max-width:340px;margin:0 auto 22px;display:flex;flex-direction:column;gap:5px}
-.intro-wall .iw{display:grid;grid-template-columns:8px 1fr 78px;gap:10px;align-items:center;
-  padding:7px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);will-change:transform}
-.intro-wall .iw-dot{width:8px;height:8px;border-radius:50%}
-.intro-wall .iw-nm{font-size:13px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.intro-wall .iw-bar{height:7px;background:var(--grid);border-radius:4px;overflow:hidden}
-.intro-wall .iw-bar i{display:block;height:100%;border-radius:4px;transition:width .6s cubic-bezier(.2,.7,.3,1)}
-.intro-wall .iw.flash{animation:iwflash .9s ease-out}
-@keyframes iwflash{0%{background:color-mix(in srgb,var(--b400) 16%,var(--surface));border-color:var(--b400)}
-  60%{background:color-mix(in srgb,var(--b400) 7%,var(--surface))}100%{background:var(--surface);border-color:var(--border)}}
-@media(prefers-reduced-motion:reduce){.intro-wall .iw.flash{animation:none}.intro-wall .iw-bar i{transition:none}}
-@media(max-width:760px){.intro-wall{max-width:300px}}
+/* post-quiz coach nudge */
+#coachBar{display:none;margin:0 0 12px}
+#coachBar.show{display:block;animation:coachin .4s ease}
+@keyframes coachin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.coach{position:relative;border:1px solid var(--b400);background:color-mix(in srgb,var(--b400) 8%,var(--surface));border-radius:11px;padding:13px 15px}
+.coach-x{position:absolute;top:9px;right:9px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:4px}
+.coach-x:hover{color:var(--ink)}
+.coach-h{font-weight:650;font-size:14px;margin-bottom:9px;padding-right:20px}
+.coach-hints{display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.coach-hints b{color:var(--ink);font-weight:600}
+.coach-hints u{text-decoration:none;background:color-mix(in srgb,var(--b400) 16%,transparent);border-radius:4px;padding:0 4px}
+@keyframes coachpulse{0%,100%{box-shadow:inset 0 0 0 0 transparent}50%{box-shadow:inset 0 0 0 2px var(--b400)}}
+.lb-row.coach-pulse{animation:coachpulse 1.5s ease-in-out 3}
+@media(prefers-reduced-motion:reduce){.lb-row.coach-pulse{animation:none}#coachBar.show{animation:none}}
+/* intro: a rotating globe of all the cities, waiting to learn which is yours */
+.intro-globe{display:block;width:230px;height:230px;margin:0 auto 2px}
+.intro-label{height:17px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:18px;transition:opacity .2s;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.intro-globe{width:188px;height:188px}.intro-label{margin-bottom:14px}}
 .g-q{font-size:22px;font-weight:650;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
 .g-sub{color:var(--ink2);font-size:13.5px;margin-bottom:22px}
 .g-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px 24px;box-shadow:0 12px 40px rgba(0,0,0,.08);touch-action:none;user-select:none;cursor:grab}
@@ -486,6 +491,7 @@ body.podium-on{overflow:hidden}
       <div class="legend" id="lbLegend" style="margin:0 0 10px"></div>
       <button id="stressBtn" class="stress-cta" title="Jitter all your weights ±30% many times and see how often the ranking holds">🧪 How solid is this ranking?</button>
       <div id="stressBox"></div>
+      <div id="coachBar"></div>
       <div id="dbSummary" role="status"></div>
       <div class="card" id="lb"></div>
     </div>
@@ -611,7 +617,7 @@ function buildRules(){
      <div class="db-cap">Rules never change a score — they rule cities out. Ruled-out cities stay visible, dimmed, with the reason and the rank they would have held.</div>
    </div>`;
   document.getElementById("dbPill").onclick=()=>{box.classList.toggle("open");buildRules();};
-  box.querySelectorAll(".db-chip").forEach(b=>b.onclick=()=>{const id=b.dataset.rule;rulesOn.has(id)?rulesOn.delete(id):rulesOn.add(id);buildRules();refresh();});
+  box.querySelectorAll(".db-chip").forEach(b=>b.onclick=()=>{dismissCoach();const id=b.dataset.rule;rulesOn.has(id)?rulesOn.delete(id):rulesOn.add(id);buildRules();refresh();});
 }
 function catScore(c,ck){const fs=factByCat(ck);let num=0,den=0;fs.forEach(f=>{const w=eff(f);num+=w*norm(f,c);den+=w;});return den?num/den:0;}  // ungated quality-in-category
 function baseScore(c){const T=totalW();let s=0;factors.forEach(f=>s+=eff(f)/T*norm(f,c));return s;}
@@ -634,7 +640,7 @@ function buildGate(){
   box.innerHTML=`<div class="gate-title"><span>⚖ Civil-liberties gate</span><span id="gate-sev">${sevWord(gateSev)}</span></div>
     <input type="range" min="0" max="100" value="${gateSev}" id="gateSevInput" aria-label="Civil-liberties gate severity">
     <div class="cap">A pass/fail dealbreaker, not an importance slider. Free societies pass with no effect; unfree ones (Singapore, Turkey, Georgia…) get their whole score multiplied down. Left = ignore · right = near-disqualifying.</div>`;
-  box.querySelector("#gateSevInput").oninput=e=>{gateSev=+e.target.value;document.getElementById("gate-sev").textContent=sevWord(gateSev);refresh();};
+  box.querySelector("#gateSevInput").oninput=e=>{dismissCoach();gateSev=+e.target.value;document.getElementById("gate-sev").textContent=sevWord(gateSev);refresh();};
 }
 function buildSliders(){
   const box=document.getElementById("sliders");box.innerHTML="";
@@ -655,10 +661,10 @@ function buildSliders(){
     d.querySelector(".cat-head").onclick=e=>{if(e.target.tagName!=="INPUT")d.classList.toggle("open");};
     box.appendChild(d);
   });
-  box.querySelectorAll("input[data-fw]").forEach(i=>i.oninput=e=>{fw[e.target.dataset.fw]=+e.target.value;refresh();});
+  box.querySelectorAll("input[data-fw]").forEach(i=>i.oninput=e=>{dismissCoach();fw[e.target.dataset.fw]=+e.target.value;refresh();});
   box.querySelectorAll("input[data-tgt]").forEach(i=>i.oninput=e=>{const v=+e.target.value;if(!isNaN(v)){targets[e.target.dataset.tgt]=v;refresh();}});
   box.querySelectorAll("input[data-band]").forEach(i=>i.oninput=e=>{
-    const v=+e.target.value;if(isNaN(v))return;
+    dismissCoach();const v=+e.target.value;if(isNaN(v))return;
     band[e.target.dataset.band]=v;
     if(band.hi<band.lo+1)band[e.target.dataset.band==="lo"?"hi":"lo"]=e.target.dataset.band==="lo"?band.lo+1:band.hi-1;
     updateBandNote();refresh();});
@@ -1067,6 +1073,7 @@ function renderDetailPhoto(name){
   }
 }
 function openDetails(name){
+  dismissCoach();
   const c=cities.find(x=>x.name===name);detailCity=name;
   if(detailPhotoCity!==name){detailPhotoCity=name;renderDetailPhoto(name);}   // only touch the photo when the city actually changes, not on every weight-refresh
   const rk=ranked(),pos=rk.findIndex(r=>r.c.name===name)+1,tot=(scoreOf(c)*100).toFixed(1);
@@ -1107,6 +1114,26 @@ function openDetails(name){
 }
 function closeDetails(){document.body.classList.remove("showdetail");detailCity=null;detailPhotoCity=null;const hp=document.getElementById("detailsPhoto");if(hp){hp.className="";hp.innerHTML="";}}
 
+// ---- post-quiz coach: turn the podium's dead-end into an invitation to explore ----
+// The finale answers "which city?" — but people then think they're done. This nudges the three
+// things that make the ranking theirs, worded for the device, and vanishes the moment they act.
+let coachOn=false;
+function dismissCoach(){if(!coachOn)return;coachOn=false;const b=document.getElementById("coachBar");if(b){b.classList.remove("show");b.innerHTML="";}
+  document.querySelectorAll(".lb-row.coach-pulse").forEach(r=>r.classList.remove("coach-pulse"));}
+function showCoach(){
+ const bar=document.getElementById("coachBar");if(!bar)return;
+ const mob=matchMedia("(max-width:760px)").matches;
+ bar.innerHTML=`<div class="coach"><button class="coach-x" id="coachX" aria-label="Dismiss">✕</button>
+   <div class="coach-h">That's the model's pick — now make it yours.</div>
+   <div class="coach-hints">
+     <span><b>👆 ${mob?"Tap":"Click"} any city</b> for its full story — photo, the year month-by-month, and why it lands where it does.</span>
+     <span><b>🎚️ ${mob?"Open <u>Weights</u>":"Nudge a slider"}</b> and watch the whole board re-rank live.</span>
+     <span><b>⛔ Add a dealbreaker</b> to rule places out — the ones you'd never move to, gone in a tap.</span>
+   </div></div>`;
+ bar.classList.add("show");coachOn=true;
+ document.getElementById("coachX").onclick=dismissCoach;
+ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const r1=document.querySelector("#lb .lb-row");if(r1){r1.classList.add("coach-pulse");}}
+}
 // ---- misc ----
 const tip=document.getElementById("tip");
 function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-250))+"px";tip.style.top=Math.min(e.clientY+14,innerHeight-72)+"px";}
@@ -1146,6 +1173,7 @@ document.getElementById("shareBtn").onclick=()=>{
   else prompt("Copy this link:",location.href);
 };
 document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{
+  if(t.dataset.p!=="lb")dismissCoach();   // exploring another view counts; the programmatic land-on-lb during finale doesn't
   document.querySelectorAll(".tab").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-selected","false");});t.classList.add("active");t.setAttribute("aria-selected","true");
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
   tab=t.dataset.p;document.getElementById("p-"+tab).classList.add("active");refresh();};
@@ -1154,7 +1182,7 @@ function resetAll(){fw=structuredClone(defFW);targets=structuredClone(defTargets
 document.getElementById("resetBtn").onclick=resetAll;
 document.getElementById("resetBtn2").onclick=resetAll;   // mobile: Reset lives in the weights drawer
 document.getElementById("themeBtn").onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";cssvCache={};refresh();};
-document.getElementById("mobToggle").onclick=()=>{const b=document.body,on=b.classList.toggle("showweights");document.getElementById("mobToggle").textContent=on?"✕ Done":"Weights";};
+document.getElementById("mobToggle").onclick=()=>{dismissCoach();const b=document.body,on=b.classList.toggle("showweights");document.getElementById("mobToggle").textContent=on?"✕ Done":"Weights";};
 // on phones, close the weights drawer when a city is opened
 const _openDetails=openDetails; openDetails=function(n){document.body.classList.remove("showweights");document.getElementById("mobToggle").textContent="Weights";_openDetails(n);};
 DEFHASH=stateHash();readHash();
@@ -1342,52 +1370,58 @@ function screen(){
 }
 function renderIntro(st){
  st.innerHTML=`<div class="g-wrap">
-  <div class="intro-wall" id="introWall" aria-hidden="true"></div>
+  <canvas class="intro-globe" id="introGlobe" width="230" height="230" aria-hidden="true"></canvas>
+  <div class="intro-label" id="introLabel"></div>
   <div class="g-kicker">A 90-second game</div>
   <h2 class="g-q">${POOL.length} cities. ${factors.length} things that might matter.</h2>
-  <p class="g-sub">Right now that ranking is meaningless — it keeps reshuffling because it doesn't know you yet. Spend a star budget, make some gut calls, and it will.</p>
+  <p class="g-sub">Somewhere down there is the one that fits you — but only you know which of the ${factors.length} things count. A handful of quick calls and I'll find it, podium and all.</p>
   <div class="g-btns"><button class="g-btn pick" id="g-start" style="max-width:260px">Let's go →</button></div>
  </div>`;
- buildIntroWall();
+ buildIntroGlobe();
  document.getElementById("g-start").onclick=()=>{stopIntroShuffle();next();};
 }
-// A tiny live leaderboard that keeps re-ranking itself under random priorities — the restlessness
-// IS the premise: the order is meaningless until you say what matters. Vertical single-column FLIP,
-// the same technique the real leaderboard uses, so it never overlaps.
-let introTimer=null,introNodes=null;
-const ROWS=7;
-function stopIntroShuffle(){if(introTimer){clearInterval(introTimer);introTimer=null;}}
-function randScore(){const w={};let T=0;factors.forEach(f=>{w[f.key]=Math.random()**2*100;T+=w[f.key];});T=T||1;
- const sc={};POOL.forEach(c=>{let s=0;factors.forEach(f=>{if(w[f.key])s+=w[f.key]/T*norm(f,c);});sc[c.name]=s*gateMult(c);});return sc;}
+// A slowly rotating globe with all 75 cities as glowing dots (coloured by their strongest category),
+// a faint graticule, and a label that tours the front-facing cities — the whole world of options,
+// spinning while it waits to learn which one is yours. Canvas orthographic projection, no libraries.
+let introRAF=null,introFeatTimer=null;
 const introStrongest=c=>{let bi=0,bv=-1;cats.forEach((ct,i)=>{const v=catScore(c,ct.key);if(v>bv){bv=v;bi=i;}});return bi;};
-function buildIntroWall(){
- // Eight fixed row SLOTS. Each tick re-ranks the cities and repaints each slot's occupant. The bars
- // slide (CSS width transition) and any slot whose city changed flashes — no node reordering, so the
- // animation cannot leave residue. Robust beats clever.
- const wall=document.getElementById("introWall");if(!wall)return;
- wall.innerHTML="";introNodes=[];
- for(let i=0;i<ROWS;i++){const el=document.createElement("div");el.className="iw";
-   el.innerHTML=`<span class="iw-dot"></span><span class="iw-nm"></span><span class="iw-bar"><i></i></span>`;
-   wall.appendChild(el);introNodes.push({el,city:null});}
- paintIntro();
- if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- stopIntroShuffle();
- introTimer=setInterval(paintIntro,1500);
-}
-function paintIntro(){
- const wall=document.getElementById("introWall");
- if(!wall||!introNodes||!document.body.classList.contains("game-on"))return stopIntroShuffle();
- const co=CATVARS.map(cssv),sc=randScore();
- const order=[...POOL].sort((a,b)=>sc[b.name]-sc[a.name]).slice(0,ROWS);
- order.forEach((c,i)=>{const slot=introNodes[i],changed=slot.city!==c.name,col=co[introStrongest(c)];
-   const bar=slot.el.querySelector("i");
-   bar.style.background=col;bar.style.width=(38+sc[c.name]*95).toFixed(0)+"%";
-   if(changed){
-     slot.el.querySelector(".iw-dot").style.background=col;
-     slot.el.querySelector(".iw-nm").textContent=c.name;
-     slot.city=c.name;
-     slot.el.classList.remove("flash");void slot.el.offsetWidth;slot.el.classList.add("flash");
-   }
+function stopIntroShuffle(){if(introRAF){cancelAnimationFrame(introRAF);introRAF=null;}if(introFeatTimer){clearInterval(introFeatTimer);introFeatTimer=null;}}
+function buildIntroGlobe(){
+ const cv=document.getElementById("introGlobe");if(!cv)return;
+ const lbl=document.getElementById("introLabel"),ctx=cv.getContext("2d");
+ const co=CATVARS.map(cssv),grid=cssv("--axis")||cssv("--grid"),sea=cssv("--sea")||cssv("--plane");
+ const pts=POOL.map(c=>({c,lat:c.lat*Math.PI/180,lon:c.lon*Math.PI/180,col:co[introStrongest(c)]}));
+ const TILT=23.5*Math.PI/180,cosT=Math.cos(TILT),sinT=Math.sin(TILT);
+ let rot=Math.PI*0.15,feat=null,featA=0,W=0,H=0;
+ function size(){const dpr=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;
+   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+ const proj=(lat,lon)=>{const x=Math.cos(lat)*Math.sin(lon),y0=Math.sin(lat),z0=Math.cos(lat)*Math.cos(lon);
+   return{x,y:y0*cosT-z0*sinT,z:y0*sinT+z0*cosT};};
+ function pickFeat(){let best=null,bs=-2;pts.forEach(p=>{const q=proj(p.lat,p.lon+rot);if(q.z<=0.15)return;
+   const cen=q.z-0.4*Math.hypot(q.x,q.y);if(cen>bs){bs=cen;best=p;}});if(best&&best!==feat){feat=best;featA=0;
+   if(lbl){lbl.style.opacity=0;setTimeout(()=>{if(feat){lbl.textContent=feat.c.name+" · "+feat.c.country;lbl.style.opacity=1;}},170);}}}
+ function draw(){const cx=W/2,cy=H/2,R=Math.min(W,H)/2-5;
+   ctx.clearRect(0,0,W,H);
+   ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fillStyle=sea;ctx.globalAlpha=.45;ctx.fill();ctx.globalAlpha=1;
+   ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.globalAlpha=.5;
+   const line=(pfn)=>{ctx.beginPath();let on=false;for(let t=0;t<=360;t+=5){const q=pfn(t);if(q.z>0){const sx=cx+q.x*R,sy=cy-q.y*R;on?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);on=true;}else on=false;}ctx.stroke();};
+   for(let la=-60;la<=60;la+=30)line(t=>proj(la*Math.PI/180,t*Math.PI/180+rot));
+   for(let lo=0;lo<180;lo+=30)line(t=>proj((t-90)*Math.PI/180,lo*Math.PI/180+rot));
+   ctx.globalAlpha=1;
+   const drawn=pts.map(p=>({p,q:proj(p.lat,p.lon+rot)})).filter(d=>d.q.z>-.05).sort((a,b)=>a.q.z-b.q.z);
+   drawn.forEach(({p,q})=>{const f=Math.max(0,q.z),sx=cx+q.x*R,sy=cy-q.y*R,r=1.3+f*2.3;
+     ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fillStyle=p.col;ctx.globalAlpha=.22+f*.78;ctx.fill();
+     if(p===feat&&q.z>0){ctx.globalAlpha=featA*.85;ctx.strokeStyle=p.col;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(sx,sy,r+4.5,0,7);ctx.stroke();}});
+   ctx.globalAlpha=1;}
+ size();pickFeat();if(lbl&&feat)lbl.textContent=feat.c.name+" · "+feat.c.country;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){draw();return;}
+ introFeatTimer=setInterval(pickFeat,1600);
+ let last=null;
+ introRAF=requestAnimationFrame(function loop(t){   // kick off via rAF so t is always a real timestamp — a self-call would pass undefined, making dt NaN and rot NaN on frame 1
+   if(!document.body.contains(cv)||!document.body.classList.contains("game-on"))return stopIntroShuffle();
+   if(last==null)last=t;const dt=Math.min(.05,(t-last)/1000);last=t;
+   rot+=dt*0.32;featA=Math.min(1,featA+dt*2.4);draw();
+   introRAF=requestAnimationFrame(loop);
  });
 }
 function renderBudget(st){
@@ -1660,7 +1694,7 @@ function renderPodium(){
   if(el.dataset.rev!==String(revealed)){el.dataset.rev=String(revealed);el.innerHTML=plinthInner(medal,c,revealed);}
   el.classList.toggle("show",revealed);});
  const heads=[gameFinale?"Your answers point somewhere. Ready?":"Ready? Tap to count them down.","🥉 In third place…","🥈 The runner-up…","🥇 And your winner is…"];
- const btns=["Reveal 3rd place →","Reveal 2nd place →","Reveal the winner →",gameFinale?"Fine-tune my sliders →":"🎉 Done"];
+ const btns=["Reveal 3rd place →","Reveal 2nd place →","Reveal the winner →",gameFinale?"See the full leaderboard →":"🎉 Done"];
  document.getElementById("pod-h").textContent=heads[Math.min(podStep,3)];
  document.getElementById("pod-go").textContent=btns[Math.min(podStep,3)];
  const prof=document.getElementById("pod-profile");
@@ -1690,8 +1724,10 @@ function buildPodium(){
 function podAdvance(){if(podStep>=3){closePodium();return;}podStep++;renderPodium();if(podStep===3){const card=document.getElementById("pod-card");if(card)podConfetti(card);}}
 function closePodium(){
  document.body.classList.remove("podium-on");
+ const wasFinale=gameFinale;
  if(gameFinale){gameFinale=false;document.body.classList.remove("game-on");   // game + podium close together → land on the re-ranked leaderboard
   const t=document.querySelector('.tab[data-p="lb"]');if(t)t.click();else refresh();}
+ if(wasFinale)setTimeout(showCoach,80);   // the podium answers "where?" — the coach says "now it's yours to interrogate"
 }
 function openPodium(){let rk=ranked().filter(r=>!ruleFails(r.c).length);if(rk.length<3)rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
 </script>
