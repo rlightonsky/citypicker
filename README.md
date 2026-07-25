@@ -4,7 +4,7 @@
 
 Live: **https://rlightonsky.github.io/citypicker/**
 
-CityPicker rates **75 cities across every inhabited continent** on 24 factors, lets you weight each one by how much *you* care about it, and re-ranks everything live as you tune it. It's built as a **comparison** tool, not an answer machine: every city stays on screen, including the ones you'd never move to, because contrast is how you find out what you actually want.
+CityPicker rates **100 cities across every inhabited continent** on 24 factors, lets you weight each one by how much *you* care about it, and re-ranks everything live as you tune it. It's built as a **comparison** tool, not an answer machine: every city stays on screen, including the ones you'd never move to, because contrast is how you find out what you actually want.
 
 ---
 
@@ -12,7 +12,7 @@ CityPicker rates **75 cities across every inhabited continent** on 24 factors, l
 
 It started as a personal decision aid — *where should I move to escape dark Nordic winters?* — but nothing about that situation is baked in any more. No assumed passport, no assumed budget, no reference cities. What's left is a general instrument that starts from neutral defaults; a personal answer is just a set of weights, and **a set of weights is just a URL you can bookmark and share.**
 
-The city list follows the same principle. Cities are chosen to **span the space** — climate, cost, size, governance, continent — not to be plausible winners. Dubai, Cairo and Bangkok are in there precisely because they'll rank badly for most people: a ranking only means something if you can see what it rejected.
+The city list follows the same principle, in a roughly **two-thirds / one-third** mix. Two-thirds are **realistic contenders** — established relocation magnets where people like this tool's user actually move (which is why Spain has eight cities and some countries have none: seats are earned by real optionality, not handed out one-per-flag). The other third are deliberate **contrast anchors** chosen to span the space — Delhi, Shanghai, Lagos and Doha are in there precisely because they'll rank badly for most people: a ranking only means something if you can see what it rejected. Europe is weighted most heavily (~60%) not by fiat but because, for an open newcomer, it's where the realistic contenders cluster.
 
 ### Three layers, kept separate
 
@@ -110,8 +110,8 @@ The **severity** (how hard a failure bites) is user-adjustable. At the default, 
 
 Three flat tables, all in `build.py`:
 
-- **Cities** — 75 rows on every inhabited continent, chosen to span the space rather than to win. Each carries coordinates, a hemisphere flag, **12 monthly average daily highs**, **12 monthly sunshine totals**, a summer dew point, price €/m², population, a freedom score, and the raw values behind every factor.
-  - **Seasons are hemisphere-aware.** Six cities are southern (Sydney, Melbourne, Auckland, Cape Town, Buenos Aires, Santiago). Winter-solstice daylight flips declination by hemisphere, and the dark-season figure takes each city's own four darkest months. Get this wrong and Sydney reports a 17 °C summer and midwinter days longer than midsummer Stockholm.
+- **Cities** — 100 rows on every inhabited continent, a mix of realistic relocation magnets and deliberate contrast anchors. Each carries coordinates, a hemisphere flag, **12 monthly average daily highs**, **12 monthly sunshine totals**, a summer dew point, price €/m², population, a freedom score, and the raw values behind every factor.
+  - **Seasons are hemisphere-aware.** Ten cities are southern (Sydney, Melbourne, Auckland, Cape Town, Buenos Aires, Santiago, Rio de Janeiro, Johannesburg, Bali and Jakarta). Winter-solstice daylight flips declination by hemisphere, and the dark-season figure takes each city's own four darkest months. Get this wrong and Sydney reports a 17 °C summer and midwinter days longer than midsummer Stockholm.
 - **Categories** — six groups, used only for coloring and the composition bars:
   1. **Climate**
   2. **Nature & Environment**
@@ -148,7 +148,7 @@ Setting 26 sliders by hand is a wall of decisions. The game sets them *for* you 
 6. **Perfect-day sliders** — drag to what winter should *be* (proper snow through to no winter at all — the question takes no side) and to your idea of a perfect warm day, which sets your comfort range.
 7. **Freedom question** — sets the civil-liberties gate severity.
 
-The game opens on a **rotating globe** — all 75 cities as dots (coloured by their strongest category), spinning while the label tours them, the whole world of options waiting to learn which is yours. It's a canvas orthographic projection, no libraries.
+The game opens on a **rotating globe** — all 100 cities as dots (coloured by their strongest category), spinning while the label tours them, the whole world of options waiting to learn which is yours. It's a canvas orthographic projection, no libraries.
 
 Then the **podium finale**: your weights are applied, the leaderboard re-ranks, and the top-3 countdown reveals 3rd → 2nd → 1st — confetti, a real photo of your winner, a compact "what I learned about you" profile, and an honesty cue naming any category you barely tested (its sliders sit at seed values). Closing the podium lands you on the re-ranked leaderboard, where a one-time coach nudge points at the three things that make the ranking yours — tap a city, move a slider, set a dealbreaker — and vanishes the moment you do any of them.
 
@@ -175,7 +175,7 @@ So the city duels were given the job the math supports: the factor rounds build 
 
 Two places show a **real photo of the city**: the top of the per-city detail panel (click any city), and the podium winner card. Both pull from the same live Wikimedia fetch and the same in-memory cache — so viewing a city's photo warms it for the podium and vice versa, and no city is ever fetched twice.
 
-Photos are fetched live rather than baked into the file (embedding 75 photos would balloon it into the megabytes). Getting a crisp, hotlinkable image took care:
+Photos are fetched live rather than baked into the file (embedding 100 photos would balloon it into the megabytes). Getting a crisp, hotlinkable image took care:
 
 - Wikipedia's page-summary API gives a small (~330px) lead image and the file name.
 - Arbitrary on-demand thumbnail resizes are **blocked** for hotlinking, so upscaling the small URL 404s.
