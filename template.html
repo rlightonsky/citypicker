@@ -277,6 +277,11 @@ body.game-on{overflow:hidden}
 .g-close{cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 10px;font:inherit}
 .g-close:hover{border-color:var(--axis)}
 .g-stage{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+/* while a card has just swapped in (nohover), neutralise :hover so the element under a stationary/tapped cursor doesn't look pre-selected */
+.g-stage.nohover .g-opt:hover{border-color:var(--border);transform:none}
+.g-stage.nohover .g-sortitem:hover,.g-stage.nohover .g-rank .item:hover,.g-stage.nohover .g-chip:hover,.g-stage.nohover .g-dbchip:not(.on):hover,.g-stage.nohover .g-btn:hover,.g-stage.nohover .g-bud-ctl .bstep:hover{border-color:var(--border)}
+.g-stage.nohover .g-rank.mode-drop .item:hover{border-color:rgba(208,59,59,.28);background:var(--surface)}
+.g-stage.nohover .g-rank .item.picked:hover{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
 .g-wrap{width:100%;max-width:640px;margin:0 auto;animation:gfade .3s ease}
 @keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .g-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
@@ -319,6 +324,12 @@ body.game-on{overflow:hidden}
 .intro-over{position:relative;z-index:2}
 @media(prefers-reduced-motion:reduce){.intro-col{animation:none}}
 @media(max-width:760px){.intro-photowall{gap:7px;padding:7px}.intro-col{gap:7px}}
+/* mobile: bring the question cards higher and make the section kicker a touch bigger */
+@media(max-width:760px){
+  .g-stage{justify-content:flex-start;padding-top:26px}
+  .g-stage:has(.intro-photowall){justify-content:center;padding-top:16px}
+  .g-kicker{font-size:13.5px;letter-spacing:.05em;margin-bottom:12px}
+}
 .g-q{font-size:22px;font-weight:650;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
 .g-sub{color:var(--ink2);font-size:13.5px;margin-bottom:22px}
 .g-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px 24px;box-shadow:0 12px 40px rgba(0,0,0,.08);touch-action:none;user-select:none;cursor:grab}
@@ -415,6 +426,12 @@ body.game-on{overflow:hidden}
 .g-keep:hover .chg{color:var(--ink2)}
 .g-rank.mode-drop .item{border-color:rgba(208,59,59,.28)}
 .g-rank.mode-drop .item:hover{border-color:#d03b3b;background:color-mix(in srgb,#d03b3b 7%,var(--surface))}
+.g-rank .item .i-body{flex:1;min-width:0}
+/* the locked "matters most" pick on step 2: same box, green + opaque + selected */
+.g-rank .item.picked,.g-rank.mode-drop .item.picked,.g-rank.mode-drop .item.picked:hover{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface));cursor:pointer}
+.g-rank .item.picked .r-desc{color:var(--good);font-weight:600}
+.g-rank .item.picked .chg{margin-left:auto;flex:none;padding-left:12px;color:var(--muted);font-size:12px;text-decoration:underline}
+.g-rank .item.picked:hover .chg{color:var(--ink2)}
 @media(max-width:760px){.g-catchip{font-size:12.5px;padding:6px 12px}.g-catchip .ce{font-size:18px}}
 /* scenario cards */
 .g-scenwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
@@ -1475,6 +1492,7 @@ function screen(){
  else if(phase==="finale")renderFinale(st);
  const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();pushHist();phase="finale";screen();};
  st.scrollTop=0;
+ st.classList.add("nohover");   // suppress :hover on the element under a stationary cursor right after a card swaps in — cleared on the next real mouse move (and never cleared on touch, so a tapped option can't stick "selected")
 }
 function renderIntro(st){
  st.innerHTML=`<div class="intro-photowall" id="introWall" aria-hidden="true"></div>
@@ -1655,19 +1673,24 @@ function renderCatCard(st){
  function draw(){
   // two visually distinct steps — a fast tapper must not sail through the second one still
   // picking favourites, so step 2 changes colour, verb and the whole list's treatment
+  // Step 1: pick most. Step 2: pick least — the SAME list stays put, the "most" pick locked
+  // as a green, opaque box (tap it to change), so both steps read as the identical four choices.
   const drop=!!most;
   st.innerHTML=`<div class="g-wrap">
    <div class="g-catchip" style="background:color-mix(in srgb,var(${cv}) 15%,var(--surface));border-color:var(${cv})">
      <span class="ce">${cc.emoji||""}</span><span class="ct">${card.label}</span>
      <span class="cstep">${drop?"2 of 2":"1 of 2"}</span>
    </div>
-   <h2 class="g-q${drop?" q-drop":""}">${drop?"Now the hard part. Which would you <u>give up</u>?":"Which of these matters most?"}</h2>
-   ${drop?`<button class="g-keep" id="g-unkeep">✓ Keeping <b>${flabel(most)}</b><span class="chg">change</span></button>`:""}
-   <div class="g-rank${drop?" mode-drop":""}">${keys.filter(k=>k!==most).map(k=>
-     `<button class="item" data-k="${k}"><span><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span></button>`).join("")}</div>
+   <h2 class="g-q${drop?" q-drop":""}">${drop?"Which matters <u>least</u>?":"Which of these matters most?"}</h2>
+   <div class="g-rank${drop?" mode-drop":""}">${keys.map(k=>{
+     const isMost=drop&&k===most;
+     return `<button class="item${isMost?" picked":""}" data-k="${k}"${isMost?' data-locked="1"':''}>
+       <span class="i-body"><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${isMost?"✓ Matters most":(fdesc[k]||"")}</span></span>
+       ${isMost?`<span class="chg">change</span>`:""}</button>`;}).join("")}</div>
    ${skipLink()}</div>`;
   st.querySelectorAll(".item").forEach(el=>el.onclick=()=>{
    const k=el.dataset.k;
+   if(el.dataset.locked){most=null;draw();return;}   // tap the locked "most" box to re-pick it
    if(!most){most=k;draw();return;}
    const least=k,mids=keys.filter(x=>x!==most&&x!==least);
    // these carry extra weight: they're the only signal separating siblings inside a category
@@ -1675,7 +1698,6 @@ function renderCatCard(st){
    elo(most,least,3);
    answered++;next();
   });
-  const un=document.getElementById("g-unkeep");if(un)un.onclick=()=>{most=null;draw();};
   const sk=document.getElementById("g-skip");if(sk)sk.onclick=e=>{e.preventDefault();pushHist();phase="finale";screen();};
  }
  draw();
@@ -1706,7 +1728,7 @@ function renderHardlimit(st){
  function paint(){
   const n=gRules.size;
   st.innerHTML=`<div class="g-wrap">
-   <h2 class="g-q">⛔ Deal breakers</h2>
+   <h2 class="g-q">⛔ Deal breakers ⛔</h2>
    <p class="g-sub">A dealbreaker rules a city <b>out completely</b> — even one that would otherwise top your list. These match what you just told me matters. Tap any that are true; skip if none.</p>
    <div class="g-dbchips">${chips.map(x=>`<button class="g-dbchip${gRules.has(x.r.id)?" on":""}" data-rule="${x.r.id}" title="${x.r.cap}"><span class="e">${factEmoji[RF[x.r.id]]||"⛔"}</span> ${x.r.lab}</button>`).join("")}</div>
    <div class="g-dbhint">💬 Don't overthink it — you can add or drop dealbreakers any time <b>after the results</b>.</div>
@@ -1825,6 +1847,7 @@ const cta=document.getElementById("gameBtn2");if(cta)cta.onclick=start;
 if(new URLSearchParams(location.search).has("quiz")||location.hash==="#quiz")setTimeout(start,0);   // ?quiz (or #quiz) opens straight into the game. Deferred a tick so helpers defined after this IIFE (wikiTitle/fetchCityPhoto, used by the intro photo wall) are initialised first.
 document.getElementById("g-close").onclick=()=>{stopIntroShuffle();document.body.classList.remove("game-on");};
 document.getElementById("g-stage").addEventListener("click",e=>{if(e.target.closest("#g-skipback")){e.preventDefault();goBack();}});   // delegated Back link — survives cards that re-render their own innerHTML
+document.getElementById("g-stage").addEventListener("mousemove",function(){this.classList.remove("nohover");});   // real mouse movement re-enables hover (touch never fires mousemove, so hover stays suppressed there)
 })();
 
 /* ===================== Podium reveal ===================== */
