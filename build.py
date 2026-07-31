@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Eurescape v2 — assemble dataset, compute winter daylight, verify, emit index.html."""
+"""Build CityPicker — assemble dataset, compute winter daylight, verify, emit index.html."""
 import json, math
 
 class CityDataError(Exception):

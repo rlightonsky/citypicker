@@ -12,13 +12,13 @@ CityPicker rates **100 cities across every inhabited continent** on 24 factors, 
 
 It started as a personal decision aid — *where should I move to escape dark Nordic winters?* — but nothing about that situation is baked in any more. No assumed passport, no assumed budget, no reference cities. What's left is a general instrument that starts from neutral defaults; a personal answer is just a set of weights, and **a set of weights is just a URL you can bookmark and share.**
 
-The city list follows the same principle, in a roughly **two-thirds / one-third** mix. Two-thirds are **realistic contenders** — established relocation magnets where people like this tool's user actually move (which is why Spain has eight cities and some countries have none: seats are earned by real optionality, not handed out one-per-flag). The other third are deliberate **contrast anchors** chosen to span the space — Delhi, Shanghai, Lagos and Doha are in there precisely because they'll rank badly for most people: a ranking only means something if you can see what it rejected. Europe is weighted most heavily (~60%) not by fiat but because, for an open newcomer, it's where the realistic contenders cluster.
+The city list follows the same principle, in a roughly **two-thirds / one-third** mix. Two-thirds are **realistic contenders** — established relocation magnets where people like this tool's user actually move (which is why Spain has nine cities and some countries have none: seats are earned by real optionality, not handed out one-per-flag). The other third are deliberate **contrast anchors** chosen to span the space — Delhi, Shanghai, Lagos and Doha are in there precisely because they'll rank badly for most people: a ranking only means something if you can see what it rejected. Europe is weighted most heavily (~60%) not by fiat but because, for an open newcomer, it's where the realistic contenders cluster.
 
 ### Three layers, kept separate
 
 | Layer | What it holds | Whose is it? |
 |---|---|---|
-| **Data** | monthly temperatures and sunshine, dew point, €/m², safety, residency openness… | **Objective** — measured, cited, nationality-neutral |
+| **Data** | monthly temperatures and sunshine, dew point, €/m², safety, residency openness… | **Nationality-neutral** — measured where a public figure exists, author-estimated where one doesn't, and tagged with which it is per factor |
 | **Factor definitions** | "a dark month is under 4 h of sun a day", "lower price is better" | **Near-universal** — defensible for anyone, documented here |
 | **Preferences** | the 24 weights, your comfort range, your ideal winter, gate severity | **Yours alone** — never baked into the data |
 
@@ -40,6 +40,7 @@ That separation is the whole design. If you find a preference of mine hardcoded 
 - **Household mode** — two people, one move. You tune your sliders and send a 🔗 Share link; they tune theirs and send one back. Paste it in to get a merged ranking (equal say each), the "easy wins" you both already agree on, and — most usefully — the cities you rank wildly differently *with the factors driving the split* ("Paris: your #35, their #2 — culture, transit, city size").
 - **Shareable links** — your weights, comfort range, ideal winter and gate setting are encoded in the URL hash. This is also how a personal profile is stored: there is no other saved state. Copy the link (🔗 Share) and anyone opens CityPicker exactly as you tuned it. Still no storage, still fully offline.
 - **Pinning**, dark mode (follows your OS preference), keyboard navigation, and a fully separate phone layout.
+- **Accessibility:** every control is keyboard-operable, the live re-sort is announced to screen readers, and text meets WCAG AA contrast. The charts are labelled but not individually navigable — the leaderboard carries the same data as text.
 
 ---
 
@@ -141,7 +142,7 @@ Setting 26 sliders by hand is a wall of decisions. The game sets them *for* you 
 ### Rounds
 
 1. **Star budget** — you get 10 stars for 6 categories (max 4 each). Spending them is a forced tradeoff: you can't say "everything matters," and a category left at zero is dropped entirely. The stars seed the cross-category scale. (This replaced an earlier keep-or-toss swipe round, which had no opportunity cost — everyone kept everything, yielding near-zero signal.)
-2. **Triad ranks** — drag three factors into order of importance (a dependency-free pointer-events sortable that works with mouse *and* touch), drawn from your highest-star categories.
+2. **Triad ranks** — drag three factors into order of importance (a dependency-free sortable that works with mouse, touch and arrow keys), drawn from your highest-star categories.
 3. **Most & least cards** (MaxDiff) — from four factors spanning different categories, tap the most and least important. One card yields five pairwise comparisons, so coverage grows fast.
 4. **Factor duels** — head-to-heads chosen adaptively to target the closest calls, preferring pairs that *actually trade off in the data* (ratings negatively correlated across cities — sunshine vs. affordability, not clean-air vs. quiet).
 5. **City gut-checks** — "Helsinki or Tokyo?" (see how these are used below).
@@ -207,7 +208,7 @@ So the model (`build.py`) and the presentation (`template.html`) are cleanly sep
 
 - The leaderboard uses a **FLIP** technique for the reorder animation and a green/red pulse on rank changes.
 - The map and scatter use a greedy label-placement pass to avoid overlapping city labels.
-- Colors come from an accessible categorical palette that swaps cleanly between light and dark themes.
+- Colors come from a categorical palette that swaps cleanly between light and dark themes. Text pairs meet WCAG AA (4.5:1); the category hues are chosen to stay distinguishable rather than to carry text.
 - The desktop three-column layout is untouched by the mobile work; the entire phone layout lives inside a `@media (max-width: 760px)` block with a slide-in weights drawer.
 - The phone layout is verified at 375×812, 375×667 and 360×740: zero horizontal overflow on every surface, every control ≥40 px tall, and the tab strip is one horizontally-scrollable row (masked at the right edge to signal there's more). Reset moves out of the cramped header into the weights drawer, and the podium overlay scrolls rather than clipping on short screens.
 
