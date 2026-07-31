@@ -44,6 +44,10 @@ html[data-theme="dark"]{
   --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;--good:#0ca30c;
 }
 *{box-sizing:border-box}
+/* A button that reads as a link. Used where an <a> without href used to be, so the control is
+   keyboard-reachable — an anchor with no href is not in the tab order at all. */
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 body{margin:0;background:var(--plane);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:20}
 header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
@@ -57,7 +61,7 @@ body.showdetail .layout{grid-template-columns:340px minmax(0,1fr) 360px}
 aside{border-right:1px solid var(--border);height:calc(100vh - 58px);overflow-y:auto;padding:14px 16px;background:var(--surface);position:sticky;top:58px}
 aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 6px}
 .cat{margin-bottom:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.cat-head{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+.cat-head{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0}
 .cat-head .nm{font-weight:600;flex:1}
 .cat-head .pct{font-variant-numeric:tabular-nums;color:var(--s2);font-weight:600;font-size:12px;min-width:34px;text-align:right}
 .cat-body{padding:6px 11px 11px;display:none;border-top:1px solid var(--border)}
@@ -411,7 +415,7 @@ body.game-on{overflow:hidden}
 .g-tier .row .mtr>i{display:block;height:100%;border-radius:5px}
 .g-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .g-skip{margin-top:20px;display:flex;gap:22px;justify-content:center;align-items:center;flex-wrap:wrap}
-.g-skip a{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
+.g-skip a,.g-skip .linkbtn{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
 .g-skip .g-backlink{font-weight:600;color:var(--ink2)}
 .g-skip .g-backlink:hover{color:var(--ink)}
 .g-undo{margin-top:12px}
@@ -609,10 +613,14 @@ body.podium-on{overflow:hidden}
   <div class="g-stage" id="g-stage"></div>
 </div>
 <div id="podium"></div>
+<div id="srLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <div class="tip" id="tip"></div>
 <script>
 const DATA=/*DATA*/;
 const {cities,cats,factors,defFW,defTargets,defBand,gate,defSev,mapPaths}=DATA;
+// Announce a change to assistive tech. The ranking re-sorts silently otherwise, which makes the
+// product's central interaction invisible to a screen reader.
+const say=t=>{const e=document.getElementById("srLive");if(e)e.textContent=t;};
 const fmt={h:v=>v+" h",c:v=>v+"°C",d:v=>v+"/mo",a:v=>v+"/yr",n:v=>v,s:v=>v+"/10",m:v=>v+" m²",p:v=>v>=1?v+"M":Math.round(v*1000)+"k",y:v=>v+" yr",
   mo:v=>(Math.round(v*10)/10)+" mo",dp:v=>v+"°C dp",eur:v=>"€"+v.toLocaleString()+"/m²",
   i:v=>v+"/100",ug:v=>v+" µg/m³",   // i = a bounded 0-100 index; ug = fine-particle concentration. Both add the scale the bare number was missing in the detail panel.
@@ -729,8 +737,9 @@ function buildSliders(){
     const d=document.createElement("div");d.className="cat"+(ct.key==="climate"?" open":"");
     d.style.background=`color-mix(in srgb, var(${v}) 13%, var(--surface))`;
     d.style.borderLeft=`3px solid var(${v})`;
-    d.innerHTML=`<div class="cat-head"><span class="sw" style="background:var(${v})"></span><span class="nm">${ct.label}</span><span style="color:var(--muted)">▾</span></div>
-      <div class="cat-body">
+    const open=ct.key==="climate";
+    d.innerHTML=`<button type="button" class="cat-head" aria-expanded="${open}" aria-controls="catbody-${ct.key}"><span class="sw" style="background:var(${v})"></span><span class="nm">${ct.label}</span><span style="color:var(--muted)" aria-hidden="true">▾</span></button>
+      <div class="cat-body" id="catbody-${ct.key}">
         ${factByCat(ct.key).map(f=>{
           const tinput=f.dir==="target"?` <span style="white-space:nowrap">ideal <input class="tin" type="number" value="${targets[f.key]}" data-tgt="${f.key}" aria-label="Ideal ${f.label} °C">°C</span>`
             :f.dir==="comfy"?` <span class="bandset">comfortable from <input class="tin" type="number" value="${band.lo}" data-band="lo" aria-label="Comfortable range, lower °C">°C to <input class="tin" type="number" value="${band.hi}" data-band="hi" aria-label="Comfortable range, upper °C">°C <i class="bandnote"></i></span>`:"";
@@ -738,7 +747,8 @@ function buildSliders(){
             <input type="range" min="0" max="100" value="${fw[f.key]}" data-fw="${f.key}" aria-label="${f.label} importance" style="accent-color:var(${v})">
             <div class="cap">${f.rate}${tinput}</div></div>`;}).join("")}
       </div>`;
-    d.querySelector(".cat-head").onclick=e=>{if(e.target.tagName!=="INPUT")d.classList.toggle("open");};
+    const head=d.querySelector(".cat-head");
+    head.onclick=()=>{const nowOpen=!d.classList.contains("open");d.classList.toggle("open",nowOpen);head.setAttribute("aria-expanded",String(nowOpen));};
     box.appendChild(d);
   });
   box.querySelectorAll("input[data-fw]").forEach(i=>i.oninput=e=>{dismissCoach();fw[e.target.dataset.fw]=+e.target.value;refresh();});
@@ -969,7 +979,7 @@ function renderHouse(){
       <div class="hint" style="margin:0 0 10px">Paste their CityPicker link (the one the 🔗 Share button copies). Nothing is stored or sent anywhere — it's read straight out of the link.</div>
       <div class="house-add"><input id="houseIn" type="text" placeholder="https://…/citypicker/#p=…" aria-label="Partner's CityPicker link"><button id="houseGo">Compare</button></div>
       <div id="houseErr" class="flag" style="margin-top:8px;display:none">That link doesn't have weights in it — use the link from the 🔗 Share button.</div>
-      <div class="hint" style="margin-top:12px">No link handy? <a id="houseDemo" style="text-decoration:underline;cursor:pointer">Load the default profile as a stand-in</a> to see how this works.</div>
+      <div class="hint" style="margin-top:12px">No link handy? <button type="button" id="houseDemo" class="linkbtn">Load the default profile as a stand-in</button> to see how this works.</div>
     </div>`;
     const go=()=>{const st=parseState(document.getElementById("houseIn").value);
       if(!st){document.getElementById("houseErr").style.display="block";return;}
@@ -1484,7 +1494,7 @@ function advance(){
  phase="city";cityPairs=pickCityPairs(3);if(cityPairs.length)return;
  phase="temp";idx=0;
 }
-const skipLink=()=>(phase==="intro"||phase==="finale")?"":`<div class="g-skip">${hist.length?`<a id="g-skipback" class="g-backlink">← Back</a>`:""}<a id="g-skip">Finish & see results now →</a></div>`;
+const skipLink=()=>(phase==="intro"||phase==="finale")?"":`<div class="g-skip">${hist.length?`<button type="button" id="g-skipback" class="g-backlink linkbtn">← Back</button>`:""}<button type="button" id="g-skip" class="linkbtn">Finish &amp; see results now →</button></div>`;
 
 function screen(){
  const st=document.getElementById("g-stage");
@@ -1635,7 +1645,7 @@ function renderTriad(st){
    <h2 class="g-q">Drag them into order.</h2>
    <p class="g-sub">Most important at the top, least at the bottom — then Next.</p>
    <div class="g-sortlist" id="g-sortlist">${keys.map((k,i)=>
-     `<div class="g-sortitem" data-k="${k}"><span class="s-rank">${i+1}</span><span class="s-body"><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span><span class="s-grip" aria-hidden="true">⠿</span></div>`).join("")}</div>
+     `<div class="g-sortitem" data-k="${k}" data-label="${flabel(k)}" tabindex="0"><span class="s-rank">${i+1}</span><span class="s-body"><span class="r-ttl">${factEmoji[k]||""} ${flabel(k)}</span><span class="r-desc">${fdesc[k]||""}</span></span><span class="s-grip" aria-hidden="true">⠿</span></div>`).join("")}</div>
    <div class="g-btns"><button class="g-btn pick" id="tri-go" style="max-width:220px">Next →</button></div>
    ${skipLink()}</div>`;
  makeSortable(document.getElementById("g-sortlist"));
@@ -1681,6 +1691,22 @@ function makeSortable(list){
   window.addEventListener("pointermove",onMove,{passive:false});
   window.addEventListener("pointerup",onUp);
  }));
+ // Keyboard path. Dragging is pointer-only by nature, so without this the step is unreachable
+ // without a mouse — and since Next scores whatever order is on screen, an unreachable step is
+ // worse than a missing one.
+ const relabel=()=>{const arr=items();arr.forEach((el,i)=>el.setAttribute("aria-label",
+   `${el.dataset.label||""}, position ${i+1} of ${arr.length}. Use the up and down arrow keys to reorder.`));};
+ const moveBy=(el,dir)=>{
+  const arr=items(),i=arr.indexOf(el),j=i+dir;
+  if(j<0||j>=arr.length)return;
+  if(dir<0)list.insertBefore(el,arr[j]); else list.insertBefore(arr[j],el);
+  list.dataset.moved="1";renumber();relabel();el.focus();
+  say(`${el.dataset.label||""} moved to position ${items().indexOf(el)+1} of ${arr.length}.`);
+ };
+ items().forEach(el=>el.addEventListener("keydown",e=>{
+  if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();moveBy(el,e.key==="ArrowUp"?-1:1);}
+ }));
+ relabel();
 }
 function renderCatCard(st){
  const card=catCards[idx],keys=card.keys;
@@ -1930,7 +1956,7 @@ function renderPodium(){
    `<div class="pod-prof-h">What I learned about you</div>
     <div class="g-tier" style="margin-bottom:8px">${finaleInfo.tier.map(t=>`<div class="row"><span class="lab">${t.lab}</span><div class="mtr"><i style="width:${t.w}%;background:var(${t.v})"></i></div></div>`).join("")}</div>
     <div class="pod-cue">${finaleInfo.cue}</div>
-    <div class="pod-cue" style="margin-top:2px"><a id="pod-replay" style="cursor:pointer;text-decoration:underline">↺ Play again</a></div>`:"";
+    <div class="pod-cue" style="margin-top:2px"><button type="button" id="pod-replay" class="linkbtn">↺ Play again</button></div>`:"";
  const rp=document.getElementById("pod-replay");
  if(rp)rp.onclick=()=>{gameFinale=false;document.body.classList.remove("podium-on");document.getElementById("gameBtn").click();};
  if(podStep>=3){const h=document.getElementById("pod-hero");if(h&&!h.classList.contains("show")){h.classList.add("show");paintWinnerPhoto();}}
