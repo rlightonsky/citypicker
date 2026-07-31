@@ -6,10 +6,11 @@ class CityDataError(Exception):
     """A data-integrity violation. Raised so a bad edit fails the build instead of shipping."""
 
 # ---- raw city data ----
-# fields: name,country,cc,eu,bench,lat,lon,
-#   winterSun(Dec hrs),janTemp,wet(winter rain days/mo),julyHigh,heat(days>35),pm25,
-#   green(m2/cap),nature(0-10),resil(0-10),safety,health,transit,clean,noise(low),openness(0-10),
+# fields: name,country,cc,eu,lat,lon,
+#   pm25,green(m2/cap),nature(0-10),resil(0-10),safety,health,transit,clean,noise(low),openness(0-10),
 #   buy(eur/m2),col(index low),hub(0-10),culture(0-10),pop(M),english(EF),tax(low 0-100),visa(0-10),cit(yrs low)
+# Monthly sunshine, daily highs, dew point, internet and freedom live in their own name-keyed
+# tables below, because they are lists or were added after this row format was fixed.
 COLS = ["name","country","cc","eu","lat","lon","pm25","green","nature","resil","safety",
         "health","transit","clean","noise","openness","buy","col","hub","culture","pop",
         "english","tax","visa","cit"]
@@ -533,7 +534,7 @@ DEFAULT_FW={
  "hub":36,"english":34,"visa":30,"cit":12,
 }
 
-DROP={"eu","hemi","trough"}   # legacy raw inputs, no longer factors
+DROP={"eu","hemi","trough"}   # computed for build-time use; nothing in the browser reads them
 slim=[{k:v for k,v in c.items() if k not in DROP} for c in cities]
 mapPaths=json.load(open("mappaths.json"))
 payload={"cities":slim,"cats":CATS,"factors":FACTORS,
