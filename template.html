@@ -1637,8 +1637,14 @@ function renderTriad(st){
    ${skipLink()}</div>`;
  makeSortable(document.getElementById("g-sortlist"));
  document.getElementById("tri-go").onclick=()=>{
-  const order=[...document.querySelectorAll("#g-sortlist .g-sortitem")].map(el=>el.dataset.k);
-  for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++)elo(order[i],order[j]);
+  // Only score an order the user actually expressed. The list opens on a starting guess, and
+  // pickTriads falls back to a random triad when it runs short of candidates — so treating an
+  // untouched list as a deliberate ranking feeds the model preferences nobody stated.
+  const list=document.getElementById("g-sortlist");
+  if(list.dataset.moved){
+   const order=[...list.querySelectorAll(".g-sortitem")].map(el=>el.dataset.k);
+   for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++)elo(order[i],order[j]);
+  }
   answered++;next();
  };
 }
@@ -1656,8 +1662,8 @@ function makeSortable(list){
   drag.style.transform=`translateY(${e.clientY-startY}px)`;
   const dr=drag.getBoundingClientRect(),dmid=dr.top+dr.height/2;
   const prev=drag.previousElementSibling,next=drag.nextElementSibling;
-  if(prev){const pr=prev.getBoundingClientRect();if(dmid<pr.top+pr.height/2){list.insertBefore(drag,prev);startY-=pr.height;drag.style.transform=`translateY(${e.clientY-startY}px)`;renumber();return;}}
-  if(next){const nr=next.getBoundingClientRect();if(dmid>nr.top+nr.height/2){list.insertBefore(next,drag);startY+=nr.height;drag.style.transform=`translateY(${e.clientY-startY}px)`;renumber();}}
+  if(prev){const pr=prev.getBoundingClientRect();if(dmid<pr.top+pr.height/2){list.insertBefore(drag,prev);list.dataset.moved="1";startY-=pr.height;drag.style.transform=`translateY(${e.clientY-startY}px)`;renumber();return;}}
+  if(next){const nr=next.getBoundingClientRect();if(dmid>nr.top+nr.height/2){list.insertBefore(next,drag);list.dataset.moved="1";startY+=nr.height;drag.style.transform=`translateY(${e.clientY-startY}px)`;renumber();}}
  }
  function onUp(){
   if(!drag)return;
