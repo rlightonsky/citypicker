@@ -1492,7 +1492,12 @@ function next(){
  if(phase==="intro"){phase="budget";idx=0;}
  else if(phase==="budget"){
    catAlive={};cats.forEach(c=>catAlive[c.key]=(gStars[c.key]||0)>0);
-   W={};factors.forEach(f=>W[f.key]=45*(gStars[f.cat]||0));   // stars set the cross-category scale; the fine rounds differentiate within
+   // Seed every live factor equally. Seeding at 45*stars made the elo's effect depend on the star
+   // budget: the same most/least tap produced a 25x share ratio at 1 star but only 2.1x at 4, so the
+   // game listened most sharply about the categories you said mattered least. Worse, a 4-star vs
+   // 1-star comparison was pre-judged 31,623:1. Stars now do their cross-category work only in
+   // computeFW's budget, which is where they belong.
+   W={};factors.forEach(f=>W[f.key]=catAlive[f.cat]?45:0);
    phase="triad";idx=0;triads=pickTriads();
    if(!triads.length)advance();}
  else if(phase==="triad"){idx++;if(idx>=triads.length){phase="catcard";idx=0;catCards=pickCatCards();if(!catCards.length)advance();}}
@@ -1834,10 +1839,32 @@ function renderFreedom(st){
 function computeFW(){
  const nf={},raw={};
  let totStars=0;cats.forEach(c=>totStars+=gStars[c.key]||0);totStars=totStars||1;
+ // Cross-category evidence used to be discarded. Roughly a third of the comparisons a player makes
+ // pit factors from different categories against each other, but the budget came purely from stars,
+ // so that evidence could only ever move shares WITHIN a category — and was therefore written into
+ // the wrong place. Choosing "sun all year" over "hospitals and transit" used to cost the sun-seeker
+ // 30 points on comfortable months while the factor they picked moved not at all.
+ // A category's MEAN elo drift now nudges its budget. Mean, not sum, so a 7-factor category cannot
+ // outvote a 2-factor one merely by being larger — that is the bug the star budget was rewritten to
+ // remove. Bounded to +/-50% of the star share, so evidence tilts the stars but never overturns them.
+ const SEED=45,LAM=0.35,CAP=0.5;
+ const drift=ct=>{
+  const fs=factByCat(ct.key);
+  if(!fs.length)return 0;
+  const m=fs.reduce((s,f)=>s+((W[f.key]||0)-SEED),0)/fs.length;
+  return Math.max(-CAP,Math.min(CAP,LAM*m/SEED));
+ };
+ const adj={};let totAdj=0;
+ cats.forEach(ct=>{
+  const st=gStars[ct.key]||0;
+  adj[ct.key]=(!st||!catAlive[ct.key])?0:st*(1+drift(ct));
+  totAdj+=adj[ct.key];
+ });
+ totAdj=totAdj||1;
  let maxRaw=0;
  cats.forEach(ct=>{
-  const fs=factByCat(ct.key),budget=(gStars[ct.key]||0)/totStars;
-  if(!budget||!catAlive[ct.key]){fs.forEach(f=>raw[f.key]=0);return;}
+  const fs=factByCat(ct.key),budget=adj[ct.key]/totAdj;
+  if(!budget){fs.forEach(f=>raw[f.key]=0);return;}
   // within-category shares from the elo result; untested factors simply split evenly, which is
   // the honest prior when we never asked
   // cubed so a modest elo lead becomes a decisive share — a 6-factor category otherwise
