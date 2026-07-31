@@ -2,6 +2,9 @@
 """Build Eurescape v2 — assemble dataset, compute winter daylight, verify, emit index.html."""
 import json, math
 
+class CityDataError(Exception):
+    """A data-integrity violation. Raised so a bad edit fails the build instead of shipping."""
+
 # ---- raw city data ----
 # fields: name,country,cc,eu,bench,lat,lon,
 #   winterSun(Dec hrs),janTemp,wet(winter rain days/mo),julyHigh,heat(days>35),pm25,
@@ -401,6 +404,32 @@ FREE={
 
 }
 DARK_H=120   # a month under ~120 h of sun is under 4 h of sun a day: a genuinely dark month
+
+# ---- structural checks, before assembly ----
+# dict(zip(COLS,row)) truncates silently, so a row that is one value short loses its last field
+# and a row one value long drops it on the floor. Both have to be caught here, not downstream.
+_err=[]
+for i,row in enumerate(R):
+    if len(row)!=len(COLS):
+        _err.append(f"row {i} ({row[0]!r}) has {len(row)} values, COLS has {len(COLS)}")
+_names=[row[0] for row in R]
+for n in sorted({n for n in _names if _names.count(n)>1}):
+    _err.append(f"duplicate city name {n!r} ({_names.count(n)} rows)")
+for tname,table in (("MONTHLY",MONTHLY),("TMAX",TMAX),("DEW",DEW),("NET",NET),("FREE",FREE)):
+    missing=[n for n in _names if n not in table]
+    extra=[n for n in table if n not in _names]
+    if missing: _err.append(f"{tname} is missing {len(missing)}: {', '.join(missing[:6])}")
+    if extra:   _err.append(f"{tname} has {len(extra)} cities not in R: {', '.join(extra[:6])}")
+for tname,table,length in (("MONTHLY",MONTHLY,12),("TMAX",TMAX,12)):
+    for n,vals in table.items():
+        if len(vals)!=length:
+            _err.append(f"{tname}[{n!r}] has {len(vals)} values, expected {length}")
+        elif not all(isinstance(v,(int,float)) and math.isfinite(v) for v in vals):
+            _err.append(f"{tname}[{n!r}] contains a non-finite value")
+if _err:
+    raise CityDataError("dataset is not shippable:\n  - "+"\n  - ".join(_err)+
+                        "\nFix the tables in build.py and re-run; nothing was written.")
+
 cities=[]
 for row in R:
     d=dict(zip(COLS,row))
@@ -572,20 +601,39 @@ for i,c in enumerate(ranked,1):
 # category weight readout (default)
 Tw=sum(DEFAULT_FW[f['key']] for f in FACTORS)
 print("category shares:", {ct['key']:round(100*sum(DEFAULT_FW[f['key']] for f in FACTORS if f['cat']==ct['key'])/Tw) for ct in CATS})
-# checks
+# ---- checks ----
+# These used to print and exit 0, so a build could announce a defect and ship it anyway.
+# Everything below now accumulates and raises before a single byte is written.
+err=[]
 need=[f["key"] for f in FACTORS if f["key"]!="comfy"]+["daylight","tmax","months","hemi","free","lat","lon"]
 miss=[(c['name'],k) for c in cities for k in need if k not in c or c[k] is None]
 print("\nmissing:",miss or "none")
+if miss: err+= [f"{n} is missing {k!r}" for n,k in miss]
 bad=[c['name'] for c in cities if len(c['tmax'])!=12 or len(c['months'])!=12]
 print("bad monthly arrays:",bad or "none")
+if bad: err+= [f"{n} has a monthly array that is not 12 long" for n in bad]
+nonfinite=[(c['name'],k) for c in cities for k in need
+           if isinstance(c.get(k),(int,float)) and not math.isfinite(c[k])]
+if nonfinite: err+= [f"{n}.{k} is not a finite number" for n,k in nonfinite]
 south=[c['name'] for c in cities if c['hemi']<0]
 print(f"southern hemisphere ({len(south)}):",", ".join(south))
 print("daylight sanity (winter solstice hours) — Sydney/Melbourne should be ~9-10, not ~14:")
 for n in ["Helsinki","Sydney","Melbourne","Cape Town","Singapore"]:
     c=[x for x in cities if x['name']==n][0]; print(f"   {n:<12}{c['daylight']:>6} h")
+# the author's own stated invariant: southern-hemisphere cities must get their LOCAL winter
+for c in cities:
+    if not 0<=c['daylight']<=24: err.append(f"{c['name']} daylight {c['daylight']} is not a real number of hours")
+for n,lo,hi in [("Sydney",8.5,11.0),("Melbourne",8.5,11.0),("Cape Town",8.5,11.0)]:
+    v=[x for x in cities if x['name']==n][0]['daylight']
+    if not lo<=v<=hi: err.append(f"{n} winter daylight {v} h is outside {lo}-{hi} h — the hemisphere flip has regressed")
+if err:
+    raise CityDataError("refusing to write index.html:\n  - "+"\n  - ".join(err))
 
 # ---- emit HTML ----
 with open("template.html") as f: tpl=f.read()
+if tpl.count("/*DATA*/")!=1:
+    raise CityDataError(f"template.html contains {tpl.count('/*DATA*/')} /*DATA*/ tokens, expected exactly 1. "
+                        "Zero would ship a page whose script cannot parse.")
 html=tpl.replace("/*DATA*/", json.dumps(payload))
 with open("index.html","w") as f: f.write(html)
 print("\nWrote index.html (%d KB)"%(len(html)//1024))
