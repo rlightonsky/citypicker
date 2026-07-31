@@ -71,8 +71,7 @@ aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(
 .cat-head .pct{font-variant-numeric:tabular-nums;color:var(--s2);font-weight:600;font-size:12px;min-width:34px;text-align:right}
 .cat-body{padding:6px 11px 11px;display:none;border-top:1px solid var(--border)}
 .cat.open .cat-body{display:block}
-.blockrange{margin:8px 0 4px}
-.blockrange input{accent-color:var(--s2)}
+
 .crow{padding:7px 0 3px;border-top:1px dashed var(--grid)}
 .crow:first-child{border-top:none}
 .crow .top{display:flex;justify-content:space-between;align-items:baseline}
@@ -85,14 +84,9 @@ input[type=range]{width:100%;accent-color:var(--b400);height:24px;margin:3px 0}
 .bandnote{display:block;font-style:normal;color:var(--muted);margin-top:2px}
 main{padding:0 18px 40px;min-width:0}
 /* top category bar */
-.topbar{position:sticky;top:58px;z-index:15;background:var(--plane);padding:12px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--border)}
-.topbar .tt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:7px}
-.tbgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
-@media(max-width:760px){.tbgrid{grid-template-columns:repeat(3,1fr)}}
-.tb{min-width:0}
-.tb .tl{font-size:11.5px;font-weight:600;display:flex;justify-content:space-between}
-.tb .tl .tp{color:var(--s2);font-variant-numeric:tabular-nums}
-.tb input{width:100%;accent-color:var(--s2)}
+
+@media(max-width:760px){}
+
 .tabs{display:flex;gap:6px;margin:12px 0 12px;flex-wrap:wrap}
 .tab{padding:7px 13px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-weight:500}
 .tab.active{background:var(--tabon);color:#fff;border-color:transparent}
@@ -112,17 +106,17 @@ main{padding:0 18px 40px;min-width:0}
 @keyframes flD{0%{background:rgba(208,59,59,.30);box-shadow:inset 3px 0 0 #d03b3b}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.lb-row{transition:none}.lb-row.up,.lb-row.down{animation:none}}
 .lb-div{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:9px 4px 5px;border-bottom:1px solid var(--grid);font-weight:600}
-.ref-row .nm .ref{background:var(--s2);color:#fff;border:none}
+
 .lb-row .rk{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;font-size:13px}
 .lb-row .nm{font-weight:600}
 .lb-row .cc{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px}
-.ref{font-size:9.5px;letter-spacing:.05em;color:var(--s2);border:1px solid var(--s2);border-radius:4px;padding:0 4px;margin-left:7px}
+
 .bar-wrap{display:flex;align-items:center;gap:10px}
 .bar-track{flex:1;height:24px;background:var(--grid);border-radius:6px;overflow:hidden;display:flex}
-.bar-fill{height:100%;border-radius:6px}
+
 .bar-val{font-variant-numeric:tabular-nums;font-weight:600;min-width:42px;text-align:right}
 .mini{color:var(--ink2);font-size:11.5px;font-variant-numeric:tabular-nums;text-align:right}
-.ref-row .bar-track{outline:1px dashed var(--s2);outline-offset:1px;background:transparent}
+
 svg{max-width:100%;height:auto;display:block}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink2);font-size:12px;margin-top:8px;align-items:center}
 .legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -344,18 +338,13 @@ body.game-on{overflow:hidden}
 }
 .g-q{font-size:22px;font-weight:650;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
 .g-sub{color:var(--ink2);font-size:13.5px;margin-bottom:22px}
-.g-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px 24px;box-shadow:0 12px 40px rgba(0,0,0,.08);touch-action:none;user-select:none;cursor:grab}
-.g-card:active{cursor:grabbing}
-.g-card .emoji{font-size:46px;display:block;margin-bottom:12px}
-.g-card .ttl{font-size:22px;font-weight:650;margin-bottom:8px}
-.g-card .desc{color:var(--ink2);font-size:14px;max-width:420px;margin:0 auto}
-.g-swipe-hint{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:14px 4px 0}
+
 .g-btns{display:flex;gap:12px;justify-content:center;margin-top:22px}
 .g-btn{flex:1;max-width:220px;padding:13px 16px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
 .g-btn:hover{border-color:var(--axis)}
 .g-btn:disabled{opacity:.45;cursor:default;pointer-events:none}
 .g-btn.no{color:#d03b3b;border-color:rgba(208,59,59,.4)}
-.g-btn.yes{color:#fff;background:var(--good);border-color:transparent}
+
 .g-btn.pick{color:#fff;background:var(--b400);border-color:transparent}
 .g-btn.pick:hover{background:var(--b500)}
 .g-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
@@ -371,10 +360,9 @@ body.game-on{overflow:hidden}
 .g-rank .item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 15px;cursor:pointer;text-align:left;transition:border-color .12s;font:inherit;color:var(--ink)}
 .g-rank .item:hover{border-color:var(--b400)}
 .g-rank .item.done{opacity:.5;cursor:default}
-.g-rank .item .badge{width:26px;height:26px;border-radius:50%;background:var(--grid);color:var(--ink2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
-.g-rank .item.done .badge{background:var(--b400);color:#fff}
+
 .g-rank .item.most{border-color:var(--good);opacity:1;cursor:default}
-.g-rank .item.most .badge{background:var(--good);color:#fff}
+
 /* drag-to-reorder ranking */
 .g-sortlist{display:flex;flex-direction:column;gap:10px}
 .g-sortitem{display:flex;align-items:center;gap:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font:inherit;color:var(--ink)}
@@ -405,37 +393,32 @@ body.game-on{overflow:hidden}
 #pod-profile .g-tier{max-width:430px;margin:0 auto 8px}
 .g-rank .item .r-ttl{font-weight:600;display:block}
 .g-rank .item .r-desc{color:var(--muted);font-size:12px}
-.g-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
 .g-chip{padding:13px 18px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;font-family:inherit;color:var(--ink)}
 .g-chip:hover{border-color:var(--b400)}
 .g-chip small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px}
 .g-list{display:flex;flex-direction:column;gap:10px}
 .g-list .g-chip{text-align:left}
-.g-reveal-top{font-size:14px;color:var(--ink2);margin-bottom:4px}
-.g-reveal-city{font-size:30px;font-weight:700;letter-spacing:-.01em;margin-bottom:18px}
+
 .g-tier{display:flex;flex-direction:column;gap:7px;text-align:left;margin:0 auto 22px;max-width:470px}
 .g-tier .row{display:grid;grid-template-columns:1fr 140px;gap:12px;align-items:center;font-size:13px}
 .g-tier .row .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g-tier .row .mtr{height:10px;background:var(--grid);border-radius:5px;overflow:hidden}
 .g-tier .row .mtr>i{display:block;height:100%;border-radius:5px}
-.g-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
 .g-skip{margin-top:20px;display:flex;gap:22px;justify-content:center;align-items:center;flex-wrap:wrap}
 .g-skip a,.g-skip .linkbtn{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
 .g-skip .g-backlink{font-weight:600;color:var(--ink2)}
 .g-skip .g-backlink:hover{color:var(--ink)}
-.g-undo{margin-top:12px}
-.g-undo a{color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer}
+
 .g-rank .item.most{border-color:var(--good)}
-.g-rank .item.most .badge{background:var(--good);color:#fff}
+
 /* category card: identity as a coloured chip, and a step 2 that looks nothing like step 1 */
 .g-catchip{display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 12px;border-radius:999px;border:1.5px solid;margin-bottom:15px;font-weight:650;font-size:13.5px;color:var(--ink)}
 .g-catchip .ce{font-size:20px;line-height:1}
 .g-catchip .cstep{color:var(--muted);font-weight:500;font-size:11.5px;padding-left:3px;border-left:1px solid var(--border)}
 .g-q.q-drop u{color:#d03b3b;text-decoration-color:#d03b3b}
-.g-keep{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 14px;min-height:40px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;
-        border:1px solid rgba(12,163,12,.4);background:color-mix(in srgb,var(--good) 9%,var(--surface));color:var(--ink)}
-.g-keep .chg{color:var(--muted);font-size:11.5px;text-decoration:underline}
-.g-keep:hover .chg{color:var(--ink2)}
+
 .g-rank.mode-drop .item{border-color:rgba(208,59,59,.28)}
 .g-rank.mode-drop .item:hover{border-color:#d03b3b;background:color-mix(in srgb,#d03b3b 7%,var(--surface))}
 .g-rank .item .i-body{flex:1;min-width:0}
@@ -478,8 +461,7 @@ body.game-on{overflow:hidden}
 .g-temp-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;margin-top:10px}
 @media(max-width:760px){
   .g-q{font-size:19px}
-  .g-card{padding:22px 16px}
-  .g-card .emoji{font-size:40px}
+
   .g-duo{gap:10px}
   .g-opt{padding:18px 9px}
   .g-stage{padding:16px 12px}
@@ -682,7 +664,6 @@ const eff=f=>fw[f.key];   // flat: one absolute importance weight per factor
 function totalW(){let t=0;factors.forEach(f=>t+=eff(f));return t||1;}
 function gateMult(c,sev){const v=c[gate.key];const S=(sev===undefined?gateSev:sev);if(v>=gate.T)return 1;const fl=1-(S/100)*0.85;return fl+(1-fl)*Math.pow(v/gate.T,gate.p);}  // non-compensatory freedom gate
 // score a city under an arbitrary profile (used by household mode to score the partner's weights)
-function scoreWith(c,W,TG,SEV){let T=0;factors.forEach(f=>T+=W[f.key]||0);T=T||1;let s=0;factors.forEach(f=>{const w=W[f.key]||0;if(w)s+=w/T*norm(f,c,TG);});return s*gateMult(c,SEV);}
 
 // ---- dealbreakers: non-compensatory rules. A filter over the ranking, never a score change ----
 // Scores stay honest; failed cities keep their number and show the rank they would have held.
@@ -1555,7 +1536,7 @@ function renderIntro(st){
    <div class="g-btns"><button class="g-btn pick" id="g-start" style="max-width:260px">Let's go →</button></div>
   </div>`;
  buildPhotoWall(document.getElementById("introWall"));
- document.getElementById("g-start").onclick=()=>{stopIntroShuffle();next();};
+ document.getElementById("g-start").onclick=()=>{next();};
 }
 // A slowly scrolling wall of real city photos behind the intro text — "here's the whole world of options".
 // Colour tiles show instantly (each city's strongest-category hue); photos fade in as Wikimedia resolves
@@ -1591,50 +1572,6 @@ function buildPhotoWall(host){
      }).catch(()=>{active--;pump();});
    }
  })();
-}
-// A slowly rotating globe with all 100 cities as glowing dots (coloured by their strongest category),
-// a faint graticule, and a label that tours the front-facing cities — the whole world of options,
-// spinning while it waits to learn which one is yours. Canvas orthographic projection, no libraries.
-let introRAF=null,introFeatTimer=null;
-const introStrongest=c=>{let bi=0,bv=-1;cats.forEach((ct,i)=>{const v=catScore(c,ct.key);if(v>bv){bv=v;bi=i;}});return bi;};
-function stopIntroShuffle(){if(introRAF){cancelAnimationFrame(introRAF);introRAF=null;}if(introFeatTimer){clearInterval(introFeatTimer);introFeatTimer=null;}}
-function buildIntroGlobe(){
- const cv=document.getElementById("introGlobe");if(!cv)return;
- const lbl=document.getElementById("introLabel"),ctx=cv.getContext("2d");
- const co=CATVARS.map(cssv),grid=cssv("--axis")||cssv("--grid"),sea=cssv("--sea")||cssv("--plane");
- const pts=POOL.map(c=>({c,lat:c.lat*Math.PI/180,lon:c.lon*Math.PI/180,col:co[introStrongest(c)]}));
- const TILT=23.5*Math.PI/180,cosT=Math.cos(TILT),sinT=Math.sin(TILT);
- let rot=Math.PI*0.15,feat=null,featA=0,W=0,H=0;
- function size(){const dpr=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;
-   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
- const proj=(lat,lon)=>{const x=Math.cos(lat)*Math.sin(lon),y0=Math.sin(lat),z0=Math.cos(lat)*Math.cos(lon);
-   return{x,y:y0*cosT-z0*sinT,z:y0*sinT+z0*cosT};};
- function pickFeat(){let best=null,bs=-2;pts.forEach(p=>{const q=proj(p.lat,p.lon+rot);if(q.z<=0.15)return;
-   const cen=q.z-0.4*Math.hypot(q.x,q.y);if(cen>bs){bs=cen;best=p;}});if(best&&best!==feat){feat=best;featA=0;
-   if(lbl){lbl.style.opacity=0;setTimeout(()=>{if(feat){lbl.textContent=feat.c.name+" · "+feat.c.country;lbl.style.opacity=1;}},170);}}}
- function draw(){const cx=W/2,cy=H/2,R=Math.min(W,H)/2-5;
-   ctx.clearRect(0,0,W,H);
-   ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fillStyle=sea;ctx.globalAlpha=.45;ctx.fill();ctx.globalAlpha=1;
-   ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.globalAlpha=.5;
-   const line=(pfn)=>{ctx.beginPath();let on=false;for(let t=0;t<=360;t+=5){const q=pfn(t);if(q.z>0){const sx=cx+q.x*R,sy=cy-q.y*R;on?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);on=true;}else on=false;}ctx.stroke();};
-   for(let la=-60;la<=60;la+=30)line(t=>proj(la*Math.PI/180,t*Math.PI/180+rot));
-   for(let lo=0;lo<180;lo+=30)line(t=>proj((t-90)*Math.PI/180,lo*Math.PI/180+rot));
-   ctx.globalAlpha=1;
-   const drawn=pts.map(p=>({p,q:proj(p.lat,p.lon+rot)})).filter(d=>d.q.z>-.05).sort((a,b)=>a.q.z-b.q.z);
-   drawn.forEach(({p,q})=>{const f=Math.max(0,q.z),sx=cx+q.x*R,sy=cy-q.y*R,r=1.3+f*2.3;
-     ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fillStyle=p.col;ctx.globalAlpha=.22+f*.78;ctx.fill();
-     if(p===feat&&q.z>0){ctx.globalAlpha=featA*.85;ctx.strokeStyle=p.col;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(sx,sy,r+4.5,0,7);ctx.stroke();}});
-   ctx.globalAlpha=1;}
- size();pickFeat();if(lbl&&feat)lbl.textContent=feat.c.name+" · "+feat.c.country;
- if(matchMedia("(prefers-reduced-motion: reduce)").matches){draw();return;}
- introFeatTimer=setInterval(pickFeat,1600);
- let last=null;
- introRAF=requestAnimationFrame(function loop(t){   // kick off via rAF so t is always a real timestamp — a self-call would pass undefined, making dt NaN and rot NaN on frame 1
-   if(!document.body.contains(cv)||!document.body.classList.contains("game-on"))return stopIntroShuffle();
-   if(last==null)last=t;const dt=Math.min(.05,(t-last)/1000);last=t;
-   rot+=dt*0.32;featA=Math.min(1,featA+dt*2.4);draw();
-   introRAF=requestAnimationFrame(loop);
- });
 }
 function renderBudget(st){
  // forced tradeoff: 10 stars across 6 categories (max 4 each) — you can't say "everything matters"
@@ -1918,7 +1855,7 @@ function renderFinale(st){
 document.getElementById("gameBtn").onclick=start;
 const cta=document.getElementById("gameBtn2");if(cta)cta.onclick=start;
 if(new URLSearchParams(location.search).has("quiz")||location.hash==="#quiz")setTimeout(start,0);   // ?quiz (or #quiz) opens straight into the game. Deferred a tick so helpers defined after this IIFE (wikiTitle/fetchCityPhoto, used by the intro photo wall) are initialised first.
-document.getElementById("g-close").onclick=()=>{stopIntroShuffle();document.body.classList.remove("game-on");};
+document.getElementById("g-close").onclick=()=>{document.body.classList.remove("game-on");};
 document.getElementById("g-stage").addEventListener("click",e=>{if(e.target.closest("#g-skipback")){e.preventDefault();goBack();}});   // delegated Back link — survives cards that re-render their own innerHTML
 document.getElementById("g-stage").addEventListener("mousemove",function(){this.classList.remove("nohover");});   // real mouse movement re-enables hover (touch never fires mousemove, so hover stays suppressed there)
 })();
