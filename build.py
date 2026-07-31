@@ -533,6 +533,22 @@ DEFAULT_FW={
  "culture":40,"pop":34,
  "hub":36,"english":34,"visa":30,"cit":12,
 }
+# The same trap the climate rebalance above walked out of is now open under "everyday life", and it
+# is left documented rather than silently re-tuned, because which way to correct it is a judgement
+# about what this tool is for, not an arithmetic error. Measured on the current field:
+#   nominal share -> effective share of score variance (covariance allocation)
+#     everyday life  28.2% -> 58.9%      cost  17.1% -> -25.1%
+#     climate        21.1% -> 23.1%      nature 11.1% -> 23.1%
+#     settling       13.5% -> 16.2%      culture 8.9% ->   3.8%
+# Everyday life is therefore the real dominant axis at roughly twice its nominal weight, because its
+# seven factors overlap heavily (safety~clean r=0.77, clean~noise 0.76, health~transit 0.72), while
+# cost acts as a suppressor pulling against them: buy~health is -0.71 and buy~transit -0.66, so
+# expensive cities are also the safe, well-served ones. Net effect at these defaults is that price
+# correlates +0.30 with the final score - the top ten median is EUR 5,316/m2 against EUR 2,300 for
+# the bottom ten. The cost sliders do work (doubling them puts Tenerife and Las Palmas first), so
+# this is a property of the DEFAULTS, not a broken mechanism.
+# Also worth knowing before touching these: buy and col correlate at 0.89 and carry 14.2% of the
+# total between them, which is close to counting the same thing twice.
 
 DROP={"eu","hemi","trough"}   # computed for build-time use; nothing in the browser reads them
 slim=[{k:v for k,v in c.items() if k not in DROP} for c in cities]
