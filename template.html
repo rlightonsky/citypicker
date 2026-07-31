@@ -346,6 +346,8 @@ body.game-on{overflow:hidden}
 .g-btn.no{color:#d03b3b;border-color:rgba(208,59,59,.4)}
 
 .g-btn.pick{color:#fff;background:var(--b400);border-color:transparent}
+.g-btn.fuss{flex:1;min-width:0;font-size:13px;padding:9px 6px}
+.g-btn.fuss[aria-pressed="true"]{border-color:var(--b400);background:color-mix(in srgb,var(--b400) 14%,var(--surface));font-weight:650}
 .g-btn.pick:hover{background:var(--b500)}
 .g-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
 .g-duo-or{grid-template-columns:1fr auto 1fr;gap:8px}
@@ -1419,7 +1421,7 @@ function pickCatCards(){
  return cats.filter(c=>catAlive[c.key]&&(gStars[c.key]||0)>=1)
    .sort((a,b)=>(gStars[b.key]||0)-(gStars[a.key]||0))
    .map(ct=>({cat:ct.key,label:ct.label,keys:factByCat(ct.key).map(f=>f.key)}))
-   .filter(c=>c.keys.length>=3)
+   .filter(c=>c.keys.length>=2)   // >=3 silently excluded Culture, which has 2 factors, so it was never asked about
    .slice(0,4);
 }
 const untested=k=>!(touched[k]>0);
@@ -1464,7 +1466,12 @@ function start(){
  W={};factors.forEach(f=>W[f.key]=defFW[f.key]);   // pre-budget fallback so an early skip still yields sane bands
  catAlive={};cats.forEach(c=>catAlive[c.key]=true);
  gStars={};cats.forEach(c=>gStars[c.key]=0);
- gTargets=structuredClone(targets);gBand=structuredClone(band);gGateSev=gateSev;gRules=new Set();touched={};
+ // Seed from the DEFAULTS, never from what the board currently shows. The finale writes its result
+ // back into targets/band/gateSev, so reading them here made a second play start from the first
+ // play's output: identical answers produced different weights, and — because scoreW reads these
+ // globals — a different set of city gut-check questions. Arriving on a shared link or nudging one
+ // slider before playing had the same effect.
+ gTargets=structuredClone(defTargets);gBand=structuredClone(defBand);gGateSev=defSev;gRules=new Set();touched={};
  hist=[];
  phase="intro";idx=0;answered=0;total=1+2+3+3+3+3+2+1+1;   // budget, triads, category cards, duels, scenarios, cities, temps, freedom, hard-limits
  document.body.classList.add("game-on");screen();
@@ -1791,12 +1798,24 @@ function renderTemp(st){
    <input type="range" class="g-temp-slider" min="${cfg.min}" max="${cfg.max}" step="1" value="${cfg.def}" id="tslider" aria-label="${cfg.q}">
    <div class="g-temp-ends"><span>${cfg.cold}</span><span>${cfg.warm}</span></div>
   </div>
+  ${winter?"":`<p class="g-sub" style="margin-bottom:6px">And how close to that does a day have to be?</p>
+  <div class="g-btns" id="fussrow">${[{h:1.5,l:"Pretty exact",s:"fussy"},{h:2,l:"Fairly close",s:"balanced"},{h:4,l:"Roughly right",s:"easygoing"}]
+    .map(o=>`<button type="button" class="g-btn fuss" data-h="${o.h}" aria-pressed="${o.h===2}">${o.l}</button>`).join("")}</div>`}
   <div class="g-btns"><button class="g-btn pick" id="tnext" style="max-width:220px">Continue →</button></div>
   ${skipLink()}</div>`;
  const sl=document.getElementById("tslider");
  function upd(){const v=+sl.value,tv=document.getElementById("tval");tv.textContent=v+"°C";tv.style.color=tempColor((v-cfg.min)/(cfg.max-cfg.min));document.getElementById("tword").textContent=cfg.word(v);}
  sl.oninput=upd;upd();
- document.getElementById("tnext").onclick=()=>{const v=+sl.value;if(winter)gTargets.winterT=v;else gBand={lo:v-2,hi:v+2};answered++;next();};
+ // The band's WIDTH is the fussiness control — it sets both the plateau and, via max(3,hi-lo), how
+ // fast comfort falls away outside it. It used to be hardwired to +/-2, so the one preference the
+ // README calls the fussiness dial was the one the game never asked about.
+ let half=2;
+ const fussRow=document.getElementById("fussrow");
+ if(fussRow)fussRow.querySelectorAll(".fuss").forEach(b=>b.onclick=()=>{
+   half=+b.dataset.h;
+   fussRow.querySelectorAll(".fuss").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+ });
+ document.getElementById("tnext").onclick=()=>{const v=+sl.value;if(winter)gTargets.winterT=v;else gBand={lo:Math.round(v-half),hi:Math.round(v+half)};answered++;next();};
 }
 function renderFreedom(st){
  const opts=[{v:95,l:"A dealbreaker",s:"Rule those places out"},{v:75,l:"A serious mark against it",s:"Big penalty"},{v:40,l:"A minor concern",s:"Small penalty"},{v:0,l:"Not something I weigh",s:"No effect"}];
