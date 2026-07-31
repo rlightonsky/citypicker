@@ -566,6 +566,7 @@ body.podium-on{overflow:hidden}
       <div id="coachBar"></div>
       <div id="dbSummary" role="status"></div>
       <div id="cfTeaser"></div>
+      <div class="hint" id="lbNote"></div>
       <div class="card" id="lb"></div>
     </div>
     <div class="panel" id="p-map">
@@ -664,6 +665,10 @@ function norm(f,c,tg){
 }
 const eff=f=>fw[f.key];   // flat: one absolute importance weight per factor
 function totalW(){let t=0;factors.forEach(f=>t+=eff(f));return t||1;}
+// The unguarded total. totalW()'s `||1` exists to stop a divide-by-zero, but it also turned the
+// all-weights-Off state into a board where every city scores 0.0 and the ranks are array order —
+// a confident-looking ranking carrying no information at all.
+function rawTotalW(){let t=0;factors.forEach(f=>t+=eff(f));return t;}
 function gateMult(c,sev){const v=c[gate.key];const S=(sev===undefined?gateSev:sev);if(v>=gate.T)return 1;const fl=1-(S/100)*0.85;return fl+(1-fl)*Math.pow(v/gate.T,gate.p);}  // non-compensatory freedom gate
 // score a city under an arbitrary profile (used by household mode to score the partner's weights)
 
@@ -782,8 +787,32 @@ function renderLB(){
   const box=document.getElementById("lb"),rk=ranked(),max=(rk[0]&&rk[0].s)||1;
   // dealbreakers: passing cities take ranks 1..M; failed ones keep their score position, unranked
   const failWhy={};rk.forEach(r=>{const f=ruleFails(r.c);failWhy[r.c.name]=f.length?ruleWhy(r.c):null;});
-  const rankNum={},wasNum={};let rn=0;
-  rk.forEach((r,i)=>{wasNum[r.c.name]=i+1;if(!failWhy[r.c.name])rankNum[r.c.name]=++rn;});
+  // Joint places. The board shows one decimal, and at that precision 100 cities produce only ~86
+  // distinct scores — Madrid and Sydney both read 64.4 though they differ at the fourth. Ranking
+  // them 3rd and 4th claims a distinction the displayed number doesn't support, and across jittered
+  // profiles a displayed tie reaches the top three about 18% of the time. Equal shown score now
+  // means equal place, marked with "=" so the podium and the board agree.
+  const shown=r=>(contribs(r.c).reduce((a,b)=>a+b,0)*100).toFixed(1);
+  const rankNum={},wasNum={};let rn=0,seen=0,prevShown=null;
+  rk.forEach((r,i)=>{wasNum[r.c.name]=i+1;
+    if(failWhy[r.c.name])return;
+    seen++;
+    const sv=shown(r);
+    if(sv===prevShown){rankNum[r.c.name]="="+rn;}
+    else {rn=seen;prevShown=sv;rankNum[r.c.name]=rn;}
+  });
+  // All weights Off: every city scores exactly the same, so there is no ranking to show.
+  const noInfo=rawTotalW()===0;
+  const note=document.getElementById("lbNote");
+  if(note){
+    if(noInfo)note.innerHTML=`Every factor is set to <b>Off</b>, so all 100 cities score the same and the order below is arbitrary. Turn something up, or press Reset.`;
+    else{
+      const vals=rk.map(r=>+shown(r));
+      const avg=vals.reduce((a,b)=>a+b,0)/(vals.length||1);
+      note.innerHTML=`Compatibility score under your weights — <b>not</b> a percentage, and 100 is not reachable. Best right now ${Math.max(...vals).toFixed(1)} · field average ${avg.toFixed(1)}. Scores are relative to these ${rk.length} cities.`;
+    }
+  }
+  if(noInfo)Object.keys(rankNum).forEach(k=>rankNum[k]="—");
   const sumEl=document.getElementById("dbSummary");
   if(sumEl){const outN=rk.filter(r=>failWhy[r.c.name]).length;
     if(rulesOn.size&&outN){
@@ -1703,7 +1732,8 @@ function renderCatCard(st){
      <span class="ce">${cc.emoji||""}</span><span class="ct">${card.label}</span>
      <span class="cstep">${drop?"2 of 2":"1 of 2"}</span>
    </div>
-   <h2 class="g-q${drop?" q-drop":""}">${drop?"Which matters <u>least</u>?":"Which of these matters most?"}</h2>
+   <h2 class="g-q${drop?" q-drop":""}">${drop?`Within ${card.label}, which matters <u>least</u>?`:`Within ${card.label}, which matters most?`}</h2>
+   <p class="g-sub" style="margin-top:-6px">This ranks them against each other, not against the other categories — your stars already did that.</p>
    <div class="g-rank${drop?" mode-drop":""}">${keys.map(k=>{
      const isMost=drop&&k===most;
      return `<button class="item${isMost?" picked":""}" data-k="${k}"${isMost?' data-locked="1"':''}>
@@ -1913,7 +1943,7 @@ document.getElementById("g-stage").addEventListener("mousemove",function(){this.
 // with an Indonesia locator map, and "New York" is a disambiguation page with no image at all.
 const wikiTitle={"Malaga":"Málaga","Split":"Split, Croatia","Las Palmas":"Las Palmas","Faro":"Faro, Portugal","Krakow":"Kraków","Medellin":"Medellín","Marrakech":"Marrakesh","Reykjavik":"Reykjavík",
  "New York":"New York City","Singapore":"Marina Bay, Singapore","Hong Kong":"Victoria Harbour","Bali":"Denpasar","Tenerife":"Santa Cruz de Tenerife"};
-let podTop=[],podStep=0,winnerPhoto=null,winnerPhotoTried=false;
+let podTop=[],podStep=0,winnerPhoto=null,winnerPhotoTried=false,podTie=null;
 let gameFinale=false,finaleInfo=null;   // set by the game when the podium runs as its finale
 function fileFromThumb(u){const p=u.split("/");return decodeURIComponent(p[p.length-2]);}  // .../Name.jpg/330px-Name.jpg -> Name.jpg
 function fetchCityPhoto(c){
@@ -1973,6 +2003,8 @@ function renderPodium(){
     <div class="pod-cue" style="margin-top:2px"><button type="button" id="pod-replay" class="linkbtn">↺ Play again</button></div>`:"";
  const rp=document.getElementById("pod-replay");
  if(rp)rp.onclick=()=>{gameFinale=false;document.body.classList.remove("podium-on");document.getElementById("gameBtn").click();};
+ const tieEl=document.getElementById("pod-tie");
+ if(tieEl)tieEl.textContent=(podTie&&podStep>=1)?`Joint third on this score: ${podTie.join(", ")} — too close to separate at one decimal.`:"";
  if(podStep>=3){const h=document.getElementById("pod-hero");if(h&&!h.classList.contains("show")){h.classList.add("show");paintWinnerPhoto();}}
 }
 function buildPodium(){
@@ -1982,6 +2014,7 @@ function buildPodium(){
    <div class="pod-h" id="pod-h"></div>
    <div class="pod-hero" id="pod-hero"><div class="imgwrap" id="pod-imgwrap"></div></div>
    <div class="pod-stage" id="pod-stage"></div>
+   <div class="pod-cue" id="pod-tie" style="text-align:center;padding:0 20px"></div>
    <div class="pod-prompt"><button class="pod-go" id="pod-go"></button></div>
    <div id="pod-profile"></div>
  </div>`;
@@ -2013,7 +2046,12 @@ function buildPodiumEmpty(n){
  document.getElementById("pod-close").onclick=closePodium;
  document.getElementById("pod-go").onclick=closePodium;
 }
-function openPodium(){const pass=ranked().filter(r=>!ruleFails(r.c).length);podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");if(pass.length<3){podTop=[];buildPodiumEmpty(pass.length);return;}podTop=[pass[0].c,pass[1].c,pass[2].c];buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
+function openPodium(){const pass=ranked().filter(r=>!ruleFails(r.c).length);podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");if(pass.length<3){podTop=[];buildPodiumEmpty(pass.length);return;}
+ // If the city just outside the podium shows the same score as third, say so. Picking one of a tie
+ // and presenting it as third claims a distinction the number on screen doesn't support.
+ const shown=r=>(contribs(r.c).reduce((a,b)=>a+b,0)*100).toFixed(1);
+ podTie=(pass[3]&&shown(pass[3])===shown(pass[2]))?pass.filter(r=>shown(r)===shown(pass[2])).map(r=>r.c.name):null;
+ podTop=[pass[0].c,pass[1].c,pass[2].c];buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
 </script>
 </body>
 </html>
