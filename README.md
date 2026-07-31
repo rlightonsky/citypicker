@@ -28,7 +28,7 @@ That separation is the whole design. If you find a preference of mine hardcoded 
 
 ## What it does
 
-- **Rates every city 0–100% on each factor**, normalized against the whole field, so "safety: 80%" means "safer than 80% of the range," not an absolute.
+- **Rates every city 0–100% on each factor**, normalized against the whole field, so a rating is always relative to the other cities rather than an absolute judgement. For most factors "safety: 80%" means "80% of the way up the field's range"; for the three that carry only a handful of distinct values it means "better than 80% of cities" (see *Normalization*).
 - **Weights are yours to set**, from *Off* to *Critical*, via sliders grouped into six categories. Move one and the ranking re-sorts instantly with a smooth reorder animation.
 - **A stacked bar per city** shows how its score is built from the six categories, so you can see *why* a city ranks where it does.
 - **Views:** a leaderboard, a Europe map colored by score, a "Light vs Comfort" scatter (comfortable months vs dark months), a radar comparison of up to four cities, a **head-to-head view** that shows factor by factor *why* one city outranks another under your weights, and a **household view** for deciding with a partner.
@@ -48,9 +48,13 @@ That separation is the whole design. If you find a preference of mine hardcoded 
 
 ### Normalization
 
-Every factor is **winsorized min-max normalized** across all cities into a 0–1 rating: the scale is anchored to the 5th and 95th percentiles rather than the single lowest and highest values, and anything beyond is clamped.
+Most factors are **winsorized min-max normalized** across all cities into a 0–1 rating: the scale is anchored to the 5th and 95th percentiles rather than the single lowest and highest values, and anything beyond is clamped.
 
 This matters more than it sounds. Under raw min-max, one outlier owned an entire axis — Tbilisi's cheap property defined 100% of affordability and squashed every realistic candidate into the bottom half of a heavily-weighted factor. Winsorizing means non-contenders no longer set the scale for contenders, and it's also what lets the city list safely include extremes like Dubai's heat or Delhi-grade pollution.
+
+Three factors are **ranked instead of scaled**: dark months, residency openness and years-to-citizenship carry only eight distinct values each across the whole field, so a percentile band lands inside a pile of identical numbers rather than trimming outliers. Winsorizing them pinned half the field to a flat 100% — 51 of 100 cities on residency alone — and no slider could tell those cities apart. They now use a midrank: a city's rating is the share of the field it genuinely beats, with ties split, so "no dark months" reads as *better than 48, tied with 52* rather than as a perfect score shared with half the world. Order is preserved; the pinning is gone.
+
+The score itself is **not a percentage**, and the leaderboard says so. It is a weighted mean of these ratings, multiplied by the freedom gate, so reaching 100 would need a city sitting at the field's best on all 24 factors at once. None does — the current best manages 66 — which is why the board shows the field average and the current best beside it rather than implying an unreachable ceiling.
 
 Direction depends on the factor: **`high`** (more is better), **`low`** (less is better), **`target`** (closeness to *your* ideal), **`vibr`** (population, log-scaled), and **`comfy`** (see below).
 
@@ -79,7 +83,7 @@ comfort(t) = 1                                if lo ≤ t ≤ hi
 comfortable months = Σ comfort(month high)
 ```
 
-That coupling is deliberate, and it's why there's no third "sensitivity" slider: **a narrow range means you're fussy and comfort drops away fast; a wide one means you're easygoing.** Two numbers, three jobs.
+That coupling is deliberate, and it's why there's no third "sensitivity" slider: **a narrow range means you're fussy and comfort drops away fast; a wide one means you're easygoing.** Two numbers, three jobs. The priorities game asks for the width directly — *pretty exact / fairly close / roughly right* — because it is a preference, not a derived quantity.
 
 It also solves the problem that broke the previous design: you don't set winter and summer preferences separately, so a city can only score well if *both* ends of its year suit you. Continental extremes get punished from both directions without any special rule — Madrid manages just 2.6 comfortable months, cold in winter and brutal in summer. Singapore scores **0.0**: never dark, never comfortable. Widen your range to 18–30 and Singapore jumps to 10.9, which is exactly right if you happen to love heat.
 
@@ -146,7 +150,7 @@ Setting 26 sliders by hand is a wall of decisions. The game sets them *for* you 
 3. **Most & least cards** (MaxDiff) — from four factors spanning different categories, tap the most and least important. One card yields five pairwise comparisons, so coverage grows fast.
 4. **Factor duels** — head-to-heads chosen adaptively to target the closest calls, preferring pairs that *actually trade off in the data* (ratings negatively correlated across cities — sunshine vs. affordability, not clean-air vs. quiet).
 5. **City gut-checks** — "Helsinki or Tokyo?" (see how these are used below).
-6. **Perfect-day sliders** — drag to what winter should *be* (proper snow through to no winter at all — the question takes no side) and to your idea of a perfect warm day, which sets your comfort range.
+6. **Perfect-day sliders** — drag to what winter should *be* (proper snow through to no winter at all — the question takes no side) and to your idea of a perfect warm day, then say how close a day has to be to count. Together those set your comfort range and how fast comfort falls away outside it.
 7. **Freedom question** — sets the civil-liberties gate severity.
 8. **Hard limits** — the last step before the reveal offers two-to-four **dealbreakers**, *seeded from the weights you just built* (cared about clean air → the "air I wouldn't want to breathe" rule is offered first), because a dealbreaker only makes sense on a dimension you already care about. Opt-in — nothing is pre-armed, so "keep every city visible" stays the default — and the reveal then crowns your winner *among the cities that pass*, so the podium can't hand you a city you'd veto on sight. It also teaches the feature at its most legible moment: right before you see the answer. A speech bubble reminds you the list stays editable afterwards.
 
