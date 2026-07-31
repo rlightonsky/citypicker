@@ -255,7 +255,7 @@ body.showdetail #details{display:block}
 .cmp-picker label{font-size:12.5px;border:1px solid var(--border);border-radius:7px;padding:4px 8px;cursor:pointer}
 .cmp-picker input{margin-right:5px;vertical-align:-1px}
 .flag{color:#d03b3b;font-weight:600;font-size:11px}
-#gatebox{border:1px solid rgba(208,59,59,.4);border-radius:10px;padding:9px 11px;margin-bottom:12px;background:color-mix(in srgb, #d03b3b 8%, var(--surface))}
+#gatebox{border:1px solid rgba(208,59,59,.4);border-radius:10px;padding:9px 11px;margin-bottom:12px;background:var(--surface;background:var(--surface;background:color-mix(in srgb, #d03b3b 8%, var(--surface))}
 .gate-title{font-weight:600;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
 .gate-title #gate-sev{color:#d03b3b;font-weight:700}
 #gatebox input[type=range]{accent-color:#d03b3b;width:100%;margin:7px 0 3px}
@@ -264,7 +264,7 @@ body.showdetail #details{display:block}
 .db-pill{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12.5px;padding:6px 13px;min-height:40px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
 .db-pill:hover{border-color:var(--axis)}
 .db-pill .n{background:rgba(208,59,59,.14);color:#d03b3b;border-radius:999px;padding:0 8px;font-size:11px;font-weight:700}
-.db-panel{display:none;margin-top:9px;border:1px solid rgba(208,59,59,.35);border-radius:10px;padding:10px 11px;background:color-mix(in srgb,#d03b3b 5%,var(--surface))}
+.db-panel{display:none;margin-top:9px;border:1px solid rgba(208,59,59,.35);border-radius:10px;padding:10px 11px;background:var(--surface;background:var(--surface;background:color-mix(in srgb,#d03b3b 5%,var(--surface))}
 #rulesbox.open .db-panel{display:block}
 .db-chips{display:flex;flex-wrap:wrap;gap:7px}
 .db-chip{font:inherit;font-size:12px;padding:6px 12px;min-height:40px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink2);cursor:pointer;text-align:left}
@@ -293,7 +293,7 @@ body.game-on{overflow:hidden}
 .g-stage.nohover .g-opt:hover{border-color:var(--border);transform:none}
 .g-stage.nohover .g-sortitem:hover,.g-stage.nohover .g-rank .item:hover,.g-stage.nohover .g-chip:hover,.g-stage.nohover .g-dbchip:not(.on):hover,.g-stage.nohover .g-btn:hover,.g-stage.nohover .g-bud-ctl .bstep:hover{border-color:var(--border)}
 .g-stage.nohover .g-rank.mode-drop .item:hover{border-color:rgba(208,59,59,.28);background:var(--surface)}
-.g-stage.nohover .g-rank .item.picked:hover{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
+.g-stage.nohover .g-rank .item.picked:hover{border-color:var(--good);background:var(--good;background:color-mix(in srgb,var(--good) 12%,var(--surface))}
 .g-wrap{width:100%;max-width:640px;margin:0 auto;animation:gfade .3s ease}
 @keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .g-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
@@ -301,23 +301,23 @@ body.game-on{overflow:hidden}
 #coachBar{display:none;margin:0 0 12px}
 #coachBar.show{display:block;animation:coachin .4s ease}
 @keyframes coachin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.coach{position:relative;border:1px solid var(--b400);background:color-mix(in srgb,var(--b400) 8%,var(--surface));border-radius:11px;padding:13px 15px}
+.coach{position:relative;border:1px solid var(--b400);background:var(--b400;background:color-mix(in srgb,var(--b400) 8%,var(--surface));border-radius:11px;padding:13px 15px}
 .coach-x{position:absolute;top:9px;right:9px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:4px;min-width:24px;min-height:24px}
 .coach-x:hover{color:var(--ink)}
 .coach-h{font-weight:650;font-size:14px;margin-bottom:9px;padding-right:20px}
 .coach-hints{display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--ink2);line-height:1.45}
 .coach-hints b{color:var(--ink);font-weight:600}
-.coach-hints u{text-decoration:none;background:color-mix(in srgb,var(--b400) 16%,transparent);border-radius:4px;padding:0 4px}
+.coach-hints u{text-decoration:none;background:var(--b400;background:color-mix(in srgb,var(--b400) 16%,transparent);border-radius:4px;padding:0 4px}
 @keyframes coachpulse{0%,100%{box-shadow:inset 0 0 0 0 transparent}50%{box-shadow:inset 0 0 0 2px var(--b400)}}
 .lb-row.coach-pulse{animation:coachpulse 1.5s ease-in-out 3}
 @media(prefers-reduced-motion:reduce){.lb-row.coach-pulse{animation:none}#coachBar.show{animation:none}}
 /* live counterfactual teaser: "set X to Critical and Y takes #1" */
 #cfTeaser{display:none;margin:0 0 12px}
-#cfTeaser.show{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:9px 13px;border:1px dashed var(--axis);border-radius:9px;background:color-mix(in srgb,var(--b400) 5%,var(--surface))}
+#cfTeaser.show{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:9px 13px;border:1px dashed var(--axis);border-radius:9px;background:var(--b400;background:color-mix(in srgb,var(--b400) 5%,var(--surface))}
 .cf-txt{font-size:12.5px;color:var(--ink2);line-height:1.4}
 .cf-txt b{color:var(--ink);font-weight:600}
 .cf-try{font:inherit;font-size:12px;font-weight:600;padding:5px 12px;border:1px solid var(--b400);color:var(--b400);background:transparent;border-radius:7px;cursor:pointer;margin-left:auto;white-space:nowrap}
-.cf-try:hover{background:color-mix(in srgb,var(--b400) 10%,transparent)}
+.cf-try:hover{background:var(--b400;background:color-mix(in srgb,var(--b400) 10%,transparent)}
 @media(max-width:760px){.cf-try{margin-left:0;min-height:40px}}
 /* first-visit coachmark pointing at the dealbreakers pill */
 .coachmark{position:fixed;z-index:70;transform:translateY(-50%);background:var(--ink);color:var(--surface);font-size:12px;font-weight:600;padding:8px 12px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:190px;line-height:1.35;animation:cmpop .32s ease}
@@ -353,7 +353,7 @@ body.game-on{overflow:hidden}
 
 .g-btn.pick{color:#fff;background:var(--b400);border-color:transparent}
 .g-btn.fuss{flex:1;min-width:0;font-size:13px;padding:9px 6px}
-.g-btn.fuss[aria-pressed="true"]{border-color:var(--b400);background:color-mix(in srgb,var(--b400) 14%,var(--surface));font-weight:650}
+.g-btn.fuss[aria-pressed="true"]{border-color:var(--b400);background:var(--b400;background:color-mix(in srgb,var(--b400) 14%,var(--surface));font-weight:650}
 .g-btn.pick:hover{background:var(--b500)}
 .g-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
 .g-duo-or{grid-template-columns:1fr auto 1fr;gap:8px}
@@ -428,10 +428,10 @@ body.game-on{overflow:hidden}
 .g-q.q-drop u{color:#d03b3b;text-decoration-color:#d03b3b}
 
 .g-rank.mode-drop .item{border-color:rgba(208,59,59,.28)}
-.g-rank.mode-drop .item:hover{border-color:#d03b3b;background:color-mix(in srgb,#d03b3b 7%,var(--surface))}
+.g-rank.mode-drop .item:hover{border-color:#d03b3b;background:var(--surface;background:var(--surface;background:color-mix(in srgb,#d03b3b 7%,var(--surface))}
 .g-rank .item .i-body{flex:1;min-width:0}
 /* the locked "matters most" pick on step 2: same box, green + opaque + selected */
-.g-rank .item.picked,.g-rank.mode-drop .item.picked,.g-rank.mode-drop .item.picked:hover{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface));cursor:pointer}
+.g-rank .item.picked,.g-rank.mode-drop .item.picked,.g-rank.mode-drop .item.picked:hover{border-color:var(--good);background:var(--good;background:color-mix(in srgb,var(--good) 12%,var(--surface));cursor:pointer}
 .g-rank .item.picked .r-desc{color:var(--good);font-weight:600}
 .g-rank .item.picked .chg{margin-left:auto;flex:none;padding-left:12px;color:var(--muted);font-size:12px;text-decoration:underline}
 .g-rank .item.picked:hover .chg{color:var(--ink2)}
@@ -611,6 +611,7 @@ body.podium-on{overflow:hidden}
 <div id="podium"></div>
 <div id="srLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <div class="tip" id="tip"></div>
+<noscript><div style="max-width:640px;margin:40px auto;padding:20px;border:1px solid #d03b3b;border-radius:10px;font:15px/1.5 system-ui">CityPicker needs JavaScript — the whole ranking is computed in your browser, and nothing is sent anywhere. Enable it and reload.</div></noscript>
 <div class="skips"><a href="#lb">Skip to the ranking</a><a href="#details" id="skipDetail">Skip to the open city panel</a></div>
 <script>
 const DATA=/*DATA*/;
@@ -618,6 +619,17 @@ const {cities,cats,factors,defFW,defTargets,defBand,gate,defSev,mapPaths}=DATA;
 // Announce a change to assistive tech. The ranking re-sorts silently otherwise, which makes the
 // product's central interaction invisible to a screen reader.
 const say=t=>{const e=document.getElementById("srLive");if(e)e.textContent=t;};
+// The app is one script: if it throws before the board renders, the page keeps its header and shows
+// nothing else, with no clue as to why. That is what an unsupported browser looked like. Say so.
+window.addEventListener("error",e=>{
+  if(document.getElementById("lb") && document.getElementById("lb").childElementCount) return;   // already rendered; a later error is not fatal
+  const box=document.getElementById("lb"); if(!box||box.dataset.failed) return;
+  box.dataset.failed="1";
+  box.innerHTML='<div style="padding:18px;line-height:1.5">CityPicker could not start in this browser.'+
+    '<div style="color:var(--ink2);font-size:13px;margin-top:8px">It needs a reasonably current browser. If you opened this from inside another app'+
+    " — Facebook, Instagram or LinkedIn — try 'Open in browser' from that app's menu, which usually fixes it."+
+    '</div><div style="color:var(--muted);font-size:12px;margin-top:10px">'+String((e&&e.message)||"").slice(0,140)+'</div></div>';
+});
 // ---- layer focus / dismissal ----
 // The quiz, the podium and (on phones) the city panel are full-screen layers that could previously
 // only be dismissed by finding a specific x. There was no Escape, no focus moved into them, no focus
@@ -652,7 +664,12 @@ const fmt={h:v=>v+" h",c:v=>v+"°C",d:v=>v+"/mo",a:v=>v+"/yr",n:v=>v,s:v=>v+"/10
   i:v=>v+"/100",ug:v=>v+" µg/m³",   // i = a bounded 0-100 index; ug = fine-particle concentration. Both add the scale the bare number was missing in the detail panel.
   e:v=>v>=700?"native":v>=600?"very high":v>=550?"high":v>=500?"moderate":"low"};
 const factByCat=c=>factors.filter(f=>f.cat===c);
-let fw=structuredClone(defFW), targets=structuredClone(defTargets), band=structuredClone(defBand), gateSev=defSev;
+// structuredClone needs Chrome/Android WebView 98+, and Android in-app browsers — Facebook,
+// Instagram, LinkedIn — routinely ship far older WebViews. Because the first call is on the line
+// below, at module scope, a missing global took down the entire script: no cities, no ranking, just
+// the static chrome. Everything cloned here is plain JSON, so a round-trip is exactly equivalent.
+const clone=typeof structuredClone==="function"?structuredClone:(o=>JSON.parse(JSON.stringify(o)));
+let fw=clone(defFW), targets=clone(defTargets), band=clone(defBand), gateSev=defSev;
 let tab="lb", compare=["Helsinki","Lisbon","Malaga","Stockholm"];
 if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";
 let cssvCache={};   // getComputedStyle is expensive — cache CSS vars, invalidated on theme change
@@ -770,6 +787,7 @@ function buildSliders(){
   cats.forEach((ct,ci)=>{
     const v=CATVARS[ci];
     const d=document.createElement("div");d.className="cat"+(ct.key==="climate"?" open":"");
+    d.style.background='var(--surface)';   // fallback for engines without color-mix; the next line wins where it is supported
     d.style.background=`color-mix(in srgb, var(${v}) 13%, var(--surface))`;
     d.style.borderLeft=`3px solid var(${v})`;
     const open=ct.key==="climate";
@@ -1049,7 +1067,7 @@ function renderHouse(){
       partner=st;renderHouse();};
     document.getElementById("houseGo").onclick=go;
     document.getElementById("houseIn").onkeydown=e=>{if(e.key==="Enter")go();};
-    document.getElementById("houseDemo").onclick=()=>{partner={fw:structuredClone(defFW),targets:structuredClone(defTargets),band:structuredClone(defBand),gateSev:defSev};renderHouse();};
+    document.getElementById("houseDemo").onclick=()=>{partner={fw:clone(defFW),targets:clone(defTargets),band:clone(defBand),gateSev:defSev};renderHouse();};
     return;
   }
   const rows=houseRows(),top=rows.slice(0,12);
@@ -1412,7 +1430,7 @@ document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
   tab=t.dataset.p;document.getElementById("p-"+tab).classList.add("active");refresh();};
   t.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t.onclick();}};});
-function resetAll(){fw=structuredClone(defFW);targets=structuredClone(defTargets);band=structuredClone(defBand);gateSev=defSev;rulesOn=new Set();buildGate();buildRules();buildSliders();refresh();}
+function resetAll(){fw=clone(defFW);targets=clone(defTargets);band=clone(defBand);gateSev=defSev;rulesOn=new Set();buildGate();buildRules();buildSliders();refresh();}
 document.getElementById("resetBtn").onclick=resetAll;
 document.getElementById("resetBtn2").onclick=resetAll;   // mobile: Reset lives in the weights drawer
 document.getElementById("themeBtn").onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";cssvCache={};refresh();};
@@ -1548,7 +1566,7 @@ function start(){
  // play's output: identical answers produced different weights, and — because scoreW reads these
  // globals — a different set of city gut-check questions. Arriving on a shared link or nudging one
  // slider before playing had the same effect.
- gTargets=structuredClone(defTargets);gBand=structuredClone(defBand);gGateSev=defSev;gRules=new Set();touched={};
+ gTargets=clone(defTargets);gBand=clone(defBand);gGateSev=defSev;gRules=new Set();touched={};
  hist=[];
  phase="intro";idx=0;answered=0;total=1+2+3+3+3+3+2+1+1;   // budget, triads, category cards, duels, scenarios, cities, temps, freedom, hard-limits
  document.body.classList.add("game-on");screen();layerOpened(document.getElementById("game"),"Priorities game opened");
@@ -1776,7 +1794,7 @@ function renderCatCard(st){
   // as a green, opaque box (tap it to change), so both steps read as the identical four choices.
   const drop=!!most;
   st.innerHTML=`<div class="g-wrap">
-   <div class="g-catchip" style="background:color-mix(in srgb,var(${cv}) 15%,var(--surface));border-color:var(${cv})">
+   <div class="g-catchip" style="background:var(--surface);background:color-mix(in srgb,var(${cv}) 15%,var(--surface));border-color:var(${cv})">
      <span class="ce">${cc.emoji||""}</span><span class="ct">${card.label}</span>
      <span class="cstep">${drop?"2 of 2":"1 of 2"}</span>
    </div>
@@ -1960,7 +1978,7 @@ function renderFinale(st){
  // Apply the learned weights first so ranked() reflects the user's answers, then run the countdown reveal.
  st.innerHTML=`<div class="g-wrap"><div class="g-kicker">Done!</div><h2 class="g-q">Your priorities are set 🎉</h2><p class="g-sub">Drumroll…</p></div>`;
  const nf=computeFW();
- fw=nf;targets=structuredClone(gTargets);band=structuredClone(gBand);gateSev=gGateSev;
+ fw=nf;targets=clone(gTargets);band=clone(gBand);gateSev=gGateSev;
  buildGate();buildSliders();updateWeightLabels();
  // honesty cues: which alive categories were actually tested vs left at seed values
  const cues=cats.filter(c=>catAlive[c.key]).map(c=>{
@@ -2003,7 +2021,7 @@ function fetchCityPhoto(c){
 // (cache it) from "the network was slow" (don't cache it, let a later view retry).
  const t=encodeURIComponent(wikiTitle[c.name]||c.name);
  const TIMEOUT=6000;
- const timed=u=>fetch(u,AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(TIMEOUT)}:undefined);
+ const timed=u=>fetch(u,typeof AbortSignal!=="undefined"&&AbortSignal.timeout?{signal:AbortSignal.timeout(TIMEOUT)}:undefined);
  const transient=e=>e&&(e.name==="TimeoutError"||e.name==="AbortError");
  return timed("https://en.wikipedia.org/api/rest_v1/page/summary/"+t)
   .then(r=>r.ok?r.json():null)
