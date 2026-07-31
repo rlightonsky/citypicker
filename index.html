@@ -31,7 +31,9 @@
 <style>
 :root{
   color-scheme:light;
-  --plane:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --plane:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#74726d;
+  --tabon:#256abf;   /* white on this is 5.39:1 in both themes; the old --b400 was 3.64:1 */
+  --s4ink:#9b6900;   /* --s4 as readable text: the gold itself is 2.11:1 on light surfaces */
   --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
   --land:#eceae4; --landstroke:#d3d1c8; --sea:#f4f6f8;
   --b100:#cde2fb;--b200:#9ec5f4;--b300:#6da7ec;--b400:#3987e5;--b500:#256abf;--b600:#184f95;--b700:#0d366b;
@@ -39,7 +41,8 @@
 }
 html[data-theme="dark"]{
   color-scheme:dark;
-  --plane:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+  --plane:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;   /* 4.85:1 on the dark surface — already passes */
+  --s4ink:#c98500;   /* 5.67:1 on the dark surface */
   --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
   --land:#26262400; --land:#242422; --landstroke:#3a3a37; --sea:#141416;
   --b100:#0d366b;--b200:#104281;--b300:#184f95;--b400:#256abf;--b500:#3987e5;--b600:#6da7ec;--b700:#b7d3f6;
@@ -76,8 +79,8 @@ aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(
 .crow label{font-size:12.5px;color:var(--ink);font-weight:500}
 .crow .wp{font-variant-numeric:tabular-nums;font-size:11px;color:var(--b500);font-weight:600}
 .cap{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
-input[type=range]{width:100%;accent-color:var(--b400);height:16px;margin:3px 0}
-.tin{width:46px;font:inherit;font-size:11px;padding:1px 4px;border:1px solid var(--border);border-radius:5px;background:var(--plane);color:var(--ink);margin:0 2px}
+input[type=range]{width:100%;accent-color:var(--b400);height:24px;margin:3px 0}
+.tin{width:46px;min-height:24px;font:inherit;font-size:11px;padding:1px 4px;border:1px solid var(--border);border-radius:5px;background:var(--plane);color:var(--ink);margin:0 2px}
 .bandset{display:block;margin-top:4px;line-height:1.9}
 .bandnote{display:block;font-style:normal;color:var(--muted);margin-top:2px}
 main{padding:0 18px 40px;min-width:0}
@@ -92,7 +95,7 @@ main{padding:0 18px 40px;min-width:0}
 .tb input{width:100%;accent-color:var(--s2)}
 .tabs{display:flex;gap:6px;margin:12px 0 12px;flex-wrap:wrap}
 .tab{padding:7px 13px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-weight:500}
-.tab.active{background:var(--b400);color:#fff;border-color:transparent}
+.tab.active{background:var(--tabon);color:#fff;border-color:transparent}
 .tab:focus-visible,.lb-row:focus-visible,.pin:focus-visible{outline:2px solid var(--b400);outline-offset:-1px}
 .panel{display:none}.panel.active{display:block}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
@@ -299,7 +302,7 @@ body.game-on{overflow:hidden}
 #coachBar.show{display:block;animation:coachin .4s ease}
 @keyframes coachin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .coach{position:relative;border:1px solid var(--b400);background:color-mix(in srgb,var(--b400) 8%,var(--surface));border-radius:11px;padding:13px 15px}
-.coach-x{position:absolute;top:9px;right:9px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:4px}
+.coach-x{position:absolute;top:9px;right:9px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:4px;min-width:24px;min-height:24px}
 .coach-x:hover{color:var(--ink)}
 .coach-h{font-weight:650;font-size:14px;margin-bottom:9px;padding-right:20px}
 .coach-hints{display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--ink2);line-height:1.45}
@@ -393,7 +396,7 @@ body.game-on{overflow:hidden}
 .g-bud-ctl .bstep{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;line-height:1}
 .g-bud-ctl .bstep:disabled{opacity:.3;cursor:default}
 .g-bud-ctl .bstep:not(:disabled):hover{border-color:var(--b400)}
-.g-bud-ctl .bstars{min-width:64px;text-align:center;color:var(--s4);font-size:14px;letter-spacing:.05em}
+.g-bud-ctl .bstars{min-width:64px;text-align:center;color:var(--s4ink);font-size:14px;letter-spacing:.05em}
 .g-bud-rem{margin:14px 0 4px;color:var(--ink2);font-size:13px}
 @media(max-width:760px){.g-bud-row{padding:7px 8px;gap:7px}.g-bud-info .desc{display:none}.g-bud-ctl{gap:5px}
   .g-bud-ctl .bstars{min-width:42px;font-size:12px}.g-bud-ctl .bstep{width:40px;height:40px;font-size:19px}.g-bud-row .em{font-size:21px}}
