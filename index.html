@@ -1948,7 +1948,22 @@ function closePodium(){
   doRefresh();}   // re-rank synchronously: the tab click only schedules an rAF refresh, but the coach (80ms) must pulse the real #1, not the stale pre-quiz board
  if(wasFinale)setTimeout(showCoach,80);   // the podium answers "where?" — the coach says "now it's yours to interrogate"
 }
-function openPodium(){let rk=ranked().filter(r=>!ruleFails(r.c).length);if(rk.length<3)rk=ranked();if(rk.length<3)return;podTop=[rk[0].c,rk[1].c,rk[2].c];podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
+// Rare, but it must not lie: a top three needs three survivors, and the user's own hard limits
+// can leave fewer. Say that, rather than dropping the rules and crowning a city they ruled out.
+function buildPodiumEmpty(n){
+ const armed=RULES.filter(r=>rulesOn.has(r.id)).map(r=>r.lab);
+ const said=n===0?"No city clears your hard limits.":n===1?"Only one city clears your hard limits.":"Only two cities clear your hard limits.";
+ document.getElementById("podium").innerHTML=`<div class="pod-card" id="pod-card">
+   <button class="pod-close" id="pod-close">✕</button>
+   <div class="pod-kicker">No podium this time</div>
+   <div class="pod-h">😔 ${said}</div>
+   <div class="pod-cue" style="text-align:center;padding:0 20px 6px">A top three needs three, and your rules leave ${n}. Ease one and the reveal comes back${armed.length?` — armed right now: ${armed.join(", ")}.`:"."}</div>
+   <div class="pod-prompt"><button class="pod-go" id="pod-go">Back to the board →</button></div>
+ </div>`;
+ document.getElementById("pod-close").onclick=closePodium;
+ document.getElementById("pod-go").onclick=closePodium;
+}
+function openPodium(){const pass=ranked().filter(r=>!ruleFails(r.c).length);podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");if(pass.length<3){podTop=[];buildPodiumEmpty(pass.length);return;}podTop=[pass[0].c,pass[1].c,pass[2].c];buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
 </script>
 </body>
 </html>
