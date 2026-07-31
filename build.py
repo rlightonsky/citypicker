@@ -451,7 +451,7 @@ CATS=[
 # rate = plain-language note on what the 0-100% rating measures for each city
 FACTORS=[
  {"key":"comfy","cat":"climate","label":"Comfortable months","dir":"comfy","fmt":"mo","rate":"How much of the year sits in YOUR comfortable temperature range. Each month scores by how close its typical daytime high is to your range — so a short summer and a brutal one both lose. Set the range in the sliders; a narrow range means you're fussy."},
- {"key":"gloom","cat":"climate","label":"Few dark months","dir":"low","fmt":"mo","rate":"Months averaging under 4 hours of sun a day. This is the Nordic-winter factor, deliberately measured separately from temperature — darkness and cold are different miseries. 100% = fewest dark months."},
+ {"key":"gloom","ord":1,"cat":"climate","label":"Few dark months","dir":"low","fmt":"mo","rate":"Months averaging under 4 hours of sun a day. This is the Nordic-winter factor, deliberately measured separately from temperature — darkness and cold are different miseries. 100% = fewest dark months."},
  {"key":"winterT","cat":"climate","label":"Winter character","dir":"target","target":3,"tol":12,"fmt":"c","rate":"The coldest month's average daytime high, scored against YOUR ideal winter. Set it cold if you want proper snowy winters, mild if you want to escape them — this factor takes no side."},
  {"key":"dew","cat":"climate","label":"Dry summer air","dir":"low","fmt":"dp","rate":"Measured summer dew point — how sticky the air actually feels. Under 13°C is dry and pleasant, 16-18 sticky, 18-21 oppressive, above 21 punishing. 100% = driest air."},
  {"key":"pm25","cat":"nature","label":"Clean air (PM2.5)","dir":"low","fmt":"ug","rate":"Lower fine-particle pollution = better. 100% = cleanest air."},
@@ -472,8 +472,8 @@ FACTORS=[
  {"key":"pop","cat":"culture","label":"City size / vibrancy","dir":"vibr","fmt":"p","rate":"Bigger, busier metro = better. 100% = largest."},
  {"key":"hub","cat":"settle","label":"Flight connectivity","dir":"high","fmt":"s","rate":"Bigger airport / more direct routes = better. 100% = best-connected."},
  {"key":"english","cat":"settle","label":"English spoken","dir":"high","fmt":"e","rate":"More widely-spoken English = better. 100% = most (native English on top)."},
- {"key":"visa","cat":"settle","label":"Easy residency","dir":"high","fmt":"s","rate":"How straightforward it is for a qualified foreigner to get long-term residency here — work, remote-work, retirement and investor routes, and how much friction each carries. Nationality-neutral: if you already hold rights here (an EU passport in the EU, say), treat this factor as solved and turn it down."},
- {"key":"cit","cat":"settle","label":"Fast citizenship path","dir":"low","fmt":"y","rate":"Typical years of residency before naturalisation is possible. Fewer = better. 100% = fastest."},
+ {"key":"visa","ord":1,"cat":"settle","label":"Easy residency","dir":"high","fmt":"s","rate":"How straightforward it is for a qualified foreigner to get long-term residency here — work, remote-work, retirement and investor routes, and how much friction each carries. Nationality-neutral: if you already hold rights here (an EU passport in the EU, say), treat this factor as solved and turn it down."},
+ {"key":"cit","ord":1,"cat":"settle","label":"Fast citizenship path","dir":"low","fmt":"y","rate":"Typical years of residency before naturalisation is possible. Fewer = better. 100% = fastest."},
 ]
 # provenance: short "where this number comes from" note per factor, shown in the city detail panel
 SRC={
@@ -565,9 +565,21 @@ def month_comfort(t,lo,hi):
     d=(lo-t) if t<lo else (t-hi)
     return max(0.0,1-d/fall)
 def comfy_months(c,band): return sum(month_comfort(t,band["lo"],band["hi"]) for t in c["tmax"])
+# Ordinal factors: dark months, residency openness and years-to-citizenship carry only 8 distinct
+# values each across the whole field, so treating them as continuous and winsorising at 5/95 pinned
+# half the cities to exactly 1.0 — 51 of 100 on residency alone. That is not an outlier problem,
+# which is what winsorisation is for; it is a mass-point problem. A midrank spreads them by how many
+# cities each actually beats, so "no dark months" reads as "better than 48, tied with 52" rather
+# than as a perfect score shared by half the world.
+def norm_rank(vals,v,high):
+    n=len(vals) or 1
+    better=sum(1 for x in vals if (x<v if high else x>v))
+    same=sum(1 for x in vals if x==v)
+    return (better+0.5*same)/n
 def normf(f,c,targets,band=DEFAULT_BAND):
     k=f["key"]
     if f["dir"]=="target": return tgt(c[k],targets[k],f["tol"])
+    if f.get("ord"): return norm_rank([x[k] for x in pool],c[k],f["dir"]=="high")
     if f["dir"]=="comfy":
         vals=[comfy_months(x,band) for x in pool]; return norm_high(vals,comfy_months(c,band))
     if f["dir"]=="vibr": return norm_high([math.log(x["pop"]) for x in pool],math.log(c["pop"]))
