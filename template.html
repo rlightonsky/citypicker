@@ -53,6 +53,12 @@ html[data-theme="dark"]{
    keyboard-reachable — an anchor with no href is not in the tab order at all. */
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Skip links: the board is 100 rows and the detail panel sits after it in the DOM, so without these
+   a keyboard user tabs through ~200 controls to reach what a click reaches instantly. */
+.skips{position:absolute;left:0;top:0;z-index:200}
+.skips a{position:absolute;left:-9999px;top:0;background:var(--surface);color:var(--ink);border:1px solid var(--b400);border-radius:0 0 8px 0;padding:10px 14px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.skips a:focus{left:0}
+body:not(.showdetail) .skips a#skipDetail{display:none}
 body{margin:0;background:var(--plane);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:20}
 header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
@@ -605,12 +611,42 @@ body.podium-on{overflow:hidden}
 <div id="podium"></div>
 <div id="srLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <div class="tip" id="tip"></div>
+<div class="skips"><a href="#lb">Skip to the ranking</a><a href="#details" id="skipDetail">Skip to the open city panel</a></div>
 <script>
 const DATA=/*DATA*/;
 const {cities,cats,factors,defFW,defTargets,defBand,gate,defSev,mapPaths}=DATA;
 // Announce a change to assistive tech. The ranking re-sorts silently otherwise, which makes the
 // product's central interaction invisible to a screen reader.
 const say=t=>{const e=document.getElementById("srLive");if(e)e.textContent=t;};
+// ---- layer focus / dismissal ----
+// The quiz, the podium and (on phones) the city panel are full-screen layers that could previously
+// only be dismissed by finding a specific x. There was no Escape, no focus moved into them, no focus
+// returned on close, and no history entry — so Back left the site entirely. One helper for all three.
+let layerReturn=null,layerDepth=0;
+const isPhone=()=>matchMedia("(max-width:900px)").matches;
+function layerOpened(el,label){
+  layerReturn=document.activeElement;
+  layerDepth++;
+  try{history.pushState({layer:layerDepth},"");}catch(_){}
+  if(el){const h=el.querySelector("h1,h2,.pod-h,.g-q")||el;
+    if(!h.hasAttribute("tabindex"))h.setAttribute("tabindex","-1");
+    try{h.focus({preventScroll:true});}catch(_){}}
+  if(label)say(label);
+}
+function layerClosed(){
+  layerDepth=Math.max(0,layerDepth-1);
+  const r=layerReturn;layerReturn=null;
+  if(r&&document.body.contains(r))try{r.focus({preventScroll:true});}catch(_){}
+}
+// Topmost-first, so Escape peels one layer at a time in the order the user sees them.
+function closeTopLayer(){
+  if(document.body.classList.contains("podium-on")){closePodium();return true;}
+  if(document.body.classList.contains("game-on")){const b=document.getElementById("g-close");if(b){b.click();return true;}}
+  if(document.body.classList.contains("showdetail")){closeDetails();return true;}
+  return false;
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&closeTopLayer())e.preventDefault();});
+window.addEventListener("popstate",()=>{closeTopLayer();});
 const fmt={h:v=>v+" h",c:v=>v+"°C",d:v=>v+"/mo",a:v=>v+"/yr",n:v=>v,s:v=>v+"/10",m:v=>v+" m²",p:v=>v>=1?v+"M":Math.round(v*1000)+"k",y:v=>v+" yr",
   mo:v=>(Math.round(v*10)/10)+" mo",dp:v=>v+"°C dp",eur:v=>"€"+v.toLocaleString()+"/m²",
   i:v=>v+"/100",ug:v=>v+" µg/m³",   // i = a bounded 0-100 index; ug = fine-particle concentration. Both add the scale the bare number was missing in the detail panel.
@@ -1230,9 +1266,15 @@ function openDetails(name){
   h+=`<div class="fnum"><span class="fl">Winter solstice daylight</span><span class="fv" style="grid-column:2/4;text-align:right">${c.daylight} h</span></div>`;
   h+=`<div class="hint" style="margin-top:10px">The coloured bar is how this city rates against the others (red = weak, green = strong); the figure on the right is the actual value. Good-estimate data — tell me any that look off.</div>`;
   h+=`<details class="src"><summary>Where these numbers come from</summary><div>${factors.filter(f=>f.src).map(f=>`<b>${shortLabel(f)}</b> — ${f.src}`).join("<br>")}<br><b>Freedom (gate)</b> — Freedom House-style Global Freedom score, country-level.</div></details>`;
-  document.getElementById("detailsBody").innerHTML=h;document.body.classList.add("showdetail");
+  document.getElementById("detailsBody").innerHTML=h;
+  const wasOpen=document.body.classList.contains("showdetail");
+  document.body.classList.add("showdetail");
+  // On a phone this panel covers the page, so it needs the layer treatment. On desktop it is a
+  // sticky column beside the board and stealing focus there would be wrong.
+  if(!wasOpen&&isPhone())layerOpened(document.getElementById("details"),name+" details opened");
+  else if(!wasOpen)say(name+" details opened");
 }
-function closeDetails(){document.body.classList.remove("showdetail");detailCity=null;detailPhotoCity=null;const hp=document.getElementById("detailsPhoto");if(hp){hp.className="";hp.innerHTML="";}}
+function closeDetails(){const wasOpen=document.body.classList.contains("showdetail");document.body.classList.remove("showdetail");if(wasOpen&&isPhone())layerClosed();detailCity=null;detailPhotoCity=null;const hp=document.getElementById("detailsPhoto");if(hp){hp.className="";hp.innerHTML="";}}
 
 // ---- post-quiz coach: turn the podium's dead-end into an invitation to explore ----
 // The finale answers "which city?" — but people then think they're done. This nudges the three
@@ -1509,7 +1551,7 @@ function start(){
  gTargets=structuredClone(defTargets);gBand=structuredClone(defBand);gGateSev=defSev;gRules=new Set();touched={};
  hist=[];
  phase="intro";idx=0;answered=0;total=1+2+3+3+3+3+2+1+1;   // budget, triads, category cards, duels, scenarios, cities, temps, freedom, hard-limits
- document.body.classList.add("game-on");screen();
+ document.body.classList.add("game-on");screen();layerOpened(document.getElementById("game"),"Priorities game opened");
 }
 // history stack so Back can step through the questions
 function snap(){return JSON.stringify({W,catAlive,gStars,gTargets,gBand,gGateSev,gRules:[...gRules],touched,phase,idx,answered,triads,duels,cityPairs,catCards,scens});}
@@ -1937,7 +1979,7 @@ function renderFinale(st){
 document.getElementById("gameBtn").onclick=start;
 const cta=document.getElementById("gameBtn2");if(cta)cta.onclick=start;
 if(new URLSearchParams(location.search).has("quiz")||location.hash==="#quiz")setTimeout(start,0);   // ?quiz (or #quiz) opens straight into the game. Deferred a tick so helpers defined after this IIFE (wikiTitle/fetchCityPhoto, used by the intro photo wall) are initialised first.
-document.getElementById("g-close").onclick=()=>{document.body.classList.remove("game-on");};
+document.getElementById("g-close").onclick=()=>{document.body.classList.remove("game-on");layerClosed();};
 document.getElementById("g-stage").addEventListener("click",e=>{if(e.target.closest("#g-skipback")){e.preventDefault();goBack();}});   // delegated Back link — survives cards that re-render their own innerHTML
 document.getElementById("g-stage").addEventListener("mousemove",function(){this.classList.remove("nohover");});   // real mouse movement re-enables hover (touch never fires mousemove, so hover stays suppressed there)
 })();
@@ -2030,7 +2072,9 @@ function buildPodium(){
 }
 function podAdvance(){if(podStep>=3){closePodium();return;}podStep++;renderPodium();if(podStep===3){const card=document.getElementById("pod-card");if(card)podConfetti(card);}}
 function closePodium(){
+ const wasOn=document.body.classList.contains("podium-on");
  document.body.classList.remove("podium-on");
+ if(wasOn)layerClosed();
  const wasFinale=gameFinale;
  if(gameFinale){gameFinale=false;document.body.classList.remove("game-on");   // game + podium close together → land on the re-ranked leaderboard
   const t=document.querySelector('.tab[data-p="lb"]');if(t)t.click();else refresh();
@@ -2052,12 +2096,12 @@ function buildPodiumEmpty(n){
  document.getElementById("pod-close").onclick=closePodium;
  document.getElementById("pod-go").onclick=closePodium;
 }
-function openPodium(){const pass=ranked().filter(r=>!ruleFails(r.c).length);podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");if(pass.length<3){podTop=[];buildPodiumEmpty(pass.length);return;}
+function openPodium(){const pass=ranked().filter(r=>!ruleFails(r.c).length);podStep=0;winnerPhoto=null;winnerPhotoTried=false;document.body.classList.add("podium-on");if(pass.length<3){podTop=[];buildPodiumEmpty(pass.length);layerOpened(document.getElementById("podium"),"No city passes your hard limits");return;}
  // If the city just outside the podium shows the same score as third, say so. Picking one of a tie
  // and presenting it as third claims a distinction the number on screen doesn't support.
  const shown=r=>(contribs(r.c).reduce((a,b)=>a+b,0)*100).toFixed(1);
  podTie=(pass[3]&&shown(pass[3])===shown(pass[2]))?pass.filter(r=>shown(r)===shown(pass[2])).map(r=>r.c.name):null;
- podTop=[pass[0].c,pass[1].c,pass[2].c];buildPodium();loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
+ podTop=[pass[0].c,pass[1].c,pass[2].c];buildPodium();layerOpened(document.getElementById("podium"),"Your top three is ready");loadCityPhoto(podTop[0]).then(p=>{winnerPhoto=p;winnerPhotoTried=true;if(podStep>=3)paintWinnerPhoto();});}
 </script>
 </body>
 </html>
