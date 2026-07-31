@@ -1135,7 +1135,10 @@ let detailCity=null,detailPhotoCity=null;
 const photoResolved={},photoProm={};   // name -> {big,small}|null (resolved) ; name -> Promise (in flight)
 function loadCityPhoto(c){
   if(c.name in photoResolved)return Promise.resolve(photoResolved[c.name]);
-  return photoProm[c.name]||(photoProm[c.name]=fetchCityPhoto(c).then(ph=>{photoResolved[c.name]=ph||null;delete photoProm[c.name];return photoResolved[c.name];}));
+  return photoProm[c.name]||(photoProm[c.name]=fetchCityPhoto(c).then(ph=>{
+    delete photoProm[c.name];
+    if(ph===undefined)return null;   // timed out, not absent: show the fallback now but leave the cache open for a retry
+    photoResolved[c.name]=ph||null;return photoResolved[c.name];}));
 }
 function detailPhotoFail(nm){photoResolved[nm]=null;if(detailCity===nm)renderDetailPhoto(nm);}
 function renderDetailPhoto(name){
@@ -1876,19 +1879,26 @@ function fileFromThumb(u){const p=u.split("/");return decodeURIComponent(p[p.len
 function fetchCityPhoto(c){
  // 1) page summary gives a small (330px) lead image + the file name;
  // 2) the Action API turns that file into a crisp, hotlinkable ~1000px thumbnail (arbitrary upsizes of the raw thumb URL are blocked).
+ // Both calls carry a timeout: a request that never settles would otherwise leave the podium's
+// "Finding a photo of…" spinner running forever, since the fallback only fires on rejection.
+// A timeout resolves to undefined rather than null so loadCityPhoto can tell "no photo exists"
+// (cache it) from "the network was slow" (don't cache it, let a later view retry).
  const t=encodeURIComponent(wikiTitle[c.name]||c.name);
- return fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+t)
+ const TIMEOUT=6000;
+ const timed=u=>fetch(u,AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(TIMEOUT)}:undefined);
+ const transient=e=>e&&(e.name==="TimeoutError"||e.name==="AbortError");
+ return timed("https://en.wikipedia.org/api/rest_v1/page/summary/"+t)
   .then(r=>r.ok?r.json():null)
   .then(j=>{
     const small=j&&j.thumbnail&&j.thumbnail.source; if(!small)return null;
     const api="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=1000&titles=File:"+encodeURIComponent(fileFromThumb(small));
-    return fetch(api).then(r=>r.ok?r.json():null).then(k=>{
+    return timed(api).then(r=>r.ok?r.json():null).then(k=>{
       let big=small;
       if(k&&k.query){const pg=Object.values(k.query.pages)[0];const tu=pg&&pg.imageinfo&&pg.imageinfo[0]&&pg.imageinfo[0].thumburl;if(tu)big=tu;}
       return {big:big,small:small};
-    }).catch(()=>({big:small,small:small}));
+    }).catch(()=>({big:small,small:small}));   // the crisp variant is optional; the small one already works
   })
-  .catch(()=>null);
+  .catch(e=>transient(e)?undefined:null);
 }
 function podFallbackHTML(c){c=c||podTop[0];return `<div class="pod-fallback"><div class="big">🏆</div><div style="font-weight:800;font-size:21px;margin-top:4px">${c.name}</div><div style="opacity:.9;font-size:12.5px">${c.country} · your #1</div></div>`;}
 function paintWinnerPhoto(){
