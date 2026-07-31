@@ -66,7 +66,7 @@ R = [
 ["San Francisco","USA","US",0,37.77,-122.42,10,20,9,3,55,75,65,55,55,9,13000,90,9,8,4.7,700,60,3,5],
 ["Toronto","Canada","CA",0,43.65,-79.38,8,30,6,8,62,78,70,72,45,9,9000,78,8.5,8,6.4,700,55,6,3],
 ["Vancouver","Canada","CA",0,49.28,-123.12,8,35,10,6,65,78,72,78,40,9,11000,82,8,7,2.6,700,55,6,3],
-["Edinburgh","United Kingdom","GB",0,55.95,-3.19,8,50,8,9,65,74,62,68,40,8,5500,70,6.5,8,0.9,700,60,5,6],
+["Edinburgh","United Kingdom","GB",0,55.95,-3.19,8,50,8,9,65,74,62,68,40,8,5500,70,6.5,8,0.9,700,60,5,5],
 ["Frankfurt","Germany","DE",1,50.11,8.68,12,40,6,8,60,78,82,70,48,8,7000,72,9.5,7,2.3,615,75,9,5],
 ["Budapest","Hungary","HU",1,47.5,19.04,18,25,6,6,70,66,78,62,48,5,3000,50,7,8,1.8,560,55,9,8],
 ["Tallinn","Estonia","EE",1,59.44,24.75,6,50,8,10,72,70,72,78,32,6,3500,58,6,6,0.45,590,50,9,8],
@@ -106,14 +106,14 @@ R = [
 ["Chiang Mai","Thailand","TH",0,18.79,98.98,32,20,7,4,65,60,30,48,55,7,1500,35,6,8,1.2,490,50,6,5],
 ["Kuala Lumpur","Malaysia","MY",0,3.14,101.69,20,30,6,5,65,70,65,58,58,6,2400,45,8.5,7,8.0,580,50,7,10],
 ["Ho Chi Minh City","Vietnam","VN",0,10.82,106.63,28,12,4,3,62,60,45,45,68,6,2600,42,7,7,9.0,505,50,6,10],
-["Playa del Carmen","Mexico","MX",0,20.63,-87.07,9,15,8,3,55,55,30,55,55,7,2800,48,6.5,6,0.3,560,60,8,5],
+["Playa del Carmen","Mexico","MX",0,20.63,-87.07,9,15,8,3,55,55,30,55,55,7,2800,48,6.5,6,0.3,560,60,7,5],
 ["Marrakech","Morocco","MA",0,31.63,-8.01,30,8,5,3,65,55,40,50,60,6,1500,40,6.5,8,1.0,460,55,6,10],
 ["Goa","India","IN",0,15.49,73.83,28,25,8,3,60,55,30,50,55,6,1800,35,6,7,0.5,560,60,5,10],
 ["Reykjavik","Iceland","IS",0,64.15,-21.94,6,40,10,9,90,78,45,85,30,8,5500,100,6.5,7,0.23,660,78,8,7],
 ["Delhi","India","IN",0,28.61,77.21,92,15,3,2,55,55,60,30,68,6,2500,32,8,8,32,560,55,5,10],
 ["Shanghai","China","CN",0,31.23,121.47,38,25,5,4,78,75,90,72,58,5,9000,62,9,8,27,480,55,3,10],
 ["Lagos","Nigeria","NG",0,6.52,3.38,45,5,3,3,38,45,30,30,72,5,2000,45,6.5,7,15,620,50,4,10],
-["Jakarta","Indonesia","ID",0,-6.21,106.85,40,8,3,2,55,58,50,40,68,6,2400,45,7.5,6,11,505,50,6,10],
+["Jakarta","Indonesia","ID",0,-6.21,106.85,40,8,3,2,55,58,50,40,68,6,2400,45,7.5,6,11,505,50,7,10],
 ["Doha","Qatar","QA",0,25.29,51.53,40,8,2,2,85,75,60,78,55,4,3500,68,9,5,2.4,560,25,5,10],
 ["Johannesburg","South Africa","ZA",0,-26.2,28.05,30,25,6,4,30,60,35,45,55,6,1200,42,8,7,6.0,700,48,5,5],
 ["Rio de Janeiro","Brazil","BR",0,-22.91,-43.17,16,15,8,4,42,62,55,48,62,7,2500,45,8,9,13,500,55,6,4],
@@ -391,7 +391,7 @@ FREE={
 "New York":83,"Chicago":83,"Miami":83,"San Diego":83,"Montreal":97,"Mexico City":60,"Buenos Aires":85,
 "Santiago":94,"Sydney":95,"Melbourne":95,"Auckland":99,"Taipei":94,"Hong Kong":41,"Bangkok":36,
 "Dubai":18,"Tel Aviv":74,"Cape Town":79,"Cairo":18,
-"Faro":96,"Florence":90,"Tenerife":92,"Chania":88,"Krakow":82,"Palermo":90,"Thessaloniki":88,"Sofia":78,"Bucharest":83,"Medellin":70,"Bali":58,"Chiang Mai":30,"Kuala Lumpur":52,"Ho Chi Minh City":19,"Playa del Carmen":60,"Marrakech":37,"Goa":63,"Reykjavik":100,"Delhi":63,"Shanghai":12,"Lagos":43,"Jakarta":58,"Doha":25,"Johannesburg":79,"Rio de Janeiro":74,
+"Faro":96,"Florence":88,"Tenerife":92,"Chania":86,"Krakow":82,"Palermo":88,"Thessaloniki":86,"Sofia":78,"Bucharest":83,"Medellin":70,"Bali":58,"Chiang Mai":36,"Kuala Lumpur":52,"Ho Chi Minh City":19,"Playa del Carmen":60,"Marrakech":37,"Goa":63,"Reykjavik":100,"Delhi":63,"Shanghai":12,"Lagos":43,"Jakarta":58,"Doha":25,"Johannesburg":79,"Rio de Janeiro":74,
 
 }
 DARK_H=120   # a month under ~120 h of sun is under 4 h of sun a day: a genuinely dark month
@@ -491,14 +491,14 @@ SRC={
  "clean":"Street cleanliness index estimate",
  "noise":"Noise level index estimate (lower = quieter)",
  "openness":"Author estimate 0–10: openness to foreigners/diversity",
- "net":"Composite 0–10 from Ookla median fixed broadband speed + FTTH Council fibre coverage and take-up; country-level, not city-level",
+ "net":"Composite 0–10 from Ookla median fixed broadband speed + FTTH Council fibre coverage and take-up; country baseline, nudged for cities whose infrastructure genuinely differs (islands, tech hubs)",
  "buy":"Asking prices €/m² from property portals (Idealista etc.), 2025",
  "col":"Cost-of-living index (higher = pricier)",
  "tax":"Effective personal tax burden estimate, 0–100",
  "culture":"Author estimate 0–10: cultural richness and character",
  "hub":"Author estimate 0–10: airport size and direct-route breadth",
  "pop":"Metro-area population, millions",
- "english":"EF English Proficiency Index country score (700 = native)",
+ "english":"EF English Proficiency Index country score, adjusted where a city genuinely differs (Quebec, Sicily, expat coasts) (700 = native)",
  "visa":"Author estimate 0–10: how open the country is to qualified foreign residents (nationality-neutral)",
  "cit":"Typical naturalisation timeline in years for a foreign resident",
 }
@@ -617,6 +617,19 @@ for c in cities:
 for n,lo,hi in [("Sydney",8.5,11.0),("Melbourne",8.5,11.0),("Cape Town",8.5,11.0)]:
     v=[x for x in cities if x['name']==n][0]['daylight']
     if not lo<=v<=hi: err.append(f"{n} winter daylight {v} h is outside {lo}-{hi} h — the hemisphere flip has regressed")
+# Factors that are national by definition must not vary between cities in the same country.
+# The 75->100 expansion introduced exactly this drift by re-typing country values per city, so
+# it is asserted rather than trusted. `net`, `english` and `tax` are deliberately excluded: they
+# are country baselines the author adjusts per city, which their descriptions now say.
+NATIONAL=("free","visa","cit")
+_bycountry={}
+for c in cities: _bycountry.setdefault(c["country"],[]).append(c)
+for country,group in sorted(_bycountry.items()):
+    for f in NATIONAL:
+        vals={c[f] for c in group}
+        if len(vals)>1:
+            spread=", ".join(f"{c['name']}={c[f]}" for c in group)
+            err.append(f"{f!r} is national but varies within {country}: {spread}")
 if err:
     raise CityDataError("refusing to write index.html:\n  - "+"\n  - ".join(err))
 
