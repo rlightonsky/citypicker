@@ -1540,8 +1540,8 @@ function buildPhotoWall(host){
  (function pump(){
    while(active<5 && i2<uniq.length){
      const city=uniq[i2++];active++;
-     loadCityPhoto(city).then(p=>{active--;
-       const url=p&&(p.big||p.small);
+    loadCityPhoto(city).then(p=>{active--;
+      const url=p&&(p.small||p.big);   // wall tiles are ~112px wide on a phone; the big variant is ~10x the bytes for no visible gain
        if(url&&document.body.contains(host))byCity.get(city).forEach(t=>{t.style.backgroundImage=`url("${url}")`;t.classList.add("on");});
        pump();
      }).catch(()=>{active--;pump();});
