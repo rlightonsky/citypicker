@@ -1,0 +1,38 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Pinned because the reproducibility check compares bytes, and json.dumps ordering has to
+      # match whatever produced the committed artifact.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build integrity, scoring parity and data invariants
+        run: python3 test/test_build.py
+
+      - name: Application tests
+        run: node --test "test/*.test.js"
+
+      - name: The committed artifact must not be stale
+        run: |
+          cp index.html /tmp/committed.html
+          python3 build.py > /dev/null
+          if ! cmp -s index.html /tmp/committed.html; then
+            echo "::error::index.html does not match a fresh build. Run 'python3 build.py' and commit the result."
+            exit 1
+          fi
+          echo "index.html is reproducible."
