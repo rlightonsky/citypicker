@@ -986,7 +986,7 @@ function renderHouse(){
     box.innerHTML=`<div class="card">
       <div style="font-weight:650;margin-bottom:8px">Add a second person</div>
       <div class="hint" style="margin:0 0 10px">Paste their CityPicker link (the one the 🔗 Share button copies). Nothing is stored or sent anywhere — it's read straight out of the link.</div>
-      <div class="house-add"><input id="houseIn" type="text" placeholder="https://…/citypicker/#p=…" aria-label="Partner's CityPicker link"><button id="houseGo">Compare</button></div>
+      <div class="house-add"><input id="houseIn" type="text" placeholder="https://…/citypicker/#p2=…" aria-label="Partner's CityPicker link"><button id="houseGo">Compare</button></div>
       <div id="houseErr" class="flag" style="margin-top:8px;display:none">That link doesn't have weights in it — use the link from the 🔗 Share button.</div>
       <div class="hint" style="margin-top:12px">No link handy? <button type="button" id="houseDemo" class="linkbtn">Load the default profile as a stand-in</button> to see how this works.</div>
     </div>`;
@@ -1320,8 +1320,14 @@ function writeHash(){const h=stateHash();try{history.replaceState(null,"",h===DE
 function parseState(s){   // "…#p2=<weights>.<winter>.<bandLo>.<bandHi>.<gate>(.<rules>)?" -> state | null
   const m=String(s||"").match(/#?p2=([0-9a-z]+)\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})\.([0-9a-z]{2})(?:\.([0-9a-z]{2}))?/);
   if(!m||m[1].length!==factors.length*2)return null;   // v1 links (26 factors) fail here and are ignored — fails safe
-  const W={};factors.forEach((f,i)=>W[f.key]=unb36(m[1].slice(i*2,i*2+2)));
-  return{fw:W,targets:{winterT:unb36(m[2])-20},band:{lo:unb36(m[3]),hi:unb36(m[4])},gateSev:unb36(m[5]),rules:m[6]?unb36(m[6]):0};
+  // Clamp on read to exactly what the writer can emit. b36m widened the 2-char range to 1295 so the
+  // rules bitmask would fit, and every field shares unb36 — so a hand-edited link could set a weight
+  // to 1295, or a gate severity that makes gateMult negative. Writes were clamped; reads were not.
+  const c=(v,lo,hi)=>Math.max(lo,Math.min(hi,(v|0)));
+  const W={};factors.forEach((f,i)=>W[f.key]=c(unb36(m[1].slice(i*2,i*2+2)),0,100));
+  const lo=c(unb36(m[3]),0,99),hi=c(unb36(m[4]),lo+1,100);   // lo caps at 99 so hi always fits in 1..100
+  const validRules=RULES.reduce((a,r)=>a|r.bit,0);   // derived, so adding a rule widens it automatically
+  return{fw:W,targets:{winterT:c(unb36(m[2]),0,100)-20},band:{lo,hi},gateSev:c(unb36(m[5]),0,100),rules:(m[6]?unb36(m[6]):0)&validRules};
 }
 function readHash(){
   const st=parseState(location.hash);if(!st)return false;
@@ -1334,8 +1340,11 @@ window.addEventListener("hashchange",()=>{if(readHash()){buildGate();buildRules(
 document.getElementById("shareBtn").onclick=()=>{
   writeHash();const b=document.getElementById("shareBtn"),old=b.innerHTML;
   const done=()=>{b.innerHTML="✓ <span class='gblbl'>Copied</span>";setTimeout(()=>b.innerHTML=old,1300);};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(location.href).then(done,()=>prompt("Copy this link:",location.href));
-  else prompt("Copy this link:",location.href);
+  // A relative hash keeps the query string, so sharing from a ?quiz session used to send the
+  // recipient into the game instead of the ranking you meant to show them.
+  const u=new URL(location.href);u.searchParams.delete("quiz");const link=u.href;
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,()=>prompt("Copy this link:",link));
+  else prompt("Copy this link:",link);
 };
 document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{
   if(t.dataset.p!=="lb")dismissCoach();   // exploring another view counts; the programmatic land-on-lb during finale doesn't
