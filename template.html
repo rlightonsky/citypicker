@@ -1645,6 +1645,10 @@ function renderIntro(st){
  buildPhotoWall(document.getElementById("introWall"));
  document.getElementById("g-start").onclick=()=>{next();};
 }
+// Each tile is tinted with the city's strongest category. This lived beside the intro globe and was
+// deleted with it, but buildPhotoWall below still calls it — which threw before the intro's
+// "Let's go" handler could attach, leaving a visible but dead button.
+const introStrongest=c=>{let bi=0,bv=-1;cats.forEach((ct,i)=>{const v=catScore(c,ct.key);if(v>bv){bv=v;bi=i;}});return bi;};
 // A slowly scrolling wall of real city photos behind the intro text — "here's the whole world of options".
 // Colour tiles show instantly (each city's strongest-category hue); photos fade in as Wikimedia resolves
 // them (capped, throttled, reusing the same cache as the detail panel and podium). Each column repeats its
