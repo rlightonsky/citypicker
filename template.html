@@ -658,6 +658,12 @@ function norm(f,c,tg){
   tg=tg||targets;
   const v=c[f.key];
   if(f.dir==="target")return Math.max(0,1-Math.abs(v-tg[f.key])/f.tol);
+  // Ordinal factors (see build.py's norm_rank, which this must match): only 8 distinct values each
+  // across the field, so a winsorised min-max pinned half the cities to 1.0. A midrank spreads them
+  // by how many cities each genuinely beats.
+  if(f.ord){const vs=POOL.map(x=>x[f.key]);const n=vs.length||1;let better=0,same=0;
+    vs.forEach(x=>{if(x===v)same++;else if(f.dir==="high"?x<v:x>v)better++;});
+    return (better+0.5*same)/n;}
   if(f.dir==="comfy"){const[a,b]=comfyBand();return b==a?0:clamp01((comfyMonths(c)-a)/(b-a));}
   if(f.dir==="vibr"){if(!logPopMM){logPopMM=bandOf(POOL.map(x=>Math.log(x.pop)).sort((x,y)=>x-y));}const[a,b]=logPopMM;return b==a?0:clamp01((Math.log(c.pop)-a)/(b-a));}
   const[a,b]=mm(f.key); if(b==a)return 0;
