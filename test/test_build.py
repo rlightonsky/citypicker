@@ -156,6 +156,43 @@ else:
           f"max difference {worst:.3e} at {where} — the two implementations have diverged")
 shutil.rmtree(d)
 
+# ---- stylesheet integrity ----
+# A CSS value with an unclosed paren does not fail loudly: the parser keeps swallowing input
+# looking for the ")", eats the rule's own "}", and silently discards EVERY rule after it. A
+# color-mix fallback shipped as "background:var(--surface;background:color-mix(...)" once killed
+# 233 of 393 rules from #gatebox onward, which unstyled the whole quiz overlay — it rendered inline
+# at the bottom of the page instead of full-screen, so the quiz button looked dead.
+print("\nstylesheet integrity")
+built = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+css = re.search(r"<style>(.*?)</style>", built, re.S).group(1)
+nocomment = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+
+unbalanced = [ln.strip()[:80] for ln in nocomment.split("\n") if ln.count("(") != ln.count(")")]
+check("every css line has balanced parentheses", not unbalanced,
+      f"{len(unbalanced)} unbalanced: " + " | ".join(unbalanced[:3]))
+check("css braces balance", nocomment.count("{") == nocomment.count("}"),
+      f"{nocomment.count('{')} open vs {nocomment.count('}')} close")
+
+# Count top-level rules the way a parser would, then assert the ones that live at the very end of
+# the sheet are reachable. A truncating parse error shows up here as a missing tail selector.
+depth, rules, i = 0, 0, 0
+while i < len(nocomment):
+    ch = nocomment[i]
+    if ch == "{":
+        if depth == 0:
+            rules += 1
+        depth += 1
+    elif ch == "}":
+        depth -= 1
+    i += 1
+check("the stylesheet has no stray nesting", depth == 0, f"ended at depth {depth}")
+# Text presence only — these cannot detect a truncating parse error, because the source still
+# contains the selector while the browser has thrown the rule away. The balance checks above are
+# what guarantee these are actually reachable; this guards plain deletion.
+for sel in ("#game{", "body.game-on #game{", ".pod-stage{", ".plinth{"):
+    check(f"rule {sel[:-1]!r} still exists in the source", sel in css)
+print(f"  ({rules} top-level rules)")
+
 # ---- data invariants that are not build-time assertions ----
 print("\ndata invariants")
 national = ("free", "visa", "cit")
